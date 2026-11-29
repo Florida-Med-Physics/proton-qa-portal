@@ -1,11 +1,11 @@
 // Browser regression for the QA form's lines of several tests and for a test's Reference, on the browser build (docs/,
 // the seeded PBS daily list on GTR1, synthetic values only, a fresh isolated browser context):
-//  - tests on one row ("Same row as the test above") are one line of the table (tr.qa-line-row): one number and one
-//    cell over the columns a test on a row of its own has (Test to Result); every test is answered beside its own name,
-//    its unit and its verdict after its box ("Dose [cGy]" is next to the dose, not a column away from it); the words
-//    the names share are said once, in bold, with the baseline the tests share under them ("Daily output", "Baseline
-//    150.0 cGy"); the one value a device on the line fills (the chamber's calibration factor) has no name of its own
-//    and follows its device;
+//  - tests on one row ("Same row as the test above") are one row of the table (tr.qa-line-row): one number and one
+//    cell over the columns a test on a row of its own has (Test to Result), each test a line of its own on the
+//    table's columns (Brook, 2026-11-29: "Do a much better job on aligning these things"): its name under Test, its
+//    baseline, box, unit and verdict under theirs, so its box stands under the boxes of the rows around it, at 1600 px
+//    and at about 800 px; the words the names share are said once, in bold, at the left of the names ("Daily
+//    output"); a device is chosen beside its name, and the one value it fills is on its line, under Measured;
 //  - an X / Y pair is a titled block: its number and name, its baseline and limits under the name, "X: [ ] Y: [ ]" below;
 //  - a test's Reference (the report its check comes from) is behind its ⓘ, and behind a block's for its tests; Setup
 //    QA's test form reads and writes it in a box of its own;
@@ -29,106 +29,115 @@ const SHARED = ['test', 'baseline', 'measured', 'unit', 'warn', 'action', 'resul
     const closeDialog = async () => { await dialog.getByRole('button', { name: 'Close', exact: true }).click(); await dialog.waitFor({ state: 'detached' }); };
     await open(`#/perform/${list}`);
 
-    // What a line shows, read from the page: its number, its title and what its tests share (when their names start
-    // alike), and field by field the name, whose box it is (a drop-down, a box, a recorded value, "Unanswered"), what
-    // it holds, the unit, the verdict as it reads, the ⓘ, and where they are, in px:
-    //   gap, level   from the end of the name to its box, and how far their middles are apart (a few px on one line);
-    //   before       from the field before it to the name, when that field is on the same line of the cell;
-    //   follows      for a value with no name: from the field before it to the value, when both are on one line;
-    //   unitGap, verdictGap   from the box to its unit, and from the box (or its unit) to its verdict.
+    // What a row of several tests shows, read from the page: its number, its title (when the names start alike), and
+    // test by test its name, whose box it is and what it holds, its unit, baseline and verdict as they read, its ⓘ, the
+    // line of the row it is on, and where its parts are: its box in the Measured column (a device's chooser beside its
+    // name, in the Test column), its name, baseline, unit and verdict in the columns of those names.
     const lineOf = (row) => row.evaluate((tr) => {
-      const at = (n) => { const b = n.getBoundingClientRect(); return { left: b.left, right: b.right, middle: b.top + b.height / 2 }; };
-      const text = (n) => (n ? n.textContent : null), px = (x) => Math.round(x * 10) / 10;
-      const answerOf = (f) => f.querySelector(':scope > input:not(.note-input), :scope > select, :scope > .qa-line-value, :scope > .review-measured');
-      return { n: tr.querySelector('td.qa-n').textContent, cls: tr.className, title: text(tr.querySelector('.qa-line-head .qa-line-title')), shared: text(tr.querySelector('.qa-line-head .qa-limits')),
-        // (a device and the one value it fills are wrapped together, .qa-line-pair, so they never part: the fields are read in order wherever they sit)
-        fields: [...tr.querySelectorAll('.qa-line-fields .qa-line-field')].map((f, k, all) => {
-          const name = f.querySelector(':scope > .qa-line-name'), answer = answerOf(f), unit = f.querySelector(':scope > .qa-line-unit'), verdict = f.querySelector(':scope > .status-cell'), a = at(answer);
-          const prev = k ? all[k - 1] : null, from = prev && Math.abs(at(answerOf(prev)).middle - a.middle) <= 8 ? px((name ? at(name).left : a.left) - at(prev).right) : null;
-          return { name: text(name), title: f.getAttribute('title'), label: answer.getAttribute('aria-label'), box: answer.matches('.qa-line-value') ? 'value' : answer.matches('.review-measured') ? 'unanswered' : answer.tagName.toLowerCase(),
-            value: 'value' in answer ? answer.value : answer.textContent, unit: text(unit), verdict: verdict && verdict.innerText.trim() ? verdict.innerText.replace(/\s+/g, ' ').trim() : null,
-            info: [...f.querySelectorAll(':scope > button.qa-calculation-info')].map((b) => b.getAttribute('aria-label')),
-            gap: name ? px(a.left - at(name).right) : null, level: name ? px(Math.abs(at(name).middle - a.middle)) : null, before: name ? from : null, follows: name ? null : from,
-            unitGap: unit ? px(at(unit).left - a.right) : null, verdictGap: verdict && verdict.innerText.trim() ? px(at(verdict).left - (unit ? at(unit).right : a.right)) : null };
+      const table = tr.closest('table'), grid = tr.querySelector(':scope > td.qa-line-cell > .qa-line-grid');
+      const column = (key) => { const th = table.querySelector(`:scope > thead > tr > th[data-col="${key}"]`); return th ? th.getBoundingClientRect() : null; };
+      const inColumn = (n, key) => { const c = column(key), b = n && n.getBoundingClientRect(); return !!(c && b && b.width && b.left >= c.left - 1.5 && b.right <= c.right + 1.5); };
+      const text = (n) => (n && n.textContent.trim() ? n.textContent.trim() : null), lines = [...grid.querySelectorAll(':scope > .qa-line-sub')];
+      return { n: tr.querySelector('td.qa-n').textContent, cls: tr.className, title: text(grid.querySelector(':scope > .qa-line-head .qa-line-title')), lines: lines.length,
+        fields: [...grid.querySelectorAll('.qa-line-field')].map((f) => {
+          const cellOf = (key) => f.querySelector(`:scope > .qa-line-c-${key}`), name = f.querySelector(':scope > .qa-line-c-name .qa-line-name');
+          const answer = f.querySelector(':scope > .qa-line-c-ctl > :is(select, .review-measured), :scope > .qa-line-c-measured > :is(input, select, textarea, .review-measured)');
+          const result = cellOf('result'), chooser = !!answer.closest('.qa-line-c-ctl');
+          return { name: text(name), title: cellOf('measured')?.getAttribute('title') ?? null, label: answer.getAttribute('aria-label'),
+            box: answer.matches('.review-measured') ? (answer.textContent === 'Unanswered' ? 'unanswered' : 'value') : answer.tagName.toLowerCase(),
+            value: 'value' in answer ? answer.value : answer.textContent, unit: text(cellOf('unit')), baseline: text(cellOf('baseline')),
+            verdict: result && result.innerText.trim() ? result.innerText.replace(/\s+/g, ' ').trim() : null,
+            info: [...f.querySelectorAll(':scope > .qa-line-c-name > button.qa-calculation-info')].map((b) => b.getAttribute('aria-label')),
+            line: lines.indexOf(f.closest('.qa-line-sub')),
+            place: chooser ? (inColumn(answer, 'test') && !!name && answer.getBoundingClientRect().left >= name.getBoundingClientRect().right ? 'beside its name' : 'chooser elsewhere') : inColumn(answer, 'measured') ? 'Measured' : 'elsewhere',
+            columns: [name ? inColumn(name, 'test') : null, cellOf('baseline') ? inColumn(cellOf('baseline'), 'baseline') : null, cellOf('unit') ? inColumn(cellOf('unit'), 'unit') : null, result ? inColumn(result, 'result') : null] };
         }) };
     });
-    // A name is beside its own box: on its line, the box a few px after the name, nearer than the field before it is.
-    const beside = (line, what) => { for (const f of line.fields) if (f.name !== null) assert.ok(f.level <= 8 && f.gap >= 0 && f.gap <= 12 && (f.before === null || f.gap < f.before), `${what}: "${f.name}" is beside its own box: ${JSON.stringify(f)}`); };
-    // A value its device fills has no name: it comes right after the device, on its line, with its unit.
-    const afterDevice = (f, what) => assert.ok(f.name === null && f.follows !== null && f.follows >= 0 && f.follows <= 24 && (f.unit === null || (f.unitGap >= 0 && f.unitGap <= 12)), `${what}: ${JSON.stringify(f)}`);
-    // A line is the row's number and one cell, from where a test's name starts to where its Result ends in the rows
-    // around it: as many of those columns as the table shows.
+    // Brook (2026-11-29): "Do a much better job on aligning these things". Every test of the row is on the table's own
+    // columns, as in a row of its own: its box under Measured (a device's chooser beside its name), its name under
+    // Test, its baseline, unit and verdict under theirs.
+    const onColumns = (line, what) => { for (const f of line.fields) {
+      assert.ok(['Measured', 'beside its name'].includes(f.place), `${what}: ${f.label}: its box is in the Measured column, or beside its name for a device's chooser: ${JSON.stringify(f)}`);
+      assert.ok(f.columns.every((x) => x !== false), `${what}: ${f.label}: its name, baseline, unit and verdict in their columns: ${JSON.stringify(f)}`);
+    } };
+    // A row of several tests is the row's number and one cell, from where a test's name starts to where its Result ends
+    // in the rows around it: as many of those columns as the table shows. Its lines are parted by hairlines, and so are
+    // its columns, as the table's own cells are.
     const oneCell = async (row, what) => {
       const c = await row.evaluate((tr, shared) => {
-        const cell = tr.querySelector(':scope > td.qa-measured.qa-shared-cell.qa-line-cell'), name = tr.querySelector(':scope > td.qa-label.qa-line-label'), table = tr.closest('table'), edge = (n, side) => Math.round(n.getBoundingClientRect()[side]);
+        const cell = tr.querySelector(':scope > td.qa-measured.qa-shared-cell.qa-line-cell'), table = tr.closest('table'), edge = (n, side) => Math.round(n.getBoundingClientRect()[side]);
         const own = [...table.querySelectorAll(':scope > tbody > tr')].find((r) => r.querySelector(':scope > td.qa-label') && r.querySelector(':scope > td.qa-result'));   // a test on a row of its own
         const shown = [...table.querySelectorAll(':scope > colgroup > col')].map((col) => col.dataset.col).filter((key) => shared.includes(key));
-        return { titled: !!name, values: cell.classList.contains('qa-values-cell'), cells: ['td.qa-n', 'td.qa-measured', 'td.qa-label', 'td.qa-baseline', 'td.qa-unit', 'td.qa-warn', 'td.qa-action', 'td.qa-result'].map((s) => tr.querySelectorAll(`:scope > ${s}`).length), span: cell.colSpan, shown,
-          edges: [edge(cell, 'left'), edge(cell, 'right')], nameEdges: name ? [edge(name, 'left'), edge(name, 'right')] : null,
-          columns: [edge(own.querySelector(':scope > td.qa-label'), 'left'), edge(own.querySelector(':scope > td.qa-label'), 'right'), edge(own.querySelector(':scope > td.qa-result'), 'right')] };
+        const lines = [...cell.querySelectorAll('.qa-line-sub')], values = [...cell.querySelectorAll('.qa-line-c-measured, .qa-line-c-result')];
+        return { cells: ['td.qa-n', 'td.qa-measured', 'td.qa-label', 'td.qa-baseline', 'td.qa-unit', 'td.qa-warn', 'td.qa-action', 'td.qa-result'].map((s) => tr.querySelectorAll(`:scope > ${s}`).length), span: cell.colSpan, shown,
+          edges: [edge(cell, 'left'), edge(cell, 'right')], columns: [edge(own.querySelector(':scope > td.qa-label'), 'left'), edge(own.querySelector(':scope > td.qa-result'), 'right')],
+          rules: [lines.slice(1).every((l) => getComputedStyle(l).borderTopWidth === '1px'), values.every((v) => getComputedStyle(v).borderLeftWidth === '1px')] };
       }, SHARED);
-      // A line with a title (Brook, 2026-11-27): its name in the Test column, like any test's, and its values in one cell
-      // at the right, from the first column after Test to Result. A line without one is one cell from Test to Result.
-      assert.equal(c.values, c.titled, `${what}: a values cell exactly when the line has a name of its own`);
-      assert.deepEqual(c.cells, [1, 1, c.titled ? 1 : 0, 0, 0, 0, 0, 0], `${what}: its number${c.titled ? ', its name' : ''} and one cell; no cell of its own for a baseline, a unit, a limit or a result`);
-      assert.equal(c.span, c.shown.length - (c.titled ? 1 : 0), `${what}: the cell covers the shared columns the table shows (${c.shown})${c.titled ? ' but Test' : ''}`);
-      if (c.titled) { assert.deepEqual(c.nameEdges, c.columns.slice(0, 2), `${what}: its name is in the Test column`); assert.deepEqual(c.edges, [c.columns[1], c.columns[2]], `${what}: its values run from where the Test column ends to where Result ends`); }
-      else assert.deepEqual(c.edges, [c.columns[0], c.columns[2]], `${what}: from where a test's name starts to where its Result ends`);
+      assert.deepEqual(c.cells, [1, 1, 0, 0, 0, 0, 0, 0], `${what}: its number and one cell; no cell of its own for a name, a baseline, a unit, a limit or a result`);
+      assert.equal(c.span, c.shown.length, `${what}: the cell covers the shared columns the table shows (${c.shown})`);
+      assert.deepEqual(c.edges, c.columns, `${what}: from where a test's name starts to where its Result ends`);
+      assert.deepEqual(c.rules, [true, true], `${what}: a hairline between its lines and between its columns`);
       return c;
     };
 
-    // 1. A line of several tests: one row of the table, one number, one cell. The chamber's line has five tests and no
-    // title (their names share no first word): the chamber and the electrometer are chosen beside their names, the
-    // value each one sets comes right after it with no name of its own (its box still carries the test's name, and the
-    // field says it on hover), then the overall factor beside its name.
+    // 1. A row of several tests: one row of the table, one number, one cell, a line for each test. The chamber's row has
+    // five tests and no title (their names share no first word): the chamber and the electrometer are chosen beside
+    // their names, the value each one sets is on its line, under Measured, with no name of its own (its box still
+    // carries the test's name, and its cell says it on hover), then the overall factor on a line of its own.
     const rowOf = (label) => p.locator('tr[data-qa-entry]', { has: p.getByLabel(label, { exact: true }) });
     const chamber = rowOf('Chamber');
     assert.equal(await chamber.count(), 1);
     assert.equal(await chamber.getAttribute('class'), 'qa-line-row');
     assert.equal(await chamber.locator('td.qa-n').textContent(), '3.02');
-    assert.deepEqual((await oneCell(chamber, 'the chamber\'s line')).shown, SHARED, 'at this width the cell covers Test, Baseline, Measured, Unit, Warning ±, Action ± and Result');
+    assert.deepEqual((await oneCell(chamber, 'the chamber\'s row')).shown, SHARED, 'at this width the cell covers Test, Baseline, Measured, Unit, Warning ±, Action ± and Result');
     assert.equal(await p.locator('[class*="qa-inline"]').count(), 0, 'no row is drawn the old way');
     let line = await lineOf(chamber);
-    assert.deepEqual([line.title, line.shared], [null, null], 'no words in common: no title');
-    assert.deepEqual(line.fields.map((f) => [f.name, f.label, f.box, f.title, f.unit, f.info]), [['Chamber', 'Chamber', 'select', null, null, []],
-      [null, 'Chamber Cal. Factor(Proton), Gy/C', 'input', 'Chamber Cal. Factor(Proton), Gy/C', 'Gy/C', []], ['Electrometer', 'Electrometer', 'select', null, null, []],
-      [null, 'Electrometer Calibration Factor', 'input', 'Electrometer Calibration Factor', null, []],
-      ['Overall Calibration Factor [Gy/C]', 'Overall Calibration Factor [Gy/C]', 'input', null, null, ['Calculation details: Overall Calibration Factor [Gy/C]']]],
-      'each test beside its own name; a value its device sets has no name and no ⓘ, and says its unit; a unit in the name is not said again');
-    beside(line, 'the chamber\'s line');
-    afterDevice(line.fields[1], 'the chamber\'s factor comes right after the Chamber drop-down');
-    // The charge with its dose (one line, one number): the words their names share are the line's name, in bold, with
-    // the dose's baseline under it; then "Charge [nC] [ ]" and "Dose [cGy] [ ]", each name next to its own box.
+    assert.deepEqual([line.title, line.lines], [null, 3], 'no words in common: no title; three lines (a device and its value share one)');
+    assert.deepEqual(line.fields.map((f) => [f.name, f.label, f.box, f.title, f.unit, f.info, f.line, f.place]), [['Chamber', 'Chamber', 'select', null, null, [], 0, 'beside its name'],
+      [null, 'Chamber Cal. Factor(Proton), Gy/C', 'input', 'Chamber Cal. Factor(Proton), Gy/C', 'Gy/C', [], 0, 'Measured'], ['Electrometer', 'Electrometer', 'select', null, null, [], 1, 'beside its name'],
+      [null, 'Electrometer Calibration Factor', 'input', 'Electrometer Calibration Factor', null, [], 1, 'Measured'],
+      ['Overall Calibration Factor [Gy/C]', 'Overall Calibration Factor [Gy/C]', 'input', null, 'Gy/C', ['Calculation details: Overall Calibration Factor [Gy/C]'], 2, 'Measured']],
+      'each device chosen beside its name, the value it sets on its line under Measured (no name, no ⓘ); the unit in the Unit column, as in a row of its own');
+    onColumns(line, 'the chamber\'s row');
+    assert.ok(await chamber.getByLabel('Chamber', { exact: true }).evaluate((s) => s.getBoundingClientRect().width >= 160), 'a chooser has room for a device\'s name');
+    // The charge with its dose (one row, one number): the words their names share are the row's title, in bold, at the
+    // left of their names; then "Charge [nC]" and "Dose [cGy]", each on a line of its own, its box under Measured.
     const output = rowOf('Daily output: Charge [nC]');
     assert.deepEqual([await output.getAttribute('class'), await output.locator('td.qa-n').textContent()], ['qa-line-row', '3.03']);
-    await oneCell(output, 'the daily output line');
+    await oneCell(output, 'the daily output row');
     line = await lineOf(output);
-    assert.equal(line.title, 'Daily output');
-    assert.match(line.shared, /^Baseline 150(\.0+)? cGy$/, 'the dose\'s baseline, once, with the title');
-    assert.deepEqual(line.fields.map((f) => [f.name, f.label, f.box, f.title, f.unit, f.info]), [['Charge [nC]', 'Daily output: Charge [nC]', 'input', null, null, []],
-      ['Dose [cGy]', 'Daily output: Dose [cGy]', 'input', null, null, ['Calculation details: Dose [cGy]']]], 'a unit in the name is not said again; the box keeps the test\'s full name');
-    beside(line, 'the daily output line');
-    assert.ok(line.fields[1].gap <= 12 && line.fields[1].gap < line.fields[1].before, `"Dose [cGy]" is next to the dose's box, nearer than to the charge's: ${JSON.stringify(line.fields[1])}`);
-    const [title, shared, charge] = [await output.locator('.qa-line-head .qa-line-title').boundingBox(), await output.locator('.qa-line-head .qa-limits').boundingBox(), await output.locator('.qa-line-name').first().boundingBox()];
-    assert.ok(shared.y >= title.y + title.height - 1 && Math.abs(shared.x - title.x) <= 1, 'the baseline under the title, starting where it starts');
-    assert.ok(charge.x >= title.x + title.width && charge.y < shared.y + shared.height, 'the fields after the title, on its line');
+    assert.deepEqual([line.title, line.lines], ['Daily output', 2]);
+    assert.deepEqual(line.fields.map((f) => [f.name, f.label, f.box, f.title, f.unit, f.info, f.line, f.place]), [['Charge [nC]', 'Daily output: Charge [nC]', 'input', null, 'nC', [], 0, 'Measured'],
+      ['Dose [cGy]', 'Daily output: Dose [cGy]', 'input', null, 'cGy', ['Calculation details: Dose [cGy]'], 1, 'Measured']], 'the box keeps the test\'s full name');
+    assert.match(line.fields[1].baseline, /^150(\.0+)?$/, 'the dose\'s baseline in the Baseline column, a number alone');
+    assert.equal(line.fields[0].baseline, '—', 'the charge has none');
+    onColumns(line, 'the daily output row');
+    const [title, charge, dosed] = [await output.locator('.qa-line-head .qa-line-title').boundingBox(), await output.locator('.qa-line-name').first().boundingBox(), await output.locator('.qa-line-name').nth(1).boundingBox()];
+    assert.ok(charge.x >= title.x + title.width && Math.abs(charge.x - dosed.x) <= 1, 'the names at the right of the title, one under the other');
     assert.equal(await output.locator('.qa-line-head .qa-line-title').evaluate((s) => Number(getComputedStyle(s).fontWeight) >= 600), true, 'the title in bold');
-    // The delivered MU with the beam's irradiation time: no words in common, so no title; the MU says its own baseline
-    // beside its box, and only the time has something behind an ⓘ.
+    // The delivered MU with the beam's irradiation time: no words in common, so no title; the MU's baseline in the
+    // Baseline column, and only the time has something behind an ⓘ.
     const mu = rowOf('[MU] Delivered MU (Record in IC2)');
     assert.deepEqual([await mu.getAttribute('class'), await mu.locator('td.qa-n').textContent()], ['qa-line-row', '3.01']);
-    await oneCell(mu, 'the delivered MU line');
+    await oneCell(mu, 'the delivered MU row');
     line = await lineOf(mu);
-    assert.deepEqual([line.title, line.shared], [null, null]);
-    assert.deepEqual(line.fields.map((f) => [f.name, f.label, f.box, f.title, f.unit, f.info]), [['[MU] Delivered MU (Record in IC2)', '[MU] Delivered MU (Record in IC2)', 'input', null, null, []],
-      ['Beam Irradiation Time [min:s]', 'Beam Irradiation Time [min:s]', 'input', null, null, ['Test details: Beam Irradiation Time [min:s]']]]);
-    assert.match(await mu.locator('.qa-line-field').first().locator('.qa-line-limits').textContent(), /^Baseline 587\.20* MU$/, 'its own baseline, beside it');
-    beside(line, 'the delivered MU line');
-    // Lined up with the rows around them: every line starts where a test's name starts (the next test, on a row of its own).
+    assert.deepEqual([line.title, line.lines], [null, 2]);
+    assert.deepEqual(line.fields.map((f) => [f.name, f.label, f.box, f.title, f.unit, f.info, f.line, f.place]), [['[MU] Delivered MU (Record in IC2)', '[MU] Delivered MU (Record in IC2)', 'input', null, 'MU', [], 0, 'Measured'],
+      ['Beam Irradiation Time [min:s]', 'Beam Irradiation Time [min:s]', 'input', null, null, ['Test details: Beam Irradiation Time [min:s]'], 1, 'Measured']]);
+    assert.match(line.fields[0].baseline, /^587\.20*$/, 'its own baseline, in the Baseline column');
+    onColumns(line, 'the delivered MU row');
+    // Lined up with the rows around them: every name starts where a test's name starts (the next test, on a row of its
+    // own), and every box stands under the box of that row.
     const left = async (locator) => Math.round((await locator.boundingBox()).x);
     const starts = [await left(mu.locator('.qa-line-name').first()), await left(chamber.locator('.qa-line-name').first()), await left(output.locator('.qa-line-title')), await left(rowOf('Sphinx acquisition date and time').locator('td.qa-label strong'))];
-    assert.equal(new Set(starts).size, 1, `where the lines and the names start: ${starts}`);
-    // It works as before: a choice sets its factor; the charge gives the dose, judged right after its own box.
+    assert.ok(Math.max(...starts) - Math.min(...starts) <= 1, `where the names start: ${starts}`);
+    const boxEdges = async (locator) => { const b = await locator.boundingBox(); return [Math.round(b.x), Math.round(b.x + b.width)]; };
+    const own = await boxEdges(rowOf('Sphinx acquisition date and time').locator('td.qa-measured'));
+    for (const label of ['[MU] Delivered MU (Record in IC2)', 'Beam Irradiation Time [min:s]', 'Chamber Cal. Factor(Proton), Gy/C', 'Overall Calibration Factor [Gy/C]', 'Daily output: Charge [nC]', 'Daily output: Dose [cGy]']) {
+      const b = await boxEdges(p.getByLabel(label, { exact: true }));
+      assert.ok(Math.abs(b[0] - own[0]) <= 1 && Math.abs(b[1] - own[1]) <= 1, `${label}: its box stands under the box of a row of its own (${b} / ${own})`);
+    }
+    // It works as before: a choice sets its factor; the charge gives the dose, judged in the Result column.
     await p.getByLabel('Chamber Temperature, °C', { exact: true }).fill('22');
     await p.getByLabel('Air Pressure [kPa]', { exact: true }).fill('101.3');
     await chamber.getByLabel('Chamber', { exact: true }).selectOption({ index: 1 });
@@ -141,20 +150,25 @@ const SHARED = ['test', 'baseline', 'measured', 'unit', 'warn', 'action', 'resul
     assert.ok(dose > 0, `a dose from the charge: ${dose}`);
     await p.waitForTimeout(300);   // (the Test column is fitted to its section a frame after a change: measure once it has settled)
     line = await lineOf(output);
-    assert.match(line.fields[1].verdict, /Δ/, 'its deviation from the baseline after its box');
-    assert.ok(line.fields[1].verdictGap >= 0 && line.fields[1].verdictGap <= 12, `the dose's verdict right after its box: ${JSON.stringify(line.fields[1])}`);
+    assert.match(line.fields[1].verdict, /Δ/, 'its deviation from the baseline, in the Result column');
     assert.match(await output.locator('.qa-line-field').nth(1).locator('.status-cell .chip').getAttribute('title'), /Δ/, 'the deviation is on the chip too');
     assert.equal(line.fields[0].verdict, null, 'the charge is not judged');
-    // With the boxes filled every name is still beside its own box, and the chamber's factor beside the chamber.
-    beside(line, 'the daily output line, answered');
-    line = await lineOf(chamber);
-    beside(line, 'the chamber\'s line, answered');
-    afterDevice(line.fields[1], 'the chamber\'s factor comes right after the Chamber drop-down, answered');
-    afterDevice(line.fields[3], 'the electrometer\'s factor comes right after the Electrometer drop-down, answered');
+    onColumns(line, 'the daily output row, answered');
+    onColumns(await lineOf(chamber), 'the chamber\'s row, answered');
     assert.equal(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false, 'nothing scrolls sideways');
-    // "Next unanswered" reaches a test answered on a line.
+    // "Next unanswered" reaches a test answered in such a row.
     await chamber.getByLabel('Electrometer', { exact: true }).selectOption({ index: 0 });
     assert.equal(await chamber.evaluate((row) => !!row.querySelector('.qa-line-field select[aria-label="Electrometer"]')), true);
+    // In the narrowest window that still shows the table (here 1240 px; the site shows it down to 768 px, and Brook's
+    // screenshot of 2026-11-29 was about 800 px wide) every box still stands under the box of a row of its own, and the
+    // acquisition date and time is shown whole.
+    await p.setViewportSize({ width: 1240, height: 900 }); await p.waitForTimeout(600);
+    for (const row of [mu, chamber, output]) onColumns(await lineOf(row), 'a narrow window');
+    const acquisition = p.getByLabel('Sphinx acquisition date and time', { exact: true });
+    await acquisition.evaluate((t) => { t.value = '2025-07-28 10:31:05'; t.dispatchEvent(new Event('input')); }); await p.waitForTimeout(300);
+    assert.ok(await acquisition.evaluate((t) => t.scrollWidth <= t.clientWidth + 1 && t.scrollHeight <= t.clientHeight + 1), 'the acquisition date and time is shown whole');
+    await acquisition.evaluate((t) => { t.value = ''; t.dispatchEvent(new Event('input')); });
+    await p.setViewportSize({ width: 1600, height: 900 }); await p.waitForTimeout(600);
 
     // 2. An X / Y pair: one row of the table, like an X / Y / Z group (Brook, 2026-11-27: "Put the X Y Z part on the right
     // side and think about column alignment"). Its number in the # column; its name, with what the two share under it,
@@ -178,6 +192,9 @@ const SHARED = ['test', 'baseline', 'measured', 'unit', 'warn', 'action', 'resul
     assert.deepEqual(inCbct.slice(0, 3), inXyz.slice(0, 3), 'every group\'s X, Y and Z are in the same slots');
     assert.equal(await left(cbct.locator('.qa-shared-field input').first()), await left(xyz.locator('.qa-shared-field input').first()), 'X under X');
     for (const row of [pair, xyz]) assert.deepEqual(await row.evaluate((tr) => ['td.qa-n', 'td.qa-label', 'td.qa-values-cell'].map((s) => tr.querySelectorAll(`:scope > ${s}`).length)), [1, 1, 1], 'number, name, values');
+    // (A group's name starts where every test's name starts, as the names of a row of several tests do.)
+    const nameStart = await left(rowOf('Sphinx acquisition date and time').locator('td.qa-label strong'));
+    for (const row of [pair, xyz]) assert.ok(Math.abs(await left(row.locator('td.qa-axis-label .qa-line-title')) - nameStart) <= 1, 'an X / Y / Z group\'s name starts where names start');
 
     // 3. The report a check comes from, behind its ⓘ: a block's (said once for its tests), a calculated value's, and
     // nothing where a test has neither directions nor a reference.
@@ -218,63 +235,59 @@ const SHARED = ['test', 'baseline', 'measured', 'unit', 'warn', 'action', 'resul
     assert.deepEqual(await edit(''), { reference: 'Synthetic report, section 1', instructions: was }, 'its own box; Instructions as before');
     assert.equal(await stored(), was, 'cleared: the field as it was');
 
-    // 5. A saved run: the same lines in its table, one cell over the table's columns, what was recorded where the boxes
-    // were. First an empty synthetic run: every test of a line says "Unanswered" beside its name, with no unit and no
-    // verdict. An X / Y pair's tests are rows of their own there, like the axes of X / Y / Z, under the one number.
+    // 5. A saved run: the same rows in its table, each test on a line of its own on the table's columns, what was
+    // recorded where the boxes were. First an empty synthetic run: every test says "Unanswered" under Measured (a
+    // device beside its name), with no verdict. An X / Y pair's tests are rows of their own there, like the axes of
+    // X / Y / Z, under the one number.
     const savedLine = (name) => p.locator('.review-measure-table tr[data-test-id]', { has: p.locator('.qa-line-title, .qa-line-name', { hasText: new RegExp(`^${name}$`) }) });
     const empty = await p.evaluate(async (id) => (await api('POST', `/api/assignments/${id}/runs`, { results: [] })).id, list);
     await open(`#/runs/${empty}`, '.review-measure-table');
     assert.equal(await p.locator('[class*="qa-inline"]').count(), 0, 'no row is drawn the old way on a saved run');
     line = await lineOf(savedLine('Chamber'));
-    assert.deepEqual([line.n, line.cls, line.title, line.shared, line.fields.map((f) => [f.name, f.title, f.box, f.unit, f.verdict])], ['3.02', 'qa-line-row', null, null,
-      [['Chamber', null, 'unanswered', null, null], [null, 'Chamber Cal. Factor(Proton), Gy/C', 'unanswered', null, null], ['Electrometer', null, 'unanswered', null, null],
-        [null, 'Electrometer Calibration Factor', 'unanswered', null, null], ['Overall Calibration Factor [Gy/C]', null, 'unanswered', null, null]]]);
+    assert.deepEqual([line.n, line.cls, line.title, line.lines, line.fields.map((f) => [f.name, f.title, f.box, f.verdict, f.line, f.place])], ['3.02', 'qa-line-row', null, 3,
+      [['Chamber', null, 'unanswered', null, 0, 'beside its name'], [null, 'Chamber Cal. Factor(Proton), Gy/C', 'unanswered', null, 0, 'Measured'], ['Electrometer', null, 'unanswered', null, 1, 'beside its name'],
+        [null, 'Electrometer Calibration Factor', 'unanswered', null, 1, 'Measured'], ['Overall Calibration Factor [Gy/C]', null, 'unanswered', null, 2, 'Measured']]]);
     assert.ok(line.fields.every((f) => f.value === 'Unanswered'));
-    beside(line, 'an empty run, the chamber\'s line');
+    onColumns(line, 'an empty run, the chamber\'s row');
     line = await lineOf(savedLine('Daily output'));
-    assert.deepEqual([line.n, line.cls, line.title, line.fields.map((f) => [f.name, f.title, f.box, f.value, f.unit, f.verdict])], ['3.03', 'qa-line-row', 'Daily output',
-      [['Charge [nC]', null, 'unanswered', 'Unanswered', null, null], ['Dose [cGy]', null, 'unanswered', 'Unanswered', null, null]]]);
-    assert.match(line.shared, /^Baseline 150(\.0+)? cGy$/);
-    beside(line, 'an empty run, the daily output line');
-    for (const [row, what] of [[savedLine('Chamber'), 'an empty run, the chamber\'s line'], [savedLine('Daily output'), 'an empty run, the daily output line']]) await oneCell(row, what);
+    assert.deepEqual([line.n, line.cls, line.title, line.fields.map((f) => [f.name, f.title, f.box, f.value, f.unit, f.verdict, f.line])], ['3.03', 'qa-line-row', 'Daily output',
+      [['Charge [nC]', null, 'unanswered', 'Unanswered', 'nC', null, 0], ['Dose [cGy]', null, 'unanswered', 'Unanswered', 'cGy', null, 1]]]);
+    assert.match(line.fields[1].baseline, /^150(\.0+)?$/);
+    onColumns(line, 'an empty run, the daily output row');
+    for (const [row, what] of [[savedLine('Chamber'), 'an empty run, the chamber\'s row'], [savedLine('Daily output'), 'an empty run, the daily output row']]) await oneCell(row, what);
     const pairRows = p.locator('.review-measure-table tr[data-test-id]', { has: p.locator('td.qa-label strong', { hasText: /^Isocenter Coincidence \[X-ray vs\. Proton Beam\]: [XY] offset \[mm\]$/ }) });
     assert.deepEqual(await pairRows.evaluateAll((rows) => rows.map((r) => [r.querySelector('td.qa-n').textContent, r.querySelector('td.qa-label strong').textContent.replace(/^.*: /, ''), r.className])),
       [['3.17', 'X offset [mm]', ''], ['3.17', 'Y offset [mm]', '']], 'X and Y each a row of its own, under the one number');
     assert.equal(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false, 'nothing scrolls sideways');
-    // Then a run with the synthetic values typed above: each recorded value beside its own name (the chamber's factor
-    // right after the chamber, with its unit), the dose with its deviation after it, the title and the baseline once.
+    // Then a run with the synthetic values typed above: each recorded value under Measured on its test's line (the
+    // devices chosen beside their names), the dose with its deviation in the Result column.
     const ids = await p.evaluate(async (id) => Object.fromEntries((await api('GET', `/api/assignments/${id}/template`)).items.map((i) => [i.name, i.test_id])), list);
     const answers = [['Chamber Temperature, °C', 22], ['Air Pressure [kPa]', 101.3], ['Chamber', devices[0]], ['Electrometer', devices[1]], ['Daily output: Charge [nC]', 15]].map(([name, value]) => ({ test_id: ids[name], value }));
     assert.ok(answers.every((a) => Number.isInteger(a.test_id)), 'the tests answered are in the list');
     const run = await p.evaluate(async ([id, results]) => (await api('POST', `/api/assignments/${id}/runs`, { results })).id, [list, answers]);
     await open(`#/runs/${run}`, '.review-measure-table');
     line = await lineOf(savedLine('Chamber'));
-    assert.deepEqual([line.n, line.cls, line.title, line.shared], ['3.02', 'qa-line-row', null, null]);
-    assert.deepEqual(line.fields.map((f) => [f.name, f.title, f.box, f.unit, f.info]), [['Chamber', null, 'value', null, []], [null, 'Chamber Cal. Factor(Proton), Gy/C', 'value', 'Gy/C', []],
-      ['Electrometer', null, 'value', null, []], [null, 'Electrometer Calibration Factor', 'value', null, []],
-      ['Overall Calibration Factor [Gy/C]', null, 'value', null, ['Calculation details: Overall Calibration Factor [Gy/C]']]], 'the same line, what was recorded where the boxes were');
+    assert.deepEqual([line.n, line.cls, line.title, line.lines], ['3.02', 'qa-line-row', null, 3]);
+    assert.deepEqual(line.fields.map((f) => [f.name, f.title, f.box, f.unit, f.info, f.line, f.place]), [['Chamber', null, 'value', null, [], 0, 'beside its name'], [null, 'Chamber Cal. Factor(Proton), Gy/C', 'value', 'Gy/C', [], 0, 'Measured'],
+      ['Electrometer', null, 'value', null, [], 1, 'beside its name'], [null, 'Electrometer Calibration Factor', 'value', null, [], 1, 'Measured'],
+      ['Overall Calibration Factor [Gy/C]', null, 'value', 'Gy/C', ['Calculation details: Overall Calibration Factor [Gy/C]'], 2, 'Measured']], 'the same rows, what was recorded where the boxes were');
     assert.deepEqual([line.fields[0].value, line.fields[2].value], devices, 'the devices chosen');
     assert.ok(line.fields.every((f) => f.value.trim() !== '' && f.value !== 'Unanswered'), 'each factor is recorded');
-    beside(line, 'a saved run, the chamber\'s line');
-    afterDevice(line.fields[1], 'a saved run: the chamber\'s factor comes right after the chamber');
-    afterDevice(line.fields[3], 'a saved run: the electrometer\'s factor comes right after the electrometer (the two never part)');
+    onColumns(line, 'a saved run, the chamber\'s row');
     line = await lineOf(savedLine('Daily output'));
     assert.deepEqual([line.n, line.cls, line.title], ['3.03', 'qa-line-row', 'Daily output']);
-    assert.match(line.shared, /^Baseline 150(\.0+)? cGy$/);
-    assert.deepEqual(line.fields.map((f) => [f.name, f.title, f.box, f.unit, f.info]), [['Charge [nC]', null, 'value', null, []], ['Dose [cGy]', null, 'value', null, ['Calculation details: Dose [cGy]']]]);
+    assert.deepEqual(line.fields.map((f) => [f.name, f.title, f.box, f.unit, f.info, f.line]), [['Charge [nC]', null, 'value', 'nC', [], 0], ['Dose [cGy]', null, 'value', 'cGy', ['Calculation details: Dose [cGy]'], 1]]);
     assert.equal(line.fields[0].value, '15');
     assert.ok(Math.abs(Number(line.fields[1].value) - dose) < 0.5, `the dose the form showed (${dose}): ${line.fields[1].value}`);
-    beside(line, 'a saved run, the daily output line');
-    assert.ok(line.fields[1].gap <= 12 && line.fields[1].gap < line.fields[1].before, `a saved run: "Dose [cGy]" is next to the dose, nearer than to the charge: ${JSON.stringify(line.fields[1])}`);
-    assert.match(line.fields[1].verdict, /Δ/, 'the dose\'s deviation after it');
-    assert.ok(line.fields[1].verdictGap >= 0 && line.fields[1].verdictGap <= 12, `a saved run: the dose's verdict right after it: ${JSON.stringify(line.fields[1])}`);
-    for (const [row, what] of [[savedLine('Chamber'), 'a saved run, the chamber\'s line'], [savedLine('Daily output'), 'a saved run, the daily output line']]) {
+    assert.match(line.fields[1].verdict, /Δ/, 'the dose\'s deviation in the Result column');
+    onColumns(line, 'a saved run, the daily output row');
+    for (const [row, what] of [[savedLine('Chamber'), 'a saved run, the chamber\'s row'], [savedLine('Daily output'), 'a saved run, the daily output row']]) {
       await oneCell(row, what);
       assert.equal((await row.locator('td.qa-comment').textContent()).trim(), '—', `${what}: no note`);
     }
     assert.equal(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false, 'nothing scrolls sideways');
 
     assert.deepEqual(errors, []);
-    console.log('QA rows on the page: tests on one row are one line of the table (one number, one cell from Test to Result, each test beside its own name with its unit and verdict after its box, the shared words and baseline once, a device\'s value right after its device); an X / Y pair is a titled block; a Reference behind a test\'s and a block\'s ⓘ, read and written in Setup QA\'s test form; a saved run shows the same lines.');
+    console.log('QA rows on the page: tests on one row are one row of the table (one number, one cell from Test to Result, each test a line of its own on the table\'s columns, its box under Measured at any width, the shared words once at the left of the names, a device chosen beside its name with its value on its line); an X / Y pair is a titled block; a Reference behind a test\'s and a block\'s ⓘ, read and written in Setup QA\'s test form; a saved run shows the same rows.');
   } finally { await browser.close(); }
 })().catch((error) => { console.error(error); process.exit(1); });

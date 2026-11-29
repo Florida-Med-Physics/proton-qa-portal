@@ -102,10 +102,10 @@ const base = process.env.PORTAL_TEST_URL || 'http://127.0.0.1:8791/';
     assert.deepEqual(await shift.locator('.qa-shared-field .qa-shared-name > span').allTextContents(), ['X', 'Y', 'Z']);
     assert.match(await shift.locator('td.qa-axis-label .qa-limits').textContent(), /^Baseline 0(\.0+)? cm · Warning ±0\.1 cm$/);
     const gapRow = p.locator('tr.qa-line-row', { has: p.getByLabel('Synthetic gap In [mm]', { exact: true }) });
-    assert.deepEqual([await gapRow.locator('.qa-line-title').textContent(), await gapRow.locator('.qa-line-name').allTextContents(), await gapRow.locator('.qa-line-unit').count()], ['Synthetic gap [mm]', ['In', 'Out'], 0],
-      'the words the names start with and the unit they all end with are the line\'s name, said once; each field keeps the rest');
-    assert.deepEqual(await gapRow.locator('td.qa-measured.qa-shared-cell.qa-line-cell .qa-line-field > input.result-input').evaluateAll((boxes) => boxes.map((box) => box.getAttribute('aria-label'))), ['Synthetic gap In [mm]', 'Synthetic gap Out [mm]'],
-      'both answered beside their names, in the line\'s one cell');
+    assert.deepEqual([await gapRow.locator('.qa-line-title').textContent(), await gapRow.locator('.qa-line-name').allTextContents(), await gapRow.locator('.qa-line-field > .qa-line-c-unit').allTextContents()], ['Synthetic gap [mm]', ['In', 'Out'], ['mm', 'mm']],
+      'the words the names start with and the unit they all end with are the row\'s name, said once; each line keeps the rest, its unit in the Unit column');
+    assert.deepEqual(await gapRow.locator('td.qa-measured.qa-shared-cell.qa-line-cell .qa-line-field > .qa-line-c-measured > input.result-input').evaluateAll((boxes) => boxes.map((box) => box.getAttribute('aria-label'))), ['Synthetic gap In [mm]', 'Synthetic gap Out [mm]'],
+      'both answered on lines of their own, in the row\'s one cell');
     const numberOf = (row) => row.locator('td.qa-n').textContent();
     const final = p.locator('tr[data-qa-entry]', { has: p.getByRole('button', { name: 'Synthetic final check: pass', exact: true }) });
     assert.equal(await final.count(), 1);

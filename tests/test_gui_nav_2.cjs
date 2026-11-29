@@ -78,7 +78,7 @@ assert.equal(shown2.length, 1, 'a click opens the note in a box');
 assert.deepEqual([shown2[0].tag, shown2[0].kids[0].kids[0], shown2[0].kids[1].props.class, shown2[0].kids[1].kids[0]], ['dialog', 'Note', 'pre', 'Synthetic note: chamber re-seated.']);
 // (Tests on one line show each note beside its own test, in the line: the row's Note cell is then empty, a dash when none has a note.)
 assert.match(between('async function renderReviewMeasurements(', 'async function renderRun('), /el\('td',\{class:'qa-comment','data-label':'Comment'\},inline\?\(parts\.some\(x=>x\.r\.comment\)\?null:'—'\):r\.comment\?noteButton\(r\.comment\):'—'\)/);
-assert.match(between('  const lineRun=parts=>{', '  // A section\'s rows:'), /p\.r\.comment\?el\('span',\{class:'qa-shared-note'\},p\.r\.comment\):null\);/);
+assert.match(between('  const lineRun=parts=>{', '  // A section\'s rows:'), /comment:r\.comment\?el\('span',\{class:'qa-shared-note'\},r\.comment\):null/);
 // 3b. The note's box never scrolls sideways: a long unbroken path or file name wraps inside it (the box is outside #app,
 // so the table cells' overflow-wrap does not reach it).
 assert.match(css, /\.calculation-dialog \.pre \{ overflow-wrap:anywhere; \}/, 'a note with a long unbroken path wraps in its box');

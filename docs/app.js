@@ -1782,12 +1782,28 @@ function fitQaTable(table) {
       const count=compact?maxHistory:Math.min(maxHistory,Math.max(1,Math.min(3,Math.floor((wrap.clientWidth-fixed-320)/144))));
       table.querySelectorAll('.hist-row').forEach(row=>[...row.children].forEach((cell,i)=>cell.hidden=i>=count));
       qaColgroup(table,shown,count);
+      qaLineColumns(table,shown);
       if(!compact)qaLimitRoom();
       qaFitTestColumns();
     };
     table.qaFit=adapt;
     const observer=new ResizeObserver(adapt);qaTableObservers.add(observer);observer.observe(wrap);adapt();
   });
+}
+// A row of several tests lays its tests out on the table's own columns (lineGrid): the widths of the columns its one
+// cell covers after Test, read from the table's headings (they differ with the window and the site), the columns it
+// covers that are not shown, and a cell's own padding. Its Test part takes what is left, which is the Test column.
+function qaLineColumns(table, shown) {
+  if (!table.querySelector('.qa-line-grid')) return;
+  const heads = table.querySelector(':scope > thead > tr.qa-col-names') || table.querySelector(':scope > thead > tr');
+  const covered = shown.filter((c) => c.key !== 'test' && QA_SHARED_COLUMNS.includes(c.key));
+  table.dataset.lineOff = QA_SHARED_COLUMNS.filter((k) => k !== 'test' && !covered.some((c) => c.key === k)).join(' ');
+  const widths = covered.map((c) => heads?.querySelector(`:scope > th[data-col="${c.key}"]`)?.getBoundingClientRect().width || 0);
+  if (!covered.length || widths.some((w) => !w)) return;   // not laid out yet (a closed section): its next fit does it
+  table.style.setProperty('--qa-line-cols', `${covered.map((c, i) => `[${i ? '' : 'values '}${c.key}] ${widths[i].toFixed(2)}px`).join(' ')} [end]`);
+  // (A name starts where the names of rows of their own start, and a line is as tall as such a row.)
+  const td = table.querySelector(':scope > tbody > tr > td.qa-label') || heads.querySelector(':scope > th[data-col="test"]');
+  if (td) { const style = getComputedStyle(td); table.style.setProperty('--qa-cell-px', style.paddingLeft); table.style.setProperty('--qa-cell-py', style.paddingTop); }
 }
 // The Warning ± and Action ± columns give way when they would leave a test's name too little room (a narrow window,
 // large type): the limits then show on the line under the name, as when the columns are hidden. Decided once for the
@@ -1833,7 +1849,9 @@ function qaFitTestColumns() {
       const tables = [...box.querySelectorAll('.measure-table')].filter((table) => table.parentElement && table.parentElement.clientWidth);
       if (!tables.length) continue;
       box.classList.add('qa-measuring');
+      const em = parseFloat(getComputedStyle(tables[0]).fontSize) || 16;
       let need = 0, room = Infinity;
+      const titled = [];   // rows of several tests under a title, with the widths of their names and their title
       const sums = new Map();
       for (const table of tables) {
         const cols = [...table.querySelectorAll(':scope > colgroup > col')], others = cols.filter((col) => col.dataset.col !== 'test');
@@ -1847,10 +1865,19 @@ function qaFitTestColumns() {
         // may take two lines there: a long line of baselines and limits does not push the value columns away.)
         for (const cell of table.querySelectorAll(':scope > tbody > tr:not([hidden]) > td.qa-label')) need = Math.max(need, natural(cell, '.qa-test-title'), natural(cell, '.qa-line-name-row'), natural(cell, '.qa-line-head > .qa-limits') * 0.55);
         // (A values cell is beside a Test cell of its own: widening Test would not give it room, so it asks for none.)
-        for (const cell of table.querySelectorAll(':scope > tbody > tr:not([hidden]) > td.qa-shared-cell:not(.qa-values-cell)')) need = Math.max(need, natural(cell, '.qa-shared') - shared);
+        for (const cell of table.querySelectorAll(':scope > tbody > tr:not([hidden]) > td.qa-shared-cell:not(.qa-values-cell):not(.qa-line-cell)')) need = Math.max(need, natural(cell, '.qa-shared') - shared);
+        // (A row of several tests asks for its longest name, with a device's chooser beside it; under a title, for its
+        // longest name and the title beside them, which may take two lines there.)
+        const wide = (node) => (node ? node.getBoundingClientRect().width : 0);
+        for (const grid of table.querySelectorAll(':scope > tbody > tr:not([hidden]) > td.qa-line-cell > .qa-line-grid')) {
+          if (grid.classList.contains('qa-line-titled')) {
+            const sizes = { grid, table, names: Math.max(0, ...[...grid.querySelectorAll('.qa-line-c-name')].map(wide)), head: wide(grid.querySelector(':scope > .qa-line-head')) };
+            titled.push(sizes);
+            need = Math.max(need, sizes.names + sizes.head * 0.6 + 2);
+          } else for (const sub of grid.querySelectorAll(':scope > .qa-line-sub')) need = Math.max(need, wide(sub.querySelector('.qa-line-c-name')) + Math.min(wide(sub.querySelector('.qa-line-c-ctl')), 13 * em) + 2);
+        }
       }
       box.classList.remove('qa-measuring');
-      const em = parseFloat(getComputedStyle(tables[0]).fontSize) || 16;
       const fit = Math.ceil(Math.max(12 * em, need + 2));
       for (const table of tables) {
         const col = table.querySelector(':scope > colgroup > col[data-col="test"]');
@@ -1859,6 +1886,14 @@ function qaFitTestColumns() {
         // 12em name (a page zoomed far in), so the Test column cannot be squeezed to nothing.
         if (fit >= room - 1) { col.style.width = 'auto'; table.style.width = ''; table.style.minWidth = `${Math.round(sums.get(table) + 12 * em)}px`; }
         else { col.style.width = `${fit}px`; table.style.width = `${Math.round(sums.get(table) + fit)}px`; table.style.minWidth = '0'; }
+      }
+      // (A row of several tests knows the Test column's width: a device's chooser keeps room for a device's name.)
+      for (const table of tables) { const th = table.querySelector(':scope > thead > tr > th[data-col="test"]'); if (th && table.querySelector('.qa-line-grid')) table.style.setProperty('--qa-line-test', `${th.getBoundingClientRect().width.toFixed(1)}px`); }
+      // A title whose names leave it too little room beside them (a narrow window) goes on a line of its own, over its
+      // names, which then have the whole Test column: one line each, not three.
+      for (const { grid, table, names, head } of titled) {
+        const th = table.querySelector(':scope > thead > tr > th[data-col="test"]');
+        grid.classList.toggle('qa-line-stacked', !!th && names + head * 0.5 > th.getBoundingClientRect().width);
       }
     }
   });
@@ -2332,23 +2367,22 @@ function unitNamed(name, unit) {
   const u = String(unit).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   return new RegExp("(?:\\[|\\(|,\\s*)" + u + "\\s*(?:\\]|\\)|$)").test(name || "");
 }
-// Tests on one line of the table ("Same row as the test above"; Brook, 2026-11-26: "the dose [cGy] needs to be closer to
-// the actual line item its measuring"): every test is answered beside its own name, "Charge [nC] [ ] Dose [cGy] [ ]".
-// What the line says once, for the QA form and a saved run. `parts`: [{ test, unit, limits }] in the line's order.
+// Tests on one row of the table ("Same row as the test above"): what the row says once, for the QA form and a saved
+// run. `parts`: [{ test, unit, limits }] in the row's order.
 //   title   the words the names start with, then the words they all end with ("Daily output"; "Couch translational
 //           accuracy [mm]"; "Couch accuracy [deg]" for couch pitch, roll and yaw accuracy), null when they share none;
-//   labels  what is left of each name ("Charge [nC]"; "X (lateral)"; "Pitch"). The one value a device on the line
-//           fills (a chamber's calibration factor after the chamber) has no label of its own: it reads as that
-//           device's value, and its box still carries its full name;
-//   shared  the baseline, and the limits, every judged test has, said once under the title; null when they differ or
-//           there is no title to say them under;
-//   own(p)  what a test says for itself: its baseline and its limits, less what `shared` already says;
-//   fromDevice(i)  whether test i is a value of a device chosen on the line (it needs no explanation of its own).
-function lineLayout(parts, nameOf, baseline = (p) => `${fmt(p.limits.expected)}${p.unit ? ` ${p.unit}` : ""}`) {
+//   labels  what is left of each name ("Charge [nC]"; "X (lateral)"; "Pitch"). The one value a device on the row
+//           fills (a chamber's calibration factor after the chamber) has no label of its own: it is on its device's
+//           line (lineGrid), and its box still carries its full name;
+//   limits  the limits every judged test has, said once under the title while the Warning ± and Action ± columns are
+//           hidden; null when they differ or there is no title to say them under;
+//   ownLimits(p)  a test's own limits, when `limits` does not say them;
+//   fromDevice(i)  whether test i is a value of a device chosen on the row (it needs no explanation of its own).
+function lineLayout(parts, nameOf) {
   const names = parts.map((p) => nameOf(p.test)), named = joinedNames(names);
   const capital = (text) => text.replace(/^[a-z]/, (c) => c.toUpperCase());   // (ASCII only: "σx" stays as it is)
   const labels = named ? named.middle.map(capital) : names.slice();
-  const device = parts.map((p) => {   // the name of the device on the line whose value this test is
+  const device = parts.map((p) => {   // the name of the device on the row whose value this test is
     let rule = null;
     try { rule = QADerived.read(p.test.description); } catch { rule = null; }
     const from = rule && rule.kind === "lookup" && rule.inputs && rule.inputs[0] ? rule.inputs[0].name : null;
@@ -2356,20 +2390,52 @@ function lineLayout(parts, nameOf, baseline = (p) => `${fmt(p.limits.expected)}$
   });
   parts.forEach((p, i) => { if (i && device[i] === parts[i - 1].test.name && device.filter((d) => d === device[i]).length === 1) labels[i] = ""; });
   const judged = parts.filter((p) => p.test.type === "numeric" && ["expected", "warn", "fail"].some((k) => (p.limits || {})[k] != null));
-  const baseOf = (p) => ((p.limits || {}).expected != null ? `Baseline ${baseline(p)}` : null), limitsOf = (p) => qaLimitsLine(p.limits, p.unit)?.textContent || null;
-  const same = (of) => !!named && judged.length > 0 && judged.every((p) => of(p) === of(judged[0]));
-  const head = [same(baseOf) ? baseOf(judged[0]) : null, same(limitsOf) ? limitsOf(judged[0]) : null];
-  return { title: named ? [named.title, named.tail].filter(Boolean).join(" ") : null, labels, judged, shared: head.filter(Boolean).join(" · ") || null, fromDevice: (i) => !!device[i],
-    own: (p) => (!judged.includes(p) ? null : [head[0] ? null : baseOf(p), head[1] ? null : limitsOf(p)].filter(Boolean).join(" · ") || null) };
+  const limitsOf = (p) => qaLimitsLine(p.limits, p.unit)?.textContent || null;
+  const limits = !!named && judged.length > 0 && judged.every((p) => limitsOf(p) === limitsOf(judged[0])) ? limitsOf(judged[0]) : null;
+  return { title: named ? [named.title, named.tail].filter(Boolean).join(" ") : null, labels, judged, limits, fromDevice: (i) => !!device[i],
+    ownLimits: (p) => (judged.includes(p) && !limits ? limitsOf(p) : null) };
 }
-// A device's value with no label of its own never wraps away from its device: the two are one piece of the line.
-function linePairs(fields, line) {
-  const out = [];
-  fields.forEach((field, i) => {
-    if (i && !line.labels[i] && line.fromDevice(i) && out.length) out.push(el("span", { class: "qa-line-pair" }, out.pop(), field));
-    else out.push(field);
+// A row of several tests on the table's own columns (Brook, 2026-11-29: "Do a much better job on aligning these
+// things", of rows whose boxes sat wherever their names ended in a narrow window). Each test is a line of its own in
+// the row's one cell, laid out on the columns that cell covers (qaLineColumns): its name under Test, its baseline under
+// Baseline, its box under Measured, its unit under Unit, its limits under Warning ± and Action ±, its verdict under
+// Result, a hairline between lines and between columns as between the table's own cells. So every box stands under
+// the boxes of the rows above and below it, at any width, in any column order. The row keeps one number, one note
+// button, one History and one Trend. Words the names share are said once, at the left of their names (a title). A
+// device's chooser is beside its name; the one value it fills is on the same line, under Measured.
+// `cellsOf(x, i)`: test i's pieces, { name, info, under, note, chooser, answer, baseline, unit, warn, action, result,
+// comment, title }; `head`: what follows the title (its ⓘ). Returns the grid and each test's own element (its field).
+const QA_LINE_VALUES = ["baseline", "measured", "unit", "warn", "action", "result"];   // a line's cells after its name
+function lineGrid(rows, line, cellsOf, head = null) {
+  // (Under a title, the title and the names share the Test column: a chooser is then a box under Measured.)
+  const titled = !!line.title, joins = rows.map((x, i) => !titled && i > 0 && !line.labels[i] && line.fromDevice(i));   // on its device's line
+  const subs = [], fields = [];
+  // (A line's unit and baseline cells also carry the column's own class, so a site styles them as it styles that column.)
+  const cell = (key, ...content) => el("div", { class: `qa-line-c qa-line-c-${key}${key === "unit" || key === "baseline" ? ` qa-${key}` : ""}` }, ...content);
+  rows.forEach((x, i) => {
+    const c = cellsOf(x, i), paired = !!joins[i + 1], chooser = paired || (!titled && !!c.chooser);
+    // (A device whose value is on its line leaves the line's columns to that value.)
+    const values = paired ? [] : QA_LINE_VALUES.map((key) => cell(key, key === "measured" ? (chooser ? null : c.answer) : c[key]));
+    if (joins[i] && c.title) values[1].title = c.title;   // (a box with no label of its own says whose it is)
+    const field = el("div", { class: "qa-line-field", "data-test-id": x.test.test_id },
+      joins[i] ? null : cell(chooser ? "name" : "name qa-line-c-wide", c.name, c.info, c.under, c.note),
+      chooser ? cell("ctl", c.answer) : null, values,
+      cell("note", joins[i] ? c.note : null, joins[i] ? c.under : null, c.comment));
+    fields.push(field);
+    if (joins[i] && subs.length) subs[subs.length - 1].append(field); else subs.push(el("div", { class: "qa-line-sub" }, field));
   });
-  return out;
+  const title = line.title ? el("div", { class: "qa-line-head", style: `--qa-line-n: ${subs.length}` },   // (beside all its names: app.css)
+    el("div", { class: "qa-line-name-row" }, el("strong", { class: "qa-line-title" }, line.title), head),
+    line.limits ? el("span", { class: "qa-limits qa-limits-under" }, line.limits) : null) : null;
+  const beside = title ? el("div", { class: "qa-line-head-cells" }, QA_LINE_VALUES.map((key) => cell(key))) : null;   // (the title's line, when it has one of its own)
+  return { grid: el("div", { class: `qa-line-grid${line.title ? " qa-line-titled" : ""}` }, title, beside, subs), fields };
+}
+// What a test's Warning ± or Action ± cell says ("±0.5"; "≥ 1 mm" for the Winston-Lutz rule).
+function qaLimitCell(it, key) {
+  const l = it.limits || {};
+  if (it.type !== "numeric") return null;
+  if (l.criterion === "wl-max-delta") return key === "fail" ? "≥ 1 mm" : null;
+  return l[key] != null ? `±${fmt(l[key])}${l.tol_mode === "percent" ? " %" : ""}` : null;
 }
 // A shared row is one cell over the Test, Measured, Unit, Result and Baseline columns, its tests side by side as in a
 // row of their own: each one's name and unit ("TCS Sk (mGy·m²·h⁻¹)") with its details button (named for it), its input
@@ -2607,6 +2673,9 @@ async function renderPerform(assignmentId) {
           readonly: fromFile ? "" : null, placeholder: fromFile ? "from file" : null, title: fromFile ? "Filled from the Sphinx export file" : null });
       }
       else if (item.type==='choice') control=input=select('', [['',choiceOptions(item.description).length?'Choose…':'Configure devices in Setup QA'],...choiceOptions(item.description).map(c=>[c,c])], '', {'aria-label':item.name,class:'result-input'});
+      // The Sphinx export's acquisition date and time ("2025-07-28 10:31:05") is longer than a narrow Measured column:
+      // its box takes a second line there instead of cutting it short (app.css, .qa-long-text).
+      else if (/\[auto: sphinx-finished\]/.test(item.description || "")) control = input = el("textarea", { class: "text-input qa-long-text", rows: "1", "aria-label": item.name });
       else control = input = el("input", { type: "text", class: "text-input", "aria-label": item.name });
       const comment = el("input", { type: "text", placeholder: "Note", class: "note-input", hidden: true, "aria-label": `${item.name} note` });
       const noteToggle = el("button", { type: "button", class: "link small", onclick: () => { comment.hidden = false; noteToggle.hidden = true; comment.focus(); } }, "+ note");
@@ -2756,41 +2825,34 @@ async function renderPerform(assignmentId) {
         }
         return { main, cell, label, history: parts.filter((p) => p.it.type === "numeric").length > 1 ? el("div", { class: "qa-shared-name" }, shortName(main.it)) : null };
       };
-      // Tests on one row of the table ("Same row as the test above") are one line of it: each is answered beside its
-      // own name, its unit and its verdict after its box (Brook, 2026-11-26: the name next to what it measures). Names
-      // that start alike say those words once, in bold, with the baseline and limits the judged tests share under
-      // them (lineLayout); a test says its own when they differ. One cell over the table's columns, like an X / Y / Z row.
+      // Tests on one row of the table ("Same row as the test above") are one row of it, each test a line of its own on
+      // the table's columns (lineGrid; Brook, 2026-11-29: "Do a much better job on aligning these things"): its name
+      // under Test, its box under Measured, its unit, limits and verdict in their columns. Names that start alike say
+      // those words once, in bold, at the left of their names; a device's chooser is beside its name.
       const lineRow = (parts) => {
         const rows = parts.map((p) => ({ test: p.it, unit: p.unit, limits: p.it.limits, p }));
-        const line = lineLayout(rows, shortName, (x) => refCell(x.test, x.unit));
+        const line = lineLayout(rows, shortName);
         const named_ = (button, name) => { if (button) for (const key of ["title", "aria-label"]) button.setAttribute(key, `${button.getAttribute(key)}: ${name}`); return button; };
-        // Under a title the first test's ⓘ is the line's, beside the title; a later test shows one only for what it adds
+        // Under a title the first test's ⓘ is the row's, beside the title; a later test shows one only for what it adds
         // (a calculation, directions of its own).
         const detailsOf = (p, i, label) => (line.fromDevice(i) ? null : !i || !line.title || derivedExplanation(p.it, t.items, numbers) || addsDirections(p.it, parts[0].it)
           ? named_(testDetailsButton(i && line.title ? { ...p.it, steps: null } : p.it, t.items, numbers), label || p.it.name) : null);
-        const fields = rows.map((x, i) => {
-          const p = x.p, label = line.labels[i], own = line.own(x);
-          const field = el("div", { class: "qa-shared-field qa-line-field", "data-test-id": p.it.test_id, title: label ? null : p.it.name },
-            label ? el("span", { class: "qa-line-name" }, label) : null, p.control,
-            // (its unit, unless its name says it: a value with no label of its own always says its unit)
-            p.it.type === "numeric" && p.unit && (!label || !unitNamed(p.it.name, p.unit)) ? el("span", { class: "qa-line-unit" }, p.unit) : null,
-            line.judged.includes(x) ? p.statusCell : null, i || !line.title ? detailsOf(p, i, label) : null,
-            own ? el("span", { class: `qa-limits qa-line-limits${own.length > 28 ? " qa-line-limits-under" : ""}` }, own) : null, p.note, p.comment);
-          p.entry.field = field;
-          return field;
-        });
+        const { grid, fields } = lineGrid(rows, line, (x, i) => {
+          const p = x.p, it = p.it, label = line.labels[i], own = line.ownLimits(x);
+          return { name: label ? el("span", { class: "qa-line-name" }, label) : null, info: i || !line.title ? detailsOf(p, i, label) : null,
+            under: own ? el("span", { class: "qa-limits qa-limits-under" }, own) : null, note: p.note,
+            chooser: it.type === "choice" && !!deviceKindOf(it), answer: p.control,
+            // (as in a row of its own: a baseline is a number alone, the unit is in its column)
+            baseline: it.type === "numeric" ? refCell(it, "") : it.type === "boolean" || it.type === "status" ? null : el("span", { class: "muted" }, "—"),
+            unit: it.type === "numeric" ? p.unit || null : null, warn: qaLimitCell(it, "warn"), action: qaLimitCell(it, "fail"),
+            result: p.statusCell, comment: p.comment, title: it.name };
+        }, line.title ? named_(testDetailsButton(parts[0].it, t.items, numbers), line.title) : null);
+        parts.forEach((p, i) => { p.entry.field = fields[i]; });
         parts[0].noteToggle.addEventListener("click", () => parts.forEach((p) => { p.comment.hidden = false; }));   // the + opens every note
-        const laid = linePairs(fields, line);
-        // With a title, the line is laid out like any test: its name (with what its tests share under it) in the Test
-        // column, its values at the right, from the Baseline column on (Brook, 2026-11-27: "Put the X Y Z part on the
-        // right side and think about column alignment"). Without one, the tests and their own names take the whole line.
-        const label = line.title ? el("td", { class: "qa-label qa-line-label" }, el("div", { class: "qa-line-head" },
-          el("div", { class: "qa-line-name-row" }, el("strong", { class: "qa-line-title" }, line.title), named_(testDetailsButton(parts[0].it, t.items, numbers), line.title)),
-          line.shared ? el("span", { class: "qa-limits" }, line.shared) : null)) : null;
-        const cell = el("td", { class: `qa-measured qa-shared-cell qa-line-cell${label ? " qa-values-cell" : ""}`, colspan: QA_SHARED_COLUMNS.length }, el("div", { class: "qa-shared qa-line" }, el("div", { class: "qa-line-fields" }, laid)));
+        const cell = el("td", { class: "qa-measured qa-shared-cell qa-line-cell", colspan: QA_SHARED_COLUMNS.length }, grid);
         // (Its history and trend follow the first test with limits, then the first with a baseline, then the first number.)
         const main = (line.judged.find((x) => x.limits.warn != null || x.limits.fail != null) || line.judged[0] || rows.find((x) => x.test.type === "numeric") || rows[0]).p;
-        return { main, cell, label, history: parts.filter((p) => p.it.type === "numeric").length > 1 ? el("div", { class: "qa-shared-name" }, shortName(main.it)) : null };
+        return { main, cell, label: null, history: parts.filter((p) => p.it.type === "numeric").length > 1 ? el("div", { class: "qa-shared-name" }, shortName(main.it)) : null };
       };
       const groups = matrix ? matrix.rows.map((r) => Object.assign(r.cells.filter(Boolean), { matrixRow: r }))
         : firstHeader === "Test" ? sharedRows(members, numbers) : axisRow ? [members] : members.map((it) => [it]);
@@ -2808,8 +2870,7 @@ async function renderPerform(assignmentId) {
         blockEntries.push(...parts.map((p) => p.entry));
         const under = shared || (firstHeader !== "Test" && titleLimits) ? null : limitsLine(it, unit);
         if (under) under.classList.add("qa-limits-under");
-        const limitCell = (key) => (it.type !== "numeric" ? null : (it.limits || {}).criterion === "wl-max-delta" ? (key === "fail" ? "≥ 1 mm" : null)
-          : (it.limits || {})[key] != null ? `±${fmt(it.limits[key])}${it.limits.tol_mode === "percent" ? " %" : ""}` : null);
+        const limitCell = (key) => qaLimitCell(it, key);
         // The quick trend: this test's; on an X / Y / Z row, every axis (and the 3D), one under another.
         const trended = axisTrend ? parts.filter((p) => p.it.type === "numeric") : [main];
         const trend = el("button", { type: "button", class: "icon-btn", title: "Show the trend here", onclick: () => {
@@ -4491,27 +4552,24 @@ async function renderReviewMeasurements(run) {
   const numberFor=r=>numbers.get(r.test_id)||checkNumber(r.description)||fallback.get(r.test_id)||'';
   const groups=new Map();
   for(const r of run.results){const n=sectionNumber(r),named=sectionNameOf(r);const key=`${n}|${named||r.category||'General'}`;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(r);}
-  // Tests marked "Same row as the test above" are one line of the table, as on the QA form (measureTable's lineRow):
-  // each test beside its own name with what was recorded (a Pass / Fail answer as its chip), its unit, its result and
-  // deviation when it has a baseline or limits, and its comment. Words the names share are said once, in bold, with the
-  // baseline and limits the judged tests share under them (lineLayout).
+  // Tests marked "Same row as the test above" are one row of the table, as on the QA form (measureTable's lineRow): each
+  // test a line of its own on the table's columns (lineGrid), with what was recorded under Measured (a Pass / Fail
+  // answer as its chip under Result), its unit, limits, result and deviation in their columns, and its comment under it.
+  // Words the names share are said once, in bold, at the left of their names.
   const lineRun=parts=>{
     const rows=parts.map(p=>({test:p.r,unit:p.unit,limits:p.limits,p})),line=lineLayout(rows,qaDisplayName);
     const naming=(button,text)=>{if(button)for(const key of ['title','aria-label'])button.setAttribute(key,`${button.getAttribute(key)}: ${text}`);return button;};
-    const fields=rows.map((x,i)=>{
-      const p=x.p,label=line.labels[i],own=line.own(x);
-      return el('div',{class:'qa-shared-field qa-line-field','data-test-id':p.r.test_id,title:label?null:p.r.name},
-        label?el('span',{class:'qa-line-name'},label):null,
-        p.measured.firstElementChild||p.missing?p.measured:p.r.type==='boolean'||p.r.type==='status'?chip(p.r.status):el('span',{class:'qa-line-value'},p.amount),
-        p.r.type==='numeric'&&p.unit&&!p.missing&&(!label||!unitNamed(p.r.name,p.unit))?el('span',{class:'qa-line-unit'},p.unit):null,
-        line.judged.includes(x)&&!p.missing?p.result:null,line.fromDevice(i)?null:naming(testDetailsButton(p.r,run.results,numbers),label||p.r.name),
-        own?el('span',{class:`qa-limits qa-line-limits${own.length>28?' qa-line-limits-under':''}`},own):null,p.r.comment?el('span',{class:'qa-shared-note'},p.r.comment):null);
+    const limitCell=(p,key)=>p.r.type!=='numeric'?null:p.limits.criterion==='wl-max-delta'?(key==='fail'?'≥ 1 mm':null):p.r[key]!=null?`±${fmt(p.r[key])}${p.r.tol_mode==='percent'?' %':''}`:null;
+    const {grid}=lineGrid(rows,line,(x,i)=>{
+      const p=x.p,r=p.r,label=line.labels[i],own=line.ownLimits(x);
+      return {name:label?el('span',{class:'qa-line-name'},label):null,info:line.fromDevice(i)?null:naming(testDetailsButton(r,run.results,numbers),label||r.name),
+        under:own?el('span',{class:'qa-limits qa-limits-under'},own):null,chooser:r.type==='choice'&&!!deviceKindOf(r),answer:p.measured,
+        baseline:r.type==='boolean'||r.type==='status'?null:r.expected==null?el('span',{class:'muted'},'—'):fmt(r.expected),unit:r.type==='boolean'?null:p.unit||null,
+        warn:limitCell(p,'warn'),action:limitCell(p,'fail'),result:p.missing?null:p.result,comment:r.comment?el('span',{class:'qa-shared-note'},r.comment):null,title:r.name};
     });
-    const label=line.title?el('td',{class:'qa-label qa-line-label'},el('div',{class:'qa-line-head'},el('div',{class:'qa-line-name-row'},el('strong',{class:'qa-line-title'},line.title)),line.shared?el('span',{class:'qa-limits'},line.shared):null)):null;
     return {main:(line.judged.find(x=>x.limits.warn!=null||x.limits.fail!=null)||line.judged[0]||rows.find(x=>x.test.type==='numeric')||rows[0]).p,
-      named:rows.filter(x=>x.test.type==='numeric').length>1,   // several numbers on the line: its History says whose it is
-      label,   // with a title: the name in the Test column, the values at the right (as on the QA form)
-      cell:el('td',{class:`qa-measured qa-shared-cell qa-line-cell${label?' qa-values-cell':''}`,colspan:QA_SHARED_COLUMNS.length},el('div',{class:'qa-shared qa-line'},el('div',{class:'qa-line-fields'},linePairs(fields,line))))};
+      named:rows.filter(x=>x.test.type==='numeric').length>1,   // several numbers on the row: its History says whose it is
+      label:null,cell:el('td',{class:'qa-measured qa-shared-cell qa-line-cell',colspan:QA_SHARED_COLUMNS.length},grid)};
   };
   // A section's rows: tests on one row together, except tests named for the axes of one thing (an X / Y pair), which
   // are rows of their own here, as the axes of X / Y / Z are.
