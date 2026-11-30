@@ -26,9 +26,9 @@ const base = process.env.PORTAL_TEST_URL || 'http://127.0.0.1:8791/';
     // 1. Every section's title offers the two; a search hides them (a filtered list has no end to add to).
     await editor();
     const titles = await p.locator('table.list-editor tr.section-row .section-row-line > span:first-child').allTextContents();
-    assert.deepEqual(titles, ['1.0 Setup and Safety', '2.0 Mechanical and Imaging', '3.0 Sphinx Measurements', '4.0 Final safety checks']);
-    assert.equal(await p.getByRole('button', { name: /^Add a test to /, exact: false }).count(), 4);
-    assert.equal(await p.getByRole('button', { name: /^Add a block to /, exact: false }).count(), 4);
+    assert.deepEqual(titles, ['1.0 Setup and Safety', '2.0 Mechanical and Imaging', '3.0 Equipment', '4.0 Sphinx Measurements', '5.0 Final safety checks']);
+    assert.equal(await p.getByRole('button', { name: /^Add a test to /, exact: false }).count(), 5);
+    assert.equal(await p.getByRole('button', { name: /^Add a block to /, exact: false }).count(), 5);
     await p.getByLabel('Find tests', { exact: true }).fill('chamber'); await p.waitForTimeout(200);
     assert.equal(await p.locator('.section-tools').count(), 0);
     await p.getByLabel('Find tests', { exact: true }).fill(''); await p.waitForTimeout(200);
@@ -55,7 +55,7 @@ const base = process.env.PORTAL_TEST_URL || 'http://127.0.0.1:8791/';
     assert.equal(added[0].category, imaging(before).at(-1).category, 'the category of the section\'s last test');
 
     // 3. ＋ Block, other fields: the second shares the first one's row. A name already in the list is refused before anything is made.
-    await p.getByRole('button', { name: 'Add a block to 3.0 Sphinx Measurements', exact: true }).click();
+    await p.getByRole('button', { name: 'Add a block to 4.0 Sphinx Measurements', exact: true }).click();
     await dialog.locator('input[name=block]').fill('Synthetic gap');
     await dialog.locator('input[name=fields]').fill('In, Out');
     await dialog.locator('input[name=unit]').fill('mm');
@@ -66,7 +66,7 @@ const base = process.env.PORTAL_TEST_URL || 'http://127.0.0.1:8791/';
     assert.deepEqual(gap.map((t) => [t.name, /\[row: with above\]/.test(t.description), /\[Section: Sphinx Measurements\]/.test(t.description), t.expected, t.warn, t.fail]),
       [['Synthetic gap In [mm]', false, true, null, null, null], ['Synthetic gap Out [mm]', true, true, null, null, null]]);
     assert.equal(now.filter((t) => /\[Section: Sphinx Measurements\]/.test(t.description || '')).at(-1).name, 'Synthetic gap Out [mm]', 'at the end of its section');
-    await p.getByRole('button', { name: 'Add a block to 3.0 Sphinx Measurements', exact: true }).click();
+    await p.getByRole('button', { name: 'Add a block to 4.0 Sphinx Measurements', exact: true }).click();
     await dialog.locator('input[name=block]').fill('Synthetic gap');
     await dialog.locator('input[name=fields]').fill('Out, Up');
     await dialog.locator('input[name=unit]').fill('mm');
@@ -80,11 +80,11 @@ const base = process.env.PORTAL_TEST_URL || 'http://127.0.0.1:8791/';
     assert.equal((await items()).length, now.length, 'nothing made by a refused block');
 
     // 4. ＋ Test: the usual test form, with the section's number and name already in Instructions.
-    await p.getByRole('button', { name: 'Add a test to 4.0 Final safety checks', exact: true }).click();
-    assert.equal(await dialog.locator('h2').textContent(), 'New test in 4.0 Final safety checks');
+    await p.getByRole('button', { name: 'Add a test to 5.0 Final safety checks', exact: true }).click();
+    assert.equal(await dialog.locator('h2').textContent(), 'New test in 5.0 Final safety checks');
     const safety = before.filter((t) => /\[Section: Final safety checks\]/.test(t.description || ''));
-    const nextSafety = Math.max(...safety.map((t) => parseInt(/^Template 4\.(\d+)/.exec(t.description)[1], 10))) + 1;
-    assert.equal(await dialog.locator('textarea[name=description]').inputValue(), `Template 4.${String(nextSafety).padStart(2, '0')}. [Section: Final safety checks]`);
+    const nextSafety = Math.max(...safety.map((t) => parseInt(/^Template 5\.(\d+)/.exec(t.description)[1], 10))) + 1;
+    assert.equal(await dialog.locator('textarea[name=description]').inputValue(), `Template 5.${String(nextSafety).padStart(2, '0')}. [Section: Final safety checks]`);
     assert.equal(await dialog.locator('input[name=category]').inputValue(), safety.at(-1).category);
     await dialog.locator('input[name=name]').fill('Synthetic final check');
     await dialog.locator('select[name=type]').selectOption('boolean');
@@ -109,7 +109,7 @@ const base = process.env.PORTAL_TEST_URL || 'http://127.0.0.1:8791/';
     const numberOf = (row) => row.locator('td.qa-n').textContent();
     const final = p.locator('tr[data-qa-entry]', { has: p.getByRole('button', { name: 'Synthetic final check: pass', exact: true }) });
     assert.equal(await final.count(), 1);
-    assert.match(await numberOf(final), /^4\.\d\d$/);
+    assert.match(await numberOf(final), /^5\.\d\d$/);
     assert.equal(await p.locator('.card.section').last().locator('tr[data-qa-entry]').last().evaluate((row, id) => row === document.querySelector(`tr[data-qa-entry] button[aria-label="Synthetic final check: pass"]`).closest('tr')), true, 'the last row of the last section');
     assert.equal(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false);
 

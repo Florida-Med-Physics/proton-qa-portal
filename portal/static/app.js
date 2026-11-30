@@ -1699,11 +1699,14 @@ const QA_COLUMNS = [
   { key: 'warn', cls: 'qa-warn', title: 'Warning ±', width: 140 },
   { key: 'action', cls: 'qa-action', title: 'Action ±', width: 124 },
   { key: 'result', cls: 'qa-result', title: 'Result', width: 300, always: true },   // fits "WARNING (Δ −12.35 mm)" on one line at the form's 22 px
+  // A test's directions as a column (Brook, 2026-11-30: "allow the directions to be a column, but default to not choosing it").
+  { key: 'directions', cls: 'qa-directions', title: 'Directions', width: 280 },
   { key: 'history', cls: 'history-cell', title: 'History', width: 112 },
   { key: 'comment', cls: 'qa-comment', title: 'Comment', label: 'Note', width: 72 },
   { key: 'trends', cls: 'qa-trends', title: 'Trends', label: 'Trend', width: 80 },
 ];
-const QA_COLUMNS_HIDDEN = { perform: ['history'], review: [] };   // the columns a page starts without
+const QA_COLUMNS_HIDDEN = { perform: ['history', 'directions'], review: ['directions'] };   // the columns a page starts without
+const QA_COLUMNS_NEW = ['directions'];   // added after people kept a choice: still off for them until they choose it
 const QA_COLUMNS_KEY = 'gatorqa-columns-v1';
 const QA_SHARED_COLUMNS = ['test', 'baseline', 'measured', 'unit', 'warn', 'action', 'result'];   // what a shared row's one cell covers (sharedCell)
 const QA_LIMIT_COLUMNS = ['warn', 'action'];
@@ -1734,7 +1737,8 @@ function qaColumns(view = 'perform', sharedRows = false) {
   let order = [...new Set(picked)];
   movable.forEach((c, i) => { if (!order.includes(c)) order.splice(i ? order.indexOf(movable[i - 1]) + 1 : 0, 0, c); });
   if (sharedRows) order = [...order.filter((c) => QA_SHARED_COLUMNS.includes(c.key)), ...order.filter((c) => !QA_SHARED_COLUMNS.includes(c.key))];
-  const hidden = new Set(Array.isArray(choice?.hidden) ? choice.hidden : QA_COLUMNS_HIDDEN[view] || []);
+  const known = Array.isArray(choice?.order) ? choice.order : [], starts = QA_COLUMNS_HIDDEN[view] || [];
+  const hidden = new Set(Array.isArray(choice?.hidden) ? [...choice.hidden, ...QA_COLUMNS_NEW.filter((k) => starts.includes(k) && !known.includes(k))] : starts);
   const all = [...QA_COLUMNS.filter((c) => c.pinned), ...order].map((c) => ({ ...c, label: c.label || c.title, off: hidden.has(c.key) && !c.pinned && !c.always }));
   return { all, shown: all.filter((c) => !c.off) };
 }
@@ -1836,7 +1840,10 @@ function qaLineColumns(table, shown) {
   table.style.setProperty('--qa-line-cols', `${covered.map((c, i) => `[${i ? '' : 'values '}${c.key}] ${widths[i].toFixed(2)}px`).join(' ')} [end]`);
   // (A name starts where the names of rows of their own start, and a line is as tall as such a row.)
   // (A table that holds only a row of several tests, such as an X / Y / Z group, takes a name's cell from its section.)
-  const td = table.querySelector(':scope > tbody > tr > td.qa-label') || table.closest('.card.section, .review-section')?.querySelector('.measure-table > tbody > tr > td.qa-label') || heads.querySelector(':scope > th[data-col="test"]');
+  // (A section of such rows alone, as Equipment: a test's cell in another section of the page, so its names start where
+  // theirs do.)
+  const td = table.querySelector(':scope > tbody > tr > td.qa-label') || table.closest('.card.section, .review-section')?.querySelector('.measure-table > tbody > tr > td.qa-label')
+    || table.closest('#app')?.querySelector('.measure-table > tbody > tr > td.qa-label') || heads.querySelector(':scope > th[data-col="test"]');
   if (td) { const style = getComputedStyle(td); table.style.setProperty('--qa-cell-px', style.paddingLeft); table.style.setProperty('--qa-cell-py', style.paddingTop); }
 }
 // The Warning ± and Action ± columns give way when they would leave a test's name too little room (a narrow window,
@@ -2136,6 +2143,12 @@ function performDirections(item,name,members=[item],number=''){
 }
 // Directions as plain words (no template number or markers), to tell whether two tests carry the same ones.
 const directionsText=(item)=>helpText(item.description)?.lastChild?.textContent||'';
+// The Directions column's cell: the steps above the test, then its own directions, as one quiet text (the whole of it on
+// hover); nothing when it has none.
+function directionsCell(item) {
+  const text = [...(item.steps || []).map((s) => s.name), directionsText(item)].filter(Boolean).join(" · ");
+  return text ? el("span", { class: "qa-directions-text", title: text }, text) : null;
+}
 // Whether a row of a table says something the table's own ⓘ (its first row's directions) does not: only then has it an ⓘ
 // of its own. A row whose every line is among the first row's (the monthly list's rows after the first) has none.
 const directionLines=(item)=>String(item.description||'').replace(/(?:^|\n)\s*(?:Source|Reference):[^\n]*/g,'').replace(TEMPLATE_NUMBER,'').replace(SECTION_NAME,'').replace(MARKER,'').replace(DEFAULT_MARK,'')
@@ -2959,6 +2972,7 @@ async function renderPerform(assignmentId) {
           shared ? null : el("td", { class: "num qa-warn", "data-label":"Warning ±" }, limitCell("warn")),
           shared ? null : el("td", { class: "num qa-action", "data-label":"Action ±" }, limitCell("fail")),
           shared ? null : el("td", {class:"qa-result", "data-label":"Result"}, statusCell),
+          el("td", { class: "qa-directions", "data-label": "Directions" }, directionsCell(it)),
           el("td", { class: "qa-comment" }, noteToggle, shared ? null : comment),
           el("td", { class: "history-cell" }, !dates.length ? el("span", { class: "muted small" }, "—")
             : axisTrend ? trended.map((p) => el("div", { class: "qa-axis-history" }, el("div", { class: "qa-shared-name" }, p.it.axisLabel), histChips(p.it, p.unit)))   // each axis its own
@@ -2997,7 +3011,7 @@ async function renderPerform(assignmentId) {
           }));
       }
       const matrixHead = !matrix ? null : el("tr", { class: "qa-axis-row qa-matrix-row qa-matrix-head" },
-        el("td", { class: "qa-n" }), matrixHeadCell, el("td", { class: "qa-comment" }), el("td", { class: "history-cell" }), el("td", { class: "qa-trends" }));
+        el("td", { class: "qa-n" }), matrixHeadCell, el("td", { class: "qa-directions" }), el("td", { class: "qa-comment" }), el("td", { class: "history-cell" }), el("td", { class: "qa-trends" }));
       const tableEl = el("table", { class: `measure-table${category==='HDR treatment-day QA'?' hdr-qa-table':''}${firstHeader === "Axis" || matrix ? " axis-table" : ""}${matrix ? " matrix-table" : ""}${firstHeader !== "Test" ? " energy-table" : ""}` },
           el("thead", {}, el("tr", { class: "qa-col-names" }, qaHeaders(axisRow || matrix ? "Test" : firstHeader)),   // collapsed under a table with the same columns (qaHeadings)
             dates.length ? qaDatesRow(dates.map(dateSlot)) : null),
@@ -4716,6 +4730,7 @@ async function renderReviewMeasurements(run) {
         inline?null:el('td',{class:'qa-warn num','data-label':'Warning ±'},limitCell('warn')),
         inline?null:el('td',{class:'qa-action num','data-label':'Action ±'},limitCell('fail')),
         inline?null:el('td',{class:'qa-result','data-label':'Result'},result),
+        el('td',{class:'qa-directions','data-label':'Directions'},directionsCell(r)),
         el('td',{class:'qa-comment','data-label':'Comment'},inline?(parts.some(x=>x.r.comment)?null:'—'):r.comment?noteButton(r.comment):'—'),
         el('td',{class:'history-cell','data-label':'History'},inline&&inline.named&&recent.length?el('div',{class:'qa-shared-name'},qaDisplayName(r)):null,hist),
         el('td',{class:'qa-trends','data-label':'Trends'},r.type==='numeric'?trend:'—'));

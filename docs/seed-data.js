@@ -2182,43 +2182,10 @@ window.PORTAL_SEED = {
      "description": "Template 2.95. [Section: Mechanical and Imaging]"
     },
     {
-     "name": "Retract panels A and B.",
-     "category": "Mechanical and Safety",
-     "type": "text",
-     "description": "Template 3.00a. [Section: Sphinx Measurements] [direction: section]"
-    },
-    {
-     "category": "A tip for the next procedure",
-     "name": "Go to MyQA, open your machine QA, connect Sphinx, and measure the background.",
-     "type": "text",
-     "description": "Template 3.00b. [Section: Sphinx Measurements] [direction: section]"
-    },
-    {
-     "name": "Deliver the beam.",
-     "category": "Mechanical and Safety",
-     "type": "text",
-     "description": "Template 3.00. [Section: Sphinx Measurements] [direction: section]"
-    },
-    {
-     "category": "Beam_Parameters",
-     "name": "[MU] Delivered MU (Record in IC2)",
-     "type": "numeric",
-     "unit": "MU",
-     "expected": 587.2,
-     "tol_mode": "absolute",
-     "description": "Template 3.01. [Section: Sphinx Measurements]"
-    },
-    {
-     "category": "Beam_Parameters",
-     "name": "Beam Irradiation Time [min:s]",
-     "type": "text",
-     "description": "Template 3.02. [Section: Sphinx Measurements] Entered as min:s. [row: with above]"
-    },
-    {
      "category": "Device Selection",
      "name": "Chamber",
      "type": "choice",
-     "description": "Template 3.03. [Section: Sphinx Measurements] [device: chamber] [choices: %5B%22SAMPLE%20chamber%20A%20%5Cu2014%20placeholder%22%2C%20%22SAMPLE%20chamber%20B%20%5Cu2014%20placeholder%22%5D]"
+     "description": "Template 3.01. [Section: Equipment] [device: chamber] [choices: %5B%22SAMPLE%20chamber%20A%20%5Cu2014%20placeholder%22%2C%20%22SAMPLE%20chamber%20B%20%5Cu2014%20placeholder%22%5D]"
     },
     {
      "category": "Device Selection",
@@ -2227,13 +2194,13 @@ window.PORTAL_SEED = {
      "unit": "Gy/C",
      "expected": null,
      "tol_mode": "absolute",
-     "description": "Template 3.04. [Section: Sphinx Measurements] [derived: %7B%22kind%22%3A%20%22lookup%22%2C%20%22inputs%22%3A%20%5B%7B%22name%22%3A%20%22Chamber%22%2C%20%22category%22%3A%20%22Device%20Selection%22%7D%5D%2C%20%22values%22%3A%20%5B%7B%22choice%22%3A%20%22SAMPLE%20chamber%20A%20%5Cu2014%20placeholder%22%2C%20%22value%22%3A%20100000000%7D%2C%20%7B%22choice%22%3A%20%22SAMPLE%20chamber%20B%20%5Cu2014%20placeholder%22%2C%20%22value%22%3A%20200000000%7D%5D%2C%20%22sample%22%3A%20true%7D] [row: with above]"
+     "description": "Template 3.02. [Section: Equipment] [derived: %7B%22kind%22%3A%20%22lookup%22%2C%20%22inputs%22%3A%20%5B%7B%22name%22%3A%20%22Chamber%22%2C%20%22category%22%3A%20%22Device%20Selection%22%7D%5D%2C%20%22values%22%3A%20%5B%7B%22choice%22%3A%20%22SAMPLE%20chamber%20A%20%5Cu2014%20placeholder%22%2C%20%22value%22%3A%20100000000%7D%2C%20%7B%22choice%22%3A%20%22SAMPLE%20chamber%20B%20%5Cu2014%20placeholder%22%2C%20%22value%22%3A%20200000000%7D%5D%2C%20%22sample%22%3A%20true%7D] [row: with above]"
     },
     {
      "category": "Device Selection",
      "name": "Electrometer",
      "type": "choice",
-     "description": "Template 3.05. [Section: Sphinx Measurements] [device: electrometer] [choices: %5B%22SAMPLE%20electrometer%20A%20%5Cu2014%20placeholder%22%2C%20%22SAMPLE%20electrometer%20B%20%5Cu2014%20placeholder%22%5D] [row: with above]"
+     "description": "Template 3.03. [Section: Equipment] [device: electrometer] [choices: %5B%22SAMPLE%20electrometer%20A%20%5Cu2014%20placeholder%22%2C%20%22SAMPLE%20electrometer%20B%20%5Cu2014%20placeholder%22%5D] [row: with above]"
     },
     {
      "category": "Device Selection",
@@ -2242,7 +2209,7 @@ window.PORTAL_SEED = {
      "unit": "",
      "expected": null,
      "tol_mode": "absolute",
-     "description": "Template 3.06. [Section: Sphinx Measurements] [derived: %7B%22kind%22%3A%20%22lookup%22%2C%20%22inputs%22%3A%20%5B%7B%22name%22%3A%20%22Electrometer%22%2C%20%22category%22%3A%20%22Device%20Selection%22%7D%5D%2C%20%22values%22%3A%20%5B%7B%22choice%22%3A%20%22SAMPLE%20electrometer%20A%20%5Cu2014%20placeholder%22%2C%20%22value%22%3A%201.0%7D%2C%20%7B%22choice%22%3A%20%22SAMPLE%20electrometer%20B%20%5Cu2014%20placeholder%22%2C%20%22value%22%3A%201.1%7D%5D%2C%20%22sample%22%3A%20true%7D] [row: with above]"
+     "description": "Template 3.04. [Section: Equipment] [derived: %7B%22kind%22%3A%20%22lookup%22%2C%20%22inputs%22%3A%20%5B%7B%22name%22%3A%20%22Electrometer%22%2C%20%22category%22%3A%20%22Device%20Selection%22%7D%5D%2C%20%22values%22%3A%20%5B%7B%22choice%22%3A%20%22SAMPLE%20electrometer%20A%20%5Cu2014%20placeholder%22%2C%20%22value%22%3A%201.0%7D%2C%20%7B%22choice%22%3A%20%22SAMPLE%20electrometer%20B%20%5Cu2014%20placeholder%22%2C%20%22value%22%3A%201.1%7D%5D%2C%20%22sample%22%3A%20true%7D] [row: with above]"
     },
     {
      "category": "Device Selection",
@@ -2251,7 +2218,40 @@ window.PORTAL_SEED = {
      "unit": "Gy/C",
      "expected": null,
      "tol_mode": "absolute",
-     "description": "Template 3.07. [Section: Sphinx Measurements] [calc: product] [derived: %7B%22inputs%22%3A%20%5B%7B%22name%22%3A%20%22Chamber%20Cal.%20Factor%28Proton%29%2C%20Gy%2FC%22%2C%20%22category%22%3A%20%22Device%20Selection%22%7D%2C%20%7B%22name%22%3A%20%22Electrometer%20Calibration%20Factor%22%2C%20%22category%22%3A%20%22Device%20Selection%22%7D%5D%2C%20%22formula%22%3A%20%22A%2AB%22%7D] [row: with above]"
+     "description": "Template 3.05. [Section: Equipment] [calc: product] [derived: %7B%22inputs%22%3A%20%5B%7B%22name%22%3A%20%22Chamber%20Cal.%20Factor%28Proton%29%2C%20Gy%2FC%22%2C%20%22category%22%3A%20%22Device%20Selection%22%7D%2C%20%7B%22name%22%3A%20%22Electrometer%20Calibration%20Factor%22%2C%20%22category%22%3A%20%22Device%20Selection%22%7D%5D%2C%20%22formula%22%3A%20%22A%2AB%22%7D] [row: with above]"
+    },
+    {
+     "name": "Retract panels A and B.",
+     "category": "Mechanical and Safety",
+     "type": "text",
+     "description": "Template 4.00a. [Section: Sphinx Measurements] [direction: section]"
+    },
+    {
+     "category": "A tip for the next procedure",
+     "name": "Go to MyQA, open your machine QA, connect Sphinx, and measure the background.",
+     "type": "text",
+     "description": "Template 4.00b. [Section: Sphinx Measurements] [direction: section]"
+    },
+    {
+     "name": "Deliver the beam.",
+     "category": "Mechanical and Safety",
+     "type": "text",
+     "description": "Template 4.00. [Section: Sphinx Measurements] [direction: section]"
+    },
+    {
+     "category": "Beam_Parameters",
+     "name": "[MU] Delivered MU (Record in IC2)",
+     "type": "numeric",
+     "unit": "MU",
+     "expected": 587.2,
+     "tol_mode": "absolute",
+     "description": "Template 4.01. [Section: Sphinx Measurements]"
+    },
+    {
+     "category": "Beam_Parameters",
+     "name": "Beam Irradiation Time [min:s]",
+     "type": "text",
+     "description": "Template 4.02. [Section: Sphinx Measurements] Entered as min:s. [row: with above]"
     },
     {
      "category": "Daily_PBS_Dosimetry",
@@ -2260,7 +2260,7 @@ window.PORTAL_SEED = {
      "unit": "nC",
      "expected": null,
      "tol_mode": "absolute",
-     "description": "Template 3.08. [Section: Sphinx Measurements]"
+     "description": "Template 4.08. [Section: Sphinx Measurements]"
     },
     {
      "category": "Daily_PBS_Dosimetry",
@@ -2269,13 +2269,13 @@ window.PORTAL_SEED = {
      "unit": "cGy",
      "expected": 150,
      "tol_mode": "absolute",
-     "description": "Template 3.09. [Section: Sphinx Measurements] [calc: dose] [derived: %7B%22inputs%22%3A%20%5B%7B%22name%22%3A%20%22Daily%20output%3A%20Charge%20%5BnC%5D%22%2C%20%22category%22%3A%20%22Daily_PBS_Dosimetry%22%7D%2C%20%7B%22name%22%3A%20%22Overall%20Calibration%20Factor%20%5BGy%2FC%5D%22%2C%20%22category%22%3A%20%22Device%20Selection%22%7D%2C%20%7B%22name%22%3A%20%22Temp.%20%26%20Press.%20Correction%20%28Output%29%22%2C%20%22category%22%3A%20%22Dosimetry%22%7D%5D%2C%20%22formula%22%3A%20%22A%2A0.000000001%2AB%2AC%2A100%22%7D] [row: with above]\nReference: TG-224, Dosimetry: output < 3 % for different energies on different days with one consistent field"
+     "description": "Template 4.09. [Section: Sphinx Measurements] [calc: dose] [derived: %7B%22inputs%22%3A%20%5B%7B%22name%22%3A%20%22Daily%20output%3A%20Charge%20%5BnC%5D%22%2C%20%22category%22%3A%20%22Daily_PBS_Dosimetry%22%7D%2C%20%7B%22name%22%3A%20%22Overall%20Calibration%20Factor%20%5BGy%2FC%5D%22%2C%20%22category%22%3A%20%22Device%20Selection%22%7D%2C%20%7B%22name%22%3A%20%22Temp.%20%26%20Press.%20Correction%20%28Output%29%22%2C%20%22category%22%3A%20%22Dosimetry%22%7D%5D%2C%20%22formula%22%3A%20%22A%2A0.000000001%2AB%2AC%2A100%22%7D] [row: with above]\nReference: TG-224, Dosimetry: output < 3 % for different energies on different days with one consistent field"
     },
     {
      "category": "Data",
      "name": "Sphinx acquisition date and time",
      "type": "text",
-     "description": "Template 3.10. [Section: Sphinx Measurements] [auto: sphinx-finished]"
+     "description": "Template 4.10. [Section: Sphinx Measurements] [auto: sphinx-finished]"
     },
     {
      "category": "Dosimetry",
@@ -2284,7 +2284,7 @@ window.PORTAL_SEED = {
      "unit": "mm",
      "expected": 77.7,
      "tol_mode": "absolute",
-     "description": "Template 3.11. [Section: Sphinx Measurements]\nReference: TG-224, Dosimetry: distal depth 1 mm at the distal 90 % depth dose",
+     "description": "Template 4.11. [Section: Sphinx Measurements]\nReference: TG-224, Dosimetry: distal depth 1 mm at the distal 90 % depth dose",
      "warn": 0.5,
      "fail": 1.0
     },
@@ -2295,7 +2295,7 @@ window.PORTAL_SEED = {
      "unit": "mm",
      "expected": 2.3,
      "tol_mode": "absolute",
-     "description": "Template 3.12. [Section: Sphinx Measurements]",
+     "description": "Template 4.12. [Section: Sphinx Measurements]",
      "warn": 0.1,
      "fail": 0.2
     },
@@ -2306,7 +2306,7 @@ window.PORTAL_SEED = {
      "unit": "mm",
      "expected": 72.1,
      "tol_mode": "absolute",
-     "description": "Template 3.13. [Section: Sphinx Measurements]",
+     "description": "Template 4.13. [Section: Sphinx Measurements]",
      "warn": 0.5,
      "fail": 1.0
     },
@@ -2317,7 +2317,7 @@ window.PORTAL_SEED = {
      "unit": "mm",
      "expected": 5.6,
      "tol_mode": "absolute",
-     "description": "Template 3.14. [Section: Sphinx Measurements]",
+     "description": "Template 4.14. [Section: Sphinx Measurements]",
      "warn": 0.1,
      "fail": 0.2
     },
@@ -2328,7 +2328,7 @@ window.PORTAL_SEED = {
      "unit": "mm",
      "expected": 158.5,
      "tol_mode": "absolute",
-     "description": "Template 3.15. [Section: Sphinx Measurements]\nReference: TG-224, Dosimetry: distal depth 1 mm at the distal 90 % depth dose",
+     "description": "Template 4.15. [Section: Sphinx Measurements]\nReference: TG-224, Dosimetry: distal depth 1 mm at the distal 90 % depth dose",
      "warn": 0.5,
      "fail": 1.0
     },
@@ -2339,7 +2339,7 @@ window.PORTAL_SEED = {
      "unit": "mm",
      "expected": 3.9,
      "tol_mode": "absolute",
-     "description": "Template 3.16. [Section: Sphinx Measurements]",
+     "description": "Template 4.16. [Section: Sphinx Measurements]",
      "warn": 0.1,
      "fail": 0.2
     },
@@ -2350,7 +2350,7 @@ window.PORTAL_SEED = {
      "unit": "mm",
      "expected": 149.3,
      "tol_mode": "absolute",
-     "description": "Template 3.17. [Section: Sphinx Measurements]",
+     "description": "Template 4.17. [Section: Sphinx Measurements]",
      "warn": 0.5,
      "fail": 1.0
     },
@@ -2361,7 +2361,7 @@ window.PORTAL_SEED = {
      "unit": "mm",
      "expected": 9.2,
      "tol_mode": "absolute",
-     "description": "Template 3.18. [Section: Sphinx Measurements]",
+     "description": "Template 4.18. [Section: Sphinx Measurements]",
      "warn": 0.1,
      "fail": 0.2
     },
@@ -2372,7 +2372,7 @@ window.PORTAL_SEED = {
      "unit": "mm",
      "expected": 260.7,
      "tol_mode": "absolute",
-     "description": "Template 3.19. [Section: Sphinx Measurements]\nReference: TG-224, Dosimetry: distal depth 1 mm at the distal 90 % depth dose",
+     "description": "Template 4.19. [Section: Sphinx Measurements]\nReference: TG-224, Dosimetry: distal depth 1 mm at the distal 90 % depth dose",
      "warn": 0.5,
      "fail": 1.0
     },
@@ -2383,7 +2383,7 @@ window.PORTAL_SEED = {
      "unit": "mm",
      "expected": 5.2,
      "tol_mode": "absolute",
-     "description": "Template 3.20. [Section: Sphinx Measurements]",
+     "description": "Template 4.20. [Section: Sphinx Measurements]",
      "warn": 0.1,
      "fail": 0.2
     },
@@ -2394,7 +2394,7 @@ window.PORTAL_SEED = {
      "unit": "mm",
      "expected": 250.8,
      "tol_mode": "absolute",
-     "description": "Template 3.21. [Section: Sphinx Measurements]",
+     "description": "Template 4.21. [Section: Sphinx Measurements]",
      "warn": 0.5,
      "fail": 1.0
     },
@@ -2405,7 +2405,7 @@ window.PORTAL_SEED = {
      "unit": "mm",
      "expected": 9.9,
      "tol_mode": "absolute",
-     "description": "Template 3.22. [Section: Sphinx Measurements]",
+     "description": "Template 4.22. [Section: Sphinx Measurements]",
      "warn": 0.1,
      "fail": 0.2
     },
@@ -2418,7 +2418,7 @@ window.PORTAL_SEED = {
      "warn": 0.5,
      "fail": 1.0,
      "tol_mode": "absolute",
-     "description": "Template 3.23. [Section: Sphinx Measurements]\nReference: TG-224, Dosimetry: spot position 2 mm / 1 mm absolute / relative"
+     "description": "Template 4.23. [Section: Sphinx Measurements]\nReference: TG-224, Dosimetry: spot position 2 mm / 1 mm absolute / relative"
     },
     {
      "category": "Spot",
@@ -2429,7 +2429,7 @@ window.PORTAL_SEED = {
      "warn": 0.5,
      "fail": 1.0,
      "tol_mode": "absolute",
-     "description": "Template 3.24. [Section: Sphinx Measurements]\nReference: TG-224, Dosimetry: spot position 2 mm / 1 mm absolute / relative"
+     "description": "Template 4.24. [Section: Sphinx Measurements]\nReference: TG-224, Dosimetry: spot position 2 mm / 1 mm absolute / relative"
     },
     {
      "category": "Spot",
@@ -2440,7 +2440,7 @@ window.PORTAL_SEED = {
      "warn": 0.5,
      "fail": 1.6,
      "tol_mode": "absolute",
-     "description": "Template 3.25. [Section: Sphinx Measurements]"
+     "description": "Template 4.25. [Section: Sphinx Measurements]"
     },
     {
      "category": "Spot",
@@ -2451,7 +2451,7 @@ window.PORTAL_SEED = {
      "warn": 0.5,
      "fail": 1.6,
      "tol_mode": "absolute",
-     "description": "Template 3.26. [Section: Sphinx Measurements]"
+     "description": "Template 4.26. [Section: Sphinx Measurements]"
     },
     {
      "category": "Spot",
@@ -2462,7 +2462,7 @@ window.PORTAL_SEED = {
      "warn": 0.8,
      "fail": 1.0,
      "tol_mode": "absolute",
-     "description": "Template 3.27. [Section: Sphinx Measurements]"
+     "description": "Template 4.27. [Section: Sphinx Measurements]"
     },
     {
      "category": "Spot",
@@ -2473,7 +2473,7 @@ window.PORTAL_SEED = {
      "warn": 0.8,
      "fail": 1.0,
      "tol_mode": "absolute",
-     "description": "Template 3.28. [Section: Sphinx Measurements]"
+     "description": "Template 4.28. [Section: Sphinx Measurements]"
     },
     {
      "category": "Spot",
@@ -2484,7 +2484,7 @@ window.PORTAL_SEED = {
      "warn": 12.0,
      "fail": 15.0,
      "tol_mode": "absolute",
-     "description": "Template 3.29. [Section: Sphinx Measurements]"
+     "description": "Template 4.29. [Section: Sphinx Measurements]"
     },
     {
      "category": "Spot",
@@ -2495,7 +2495,7 @@ window.PORTAL_SEED = {
      "warn": 0.5,
      "fail": 1.0,
      "tol_mode": "absolute",
-     "description": "Template 3.30. [Section: Sphinx Measurements]\nReference: TG-224, Dosimetry: spot position 2 mm / 1 mm absolute / relative"
+     "description": "Template 4.30. [Section: Sphinx Measurements]\nReference: TG-224, Dosimetry: spot position 2 mm / 1 mm absolute / relative"
     },
     {
      "category": "Spot",
@@ -2506,7 +2506,7 @@ window.PORTAL_SEED = {
      "warn": 0.5,
      "fail": 1.0,
      "tol_mode": "absolute",
-     "description": "Template 3.31. [Section: Sphinx Measurements]\nReference: TG-224, Dosimetry: spot position 2 mm / 1 mm absolute / relative"
+     "description": "Template 4.31. [Section: Sphinx Measurements]\nReference: TG-224, Dosimetry: spot position 2 mm / 1 mm absolute / relative"
     },
     {
      "category": "Spot",
@@ -2517,7 +2517,7 @@ window.PORTAL_SEED = {
      "warn": 0.5,
      "fail": 0.8,
      "tol_mode": "absolute",
-     "description": "Template 3.32. [Section: Sphinx Measurements]"
+     "description": "Template 4.32. [Section: Sphinx Measurements]"
     },
     {
      "category": "Spot",
@@ -2528,7 +2528,7 @@ window.PORTAL_SEED = {
      "warn": 0.5,
      "fail": 0.8,
      "tol_mode": "absolute",
-     "description": "Template 3.33. [Section: Sphinx Measurements]"
+     "description": "Template 4.33. [Section: Sphinx Measurements]"
     },
     {
      "category": "Spot",
@@ -2539,7 +2539,7 @@ window.PORTAL_SEED = {
      "warn": 0.8,
      "fail": 1.0,
      "tol_mode": "absolute",
-     "description": "Template 3.34. [Section: Sphinx Measurements]"
+     "description": "Template 4.34. [Section: Sphinx Measurements]"
     },
     {
      "category": "Spot",
@@ -2550,7 +2550,7 @@ window.PORTAL_SEED = {
      "warn": 0.8,
      "fail": 1.0,
      "tol_mode": "absolute",
-     "description": "Template 3.35. [Section: Sphinx Measurements]"
+     "description": "Template 4.35. [Section: Sphinx Measurements]"
     },
     {
      "category": "Spot",
@@ -2561,7 +2561,7 @@ window.PORTAL_SEED = {
      "warn": 12.0,
      "fail": 15.0,
      "tol_mode": "absolute",
-     "description": "Template 3.36. [Section: Sphinx Measurements]"
+     "description": "Template 4.36. [Section: Sphinx Measurements]"
     },
     {
      "category": "Spot",
@@ -2572,7 +2572,7 @@ window.PORTAL_SEED = {
      "warn": 0.5,
      "fail": 1.0,
      "tol_mode": "absolute",
-     "description": "Template 3.37. [Section: Sphinx Measurements]\nReference: TG-224, Dosimetry: spot position 2 mm / 1 mm absolute / relative"
+     "description": "Template 4.37. [Section: Sphinx Measurements]\nReference: TG-224, Dosimetry: spot position 2 mm / 1 mm absolute / relative"
     },
     {
      "category": "Spot",
@@ -2583,7 +2583,7 @@ window.PORTAL_SEED = {
      "warn": 0.5,
      "fail": 1.0,
      "tol_mode": "absolute",
-     "description": "Template 3.38. [Section: Sphinx Measurements]\nReference: TG-224, Dosimetry: spot position 2 mm / 1 mm absolute / relative"
+     "description": "Template 4.38. [Section: Sphinx Measurements]\nReference: TG-224, Dosimetry: spot position 2 mm / 1 mm absolute / relative"
     },
     {
      "category": "Spot",
@@ -2594,7 +2594,7 @@ window.PORTAL_SEED = {
      "warn": 0.5,
      "fail": 0.8,
      "tol_mode": "absolute",
-     "description": "Template 3.39. [Section: Sphinx Measurements]"
+     "description": "Template 4.39. [Section: Sphinx Measurements]"
     },
     {
      "category": "Spot",
@@ -2605,7 +2605,7 @@ window.PORTAL_SEED = {
      "warn": 0.5,
      "fail": 0.8,
      "tol_mode": "absolute",
-     "description": "Template 3.40. [Section: Sphinx Measurements]"
+     "description": "Template 4.40. [Section: Sphinx Measurements]"
     },
     {
      "category": "Spot",
@@ -2616,7 +2616,7 @@ window.PORTAL_SEED = {
      "warn": 0.8,
      "fail": 1.0,
      "tol_mode": "absolute",
-     "description": "Template 3.41. [Section: Sphinx Measurements]"
+     "description": "Template 4.41. [Section: Sphinx Measurements]"
     },
     {
      "category": "Spot",
@@ -2627,7 +2627,7 @@ window.PORTAL_SEED = {
      "warn": 0.8,
      "fail": 1.0,
      "tol_mode": "absolute",
-     "description": "Template 3.42. [Section: Sphinx Measurements]"
+     "description": "Template 4.42. [Section: Sphinx Measurements]"
     },
     {
      "category": "Spot",
@@ -2638,7 +2638,7 @@ window.PORTAL_SEED = {
      "warn": 12.0,
      "fail": 15.0,
      "tol_mode": "absolute",
-     "description": "Template 3.43. [Section: Sphinx Measurements]"
+     "description": "Template 4.43. [Section: Sphinx Measurements]"
     },
     {
      "category": "Spot",
@@ -2649,7 +2649,7 @@ window.PORTAL_SEED = {
      "warn": 0.5,
      "fail": 1.0,
      "tol_mode": "absolute",
-     "description": "Template 3.44. [Section: Sphinx Measurements]\nReference: TG-224, Dosimetry: spot position 2 mm / 1 mm absolute / relative"
+     "description": "Template 4.44. [Section: Sphinx Measurements]\nReference: TG-224, Dosimetry: spot position 2 mm / 1 mm absolute / relative"
     },
     {
      "category": "Spot",
@@ -2660,7 +2660,7 @@ window.PORTAL_SEED = {
      "warn": 0.5,
      "fail": 1.0,
      "tol_mode": "absolute",
-     "description": "Template 3.45. [Section: Sphinx Measurements]\nReference: TG-224, Dosimetry: spot position 2 mm / 1 mm absolute / relative"
+     "description": "Template 4.45. [Section: Sphinx Measurements]\nReference: TG-224, Dosimetry: spot position 2 mm / 1 mm absolute / relative"
     },
     {
      "category": "Spot",
@@ -2671,7 +2671,7 @@ window.PORTAL_SEED = {
      "warn": 0.4,
      "fail": 0.5,
      "tol_mode": "absolute",
-     "description": "Template 3.46. [Section: Sphinx Measurements]"
+     "description": "Template 4.46. [Section: Sphinx Measurements]"
     },
     {
      "category": "Spot",
@@ -2682,7 +2682,7 @@ window.PORTAL_SEED = {
      "warn": 0.4,
      "fail": 0.5,
      "tol_mode": "absolute",
-     "description": "Template 3.47. [Section: Sphinx Measurements]"
+     "description": "Template 4.47. [Section: Sphinx Measurements]"
     },
     {
      "category": "Spot",
@@ -2693,7 +2693,7 @@ window.PORTAL_SEED = {
      "warn": 0.25,
      "fail": 0.3,
      "tol_mode": "absolute",
-     "description": "Template 3.48. [Section: Sphinx Measurements]"
+     "description": "Template 4.48. [Section: Sphinx Measurements]"
     },
     {
      "category": "Spot",
@@ -2704,7 +2704,7 @@ window.PORTAL_SEED = {
      "warn": 0.25,
      "fail": 0.3,
      "tol_mode": "absolute",
-     "description": "Template 3.49. [Section: Sphinx Measurements]"
+     "description": "Template 4.49. [Section: Sphinx Measurements]"
     },
     {
      "category": "Spot",
@@ -2715,7 +2715,7 @@ window.PORTAL_SEED = {
      "warn": 2.5,
      "fail": 3.0,
      "tol_mode": "absolute",
-     "description": "Template 3.50. [Section: Sphinx Measurements]"
+     "description": "Template 4.50. [Section: Sphinx Measurements]"
     },
     {
      "category": "Spot",
@@ -2726,7 +2726,7 @@ window.PORTAL_SEED = {
      "warn": 0.5,
      "fail": 1.0,
      "tol_mode": "absolute",
-     "description": "Template 3.51. [Section: Sphinx Measurements]\nReference: TG-224, Dosimetry: spot position 2 mm / 1 mm absolute / relative"
+     "description": "Template 4.51. [Section: Sphinx Measurements]\nReference: TG-224, Dosimetry: spot position 2 mm / 1 mm absolute / relative"
     },
     {
      "category": "Spot",
@@ -2737,7 +2737,7 @@ window.PORTAL_SEED = {
      "warn": 0.5,
      "fail": 1.0,
      "tol_mode": "absolute",
-     "description": "Template 3.52. [Section: Sphinx Measurements]\nReference: TG-224, Dosimetry: spot position 2 mm / 1 mm absolute / relative"
+     "description": "Template 4.52. [Section: Sphinx Measurements]\nReference: TG-224, Dosimetry: spot position 2 mm / 1 mm absolute / relative"
     },
     {
      "category": "Spot",
@@ -2748,7 +2748,7 @@ window.PORTAL_SEED = {
      "warn": 0.4,
      "fail": 0.5,
      "tol_mode": "absolute",
-     "description": "Template 3.53. [Section: Sphinx Measurements]"
+     "description": "Template 4.53. [Section: Sphinx Measurements]"
     },
     {
      "category": "Spot",
@@ -2759,7 +2759,7 @@ window.PORTAL_SEED = {
      "warn": 0.4,
      "fail": 0.5,
      "tol_mode": "absolute",
-     "description": "Template 3.54. [Section: Sphinx Measurements]"
+     "description": "Template 4.54. [Section: Sphinx Measurements]"
     },
     {
      "category": "Spot",
@@ -2770,7 +2770,7 @@ window.PORTAL_SEED = {
      "warn": 0.25,
      "fail": 0.3,
      "tol_mode": "absolute",
-     "description": "Template 3.55. [Section: Sphinx Measurements]"
+     "description": "Template 4.55. [Section: Sphinx Measurements]"
     },
     {
      "category": "Spot",
@@ -2781,7 +2781,7 @@ window.PORTAL_SEED = {
      "warn": 0.25,
      "fail": 0.3,
      "tol_mode": "absolute",
-     "description": "Template 3.56. [Section: Sphinx Measurements]"
+     "description": "Template 4.56. [Section: Sphinx Measurements]"
     },
     {
      "category": "Spot",
@@ -2792,7 +2792,7 @@ window.PORTAL_SEED = {
      "warn": 2.5,
      "fail": 3.0,
      "tol_mode": "absolute",
-     "description": "Template 3.57. [Section: Sphinx Measurements]"
+     "description": "Template 4.57. [Section: Sphinx Measurements]"
     },
     {
      "category": "Spot",
@@ -2803,7 +2803,7 @@ window.PORTAL_SEED = {
      "warn": 0.5,
      "fail": 1.0,
      "tol_mode": "absolute",
-     "description": "Template 3.58. [Section: Sphinx Measurements]\nReference: TG-224, Dosimetry: spot position 2 mm / 1 mm absolute / relative"
+     "description": "Template 4.58. [Section: Sphinx Measurements]\nReference: TG-224, Dosimetry: spot position 2 mm / 1 mm absolute / relative"
     },
     {
      "category": "Spot",
@@ -2814,7 +2814,7 @@ window.PORTAL_SEED = {
      "warn": 0.5,
      "fail": 1.0,
      "tol_mode": "absolute",
-     "description": "Template 3.59. [Section: Sphinx Measurements]\nReference: TG-224, Dosimetry: spot position 2 mm / 1 mm absolute / relative"
+     "description": "Template 4.59. [Section: Sphinx Measurements]\nReference: TG-224, Dosimetry: spot position 2 mm / 1 mm absolute / relative"
     },
     {
      "category": "Spot",
@@ -2825,7 +2825,7 @@ window.PORTAL_SEED = {
      "warn": 0.4,
      "fail": 0.5,
      "tol_mode": "absolute",
-     "description": "Template 3.60. [Section: Sphinx Measurements]"
+     "description": "Template 4.60. [Section: Sphinx Measurements]"
     },
     {
      "category": "Spot",
@@ -2836,7 +2836,7 @@ window.PORTAL_SEED = {
      "warn": 0.4,
      "fail": 0.5,
      "tol_mode": "absolute",
-     "description": "Template 3.61. [Section: Sphinx Measurements]"
+     "description": "Template 4.61. [Section: Sphinx Measurements]"
     },
     {
      "category": "Spot",
@@ -2847,7 +2847,7 @@ window.PORTAL_SEED = {
      "warn": 0.25,
      "fail": 0.3,
      "tol_mode": "absolute",
-     "description": "Template 3.62. [Section: Sphinx Measurements]"
+     "description": "Template 4.62. [Section: Sphinx Measurements]"
     },
     {
      "category": "Spot",
@@ -2858,7 +2858,7 @@ window.PORTAL_SEED = {
      "warn": 0.25,
      "fail": 0.3,
      "tol_mode": "absolute",
-     "description": "Template 3.63. [Section: Sphinx Measurements]"
+     "description": "Template 4.63. [Section: Sphinx Measurements]"
     },
     {
      "category": "Spot",
@@ -2869,7 +2869,7 @@ window.PORTAL_SEED = {
      "warn": 2.5,
      "fail": 3.0,
      "tol_mode": "absolute",
-     "description": "Template 3.64. [Section: Sphinx Measurements]"
+     "description": "Template 4.64. [Section: Sphinx Measurements]"
     },
     {
      "category": "Dosimetry",
@@ -2878,7 +2878,7 @@ window.PORTAL_SEED = {
      "unit": "%",
      "expected": 1.7,
      "tol_mode": "absolute",
-     "description": "Template 3.65. [Section: Sphinx Measurements]",
+     "description": "Template 4.65. [Section: Sphinx Measurements]",
      "warn": 2.0,
      "fail": 3.0
     },
@@ -2889,7 +2889,7 @@ window.PORTAL_SEED = {
      "unit": "mm",
      "expected": 0,
      "tol_mode": "absolute",
-     "description": "Template 3.66. [Section: Sphinx Measurements]\nReference: TG-224, Imaging: X-ray and proton beam isocenter coincidence < 1 mm",
+     "description": "Template 4.66. [Section: Sphinx Measurements]\nReference: TG-224, Imaging: X-ray and proton beam isocenter coincidence < 1 mm",
      "warn": 0.5,
      "fail": 1.0
     },
@@ -2900,7 +2900,7 @@ window.PORTAL_SEED = {
      "unit": "mm",
      "expected": 0,
      "tol_mode": "absolute",
-     "description": "Template 3.67. [Section: Sphinx Measurements] [row: with above]\nReference: TG-224, Imaging: X-ray and proton beam isocenter coincidence < 1 mm",
+     "description": "Template 4.67. [Section: Sphinx Measurements] [row: with above]\nReference: TG-224, Imaging: X-ray and proton beam isocenter coincidence < 1 mm",
      "warn": 0.5,
      "fail": 1.0
     },
@@ -2909,35 +2909,35 @@ window.PORTAL_SEED = {
      "name": "Does search button & its chime work?",
      "type": "boolean",
      "unit": "Yes/No",
-     "description": "Template 4.01. [Section: Final safety checks]"
+     "description": "Template 5.01. [Section: Final safety checks]"
     },
     {
      "category": "Safety",
      "name": "Does \"Beam ON\" indicator function correctly?",
      "type": "boolean",
      "unit": "Yes/No",
-     "description": "Template 4.02. [Section: Final safety checks]"
+     "description": "Template 5.02. [Section: Final safety checks]"
     },
     {
      "category": "Safety",
      "name": "Does beam pause work and resume right after pause?",
      "type": "boolean",
      "unit": "Yes/No",
-     "description": "Template 4.04. [Section: Final safety checks]"
+     "description": "Template 5.04. [Section: Final safety checks]"
     },
     {
      "category": "Safety",
      "name": "Does A/V intercom work?",
      "type": "boolean",
      "unit": "Yes/No",
-     "description": "Template 4.05. [Section: Final safety checks]"
+     "description": "Template 5.05. [Section: Final safety checks]"
     },
     {
      "category": "Safety",
      "name": "QA reviewed by therapist?",
      "type": "boolean",
      "unit": "Yes/No",
-     "description": "Template 4.06. [Section: Final safety checks]"
+     "description": "Template 5.06. [Section: Final safety checks]"
     }
    ]
   },

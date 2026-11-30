@@ -25,10 +25,13 @@ const keys = (cols) => J(cols.map((c) => c.key));
 // without History, a saved run with it.
 {
   const p = page();
-  assert.deepEqual(keys(p.qaColumns('perform').all), ['n', 'test', 'baseline', 'measured', 'unit', 'warn', 'action', 'result', 'history', 'comment', 'trends']);
+  assert.deepEqual(keys(p.qaColumns('perform').all), ['n', 'test', 'baseline', 'measured', 'unit', 'warn', 'action', 'result', 'directions', 'history', 'comment', 'trends']);
   assert.deepEqual(keys(p.qaColumns('perform').shown), ['n', 'test', 'baseline', 'measured', 'unit', 'warn', 'action', 'result', 'comment', 'trends'], 'the QA form starts without History');
-  assert.deepEqual(keys(p.qaColumns('review').shown), ['n', 'test', 'baseline', 'measured', 'unit', 'warn', 'action', 'result', 'history', 'comment', 'trends'], 'a saved run starts with every column');
-  assert.deepEqual(J(p.qaColumns('perform').all.map((c) => c.label)), ['#', 'Test', 'Baseline', 'Measured', 'Unit', 'Warning ±', 'Action ±', 'Result', 'History', 'Note', 'Trend']);
+  assert.deepEqual(keys(p.qaColumns('review').shown), ['n', 'test', 'baseline', 'measured', 'unit', 'warn', 'action', 'result', 'history', 'comment', 'trends'], 'a saved run starts with every column but Directions');
+  // Directions is a column a person may choose (Brook, 2026-11-30: "default to not choosing it"): off on both pages.
+  assert.equal(p.qaColumns('perform').all.find((c) => c.key === 'directions').off, true);
+  assert.equal(p.qaColumns('review').all.find((c) => c.key === 'directions').off, true);
+  assert.deepEqual(J(p.qaColumns('perform').all.map((c) => c.label)), ['#', 'Test', 'Baseline', 'Measured', 'Unit', 'Warning ±', 'Action ±', 'Result', 'Directions', 'History', 'Note', 'Trend']);
 }
 
 // 2. A person's choice: any order after # and Test; anything hidden but #, Test, Measured and Result.
@@ -40,10 +43,10 @@ const keys = (cols) => J(cols.map((c) => c.key));
   // An order kept from before the limit columns names neither: each goes after the column it follows by default (Warning ±
   // after Unit, wherever the person put Unit and shown or not; Action ± after Warning ±), not last.
   p.saveQaColumnChoice('perform', { order: ['result', 'measured', 'trends', 'baseline', 'unit', 'history', 'comment'], hidden: ['unit', 'comment'] });
-  assert.deepEqual(keys(p.qaColumns('perform').all), ['n', 'test', 'result', 'measured', 'trends', 'baseline', 'unit', 'warn', 'action', 'history', 'comment'], 'the kept order stays; the new columns follow Unit');
+  assert.deepEqual(keys(p.qaColumns('perform').all), ['n', 'test', 'result', 'directions', 'measured', 'trends', 'baseline', 'unit', 'warn', 'action', 'history', 'comment'], 'the kept order stays; the new columns follow Unit (and Directions, off, follows Result)');
   assert.deepEqual(keys(p.qaColumns('perform').shown), ['n', 'test', 'result', 'measured', 'trends', 'baseline', 'warn', 'action', 'history'], 'and show, though Unit is hidden');
   p.saveQaColumnChoice('perform', { order: ['n', 'bogus', 'trends', 'test'], hidden: ['n', 'test', 'measured', 'result', 'bogus', 'baseline'] });
-  assert.deepEqual(keys(p.qaColumns('perform').all), ['n', 'test', 'baseline', 'measured', 'unit', 'warn', 'action', 'result', 'history', 'comment', 'trends'], '# and Test stay first; unknown names are dropped; a column not named goes after the one it follows by default (Baseline, which follows none, first)');
+  assert.deepEqual(keys(p.qaColumns('perform').all), ['n', 'test', 'baseline', 'measured', 'unit', 'warn', 'action', 'result', 'directions', 'history', 'comment', 'trends'], '# and Test stay first; unknown names are dropped; a column not named goes after the one it follows by default (Baseline, which follows none, first)');
   assert.deepEqual(keys(p.qaColumns('perform').shown), ['n', 'test', 'measured', 'unit', 'warn', 'action', 'result', 'history', 'comment', 'trends'], '#, Test, Measured and Result cannot be hidden');
   p.saveQaColumnChoice('perform', null);
   assert.deepEqual(keys(p.qaColumns('perform').shown), ['n', 'test', 'baseline', 'measured', 'unit', 'warn', 'action', 'result', 'comment', 'trends'], 'Reset: the page\'s own columns again');
@@ -78,14 +81,14 @@ const keys = (cols) => J(cols.map((c) => c.key));
 {
   const p = page();
   p.saveQaColumnChoice('perform', { order: ['comment', 'action', 'result', 'history', 'measured', 'baseline', 'warn', 'unit', 'trends'], hidden: [] });
-  assert.deepEqual(keys(p.qaColumns('perform', true).all), ['n', 'test', 'action', 'result', 'measured', 'baseline', 'warn', 'unit', 'comment', 'history', 'trends'], 'the limit columns are among those its one cell covers');
-  assert.deepEqual(keys(p.qaColumns('perform', false).all), ['n', 'test', 'comment', 'action', 'result', 'history', 'measured', 'baseline', 'warn', 'unit', 'trends']);
+  assert.deepEqual(keys(p.qaColumns('perform', true).all), ['n', 'test', 'action', 'result', 'measured', 'baseline', 'warn', 'unit', 'comment', 'directions', 'history', 'trends'], 'the limit columns are among those its one cell covers (Directions, new to this choice, follows Result)');
+  assert.deepEqual(keys(p.qaColumns('perform', false).all), ['n', 'test', 'comment', 'action', 'result', 'directions', 'history', 'measured', 'baseline', 'warn', 'unit', 'trends']);
 }
 
 // 5. The fixed widths the History count is worked out from: every column but Test (what is left) and History (its dates).
 {
   const cols = J(page().QA_COLUMNS);
-  assert.equal(cols.filter((c) => c.key !== 'history').reduce((sum, c) => sum + c.width, 0), 1122);
+  assert.equal(cols.filter((c) => c.key !== 'history').reduce((sum, c) => sum + c.width, 0), 1402);   // 1122, and Directions' 280 (counted only while it is shown)
   assert.deepEqual(cols.filter((c) => c.pinned).map((c) => c.key), ['n', 'test']);
   assert.deepEqual(cols.filter((c) => c.always).map((c) => c.key), ['measured', 'result']);
 }
@@ -123,7 +126,7 @@ const keys = (cols) => J(cols.map((c) => c.key));
   assert.equal(labels[lasers], 'Room lasers align with BB (offset < 0.2 cm)');
   const pbs = seed.templates.find((t) => t.name === 'PBS DailyQA Template - Sphinx').checks;
   const outsideSphinx = pbs.filter((c) => !/\[Section: Sphinx Measurements\]/.test(c.description || ''));
-  assert.equal(outsideSphinx.length, 55);
+  assert.equal(outsideSphinx.length, 60);   // 55, and the 5 Equipment tests, their own section since 2026-11-30
   for (const c of outsideSphinx) { assert.doesNotMatch(c.name, /\bmm\b/, c.name); assert.notEqual(c.unit, 'mm', c.name); assert.doesNotMatch((c.description || '').replace(/\[derived: [^\]]+\]/, ''), /\bmm\b/, c.name); }
   assert.equal(context.qaDisplayName({ type: 'boolean', category: 'HDR treatment-day QA', name: 'Video system operational' }), 'Video system', 'HDR names as before');
   // The instruction itself stays one click away: the details box of a labelled step carries the full name.

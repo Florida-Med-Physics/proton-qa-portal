@@ -220,11 +220,15 @@ These were stated directly (2026-10-22) and override older notes. Check every ch
   out any of the parts that you imagined"; Door interlock: "Open treatment room during room delivery- verify beam
   terminates."); the live list was changed the same day on Brook's yes (103 tests, text only; backup
   `~/Documents/gatorqa-backups/2026-11-30-live-before-monthly-directions.ddb-items.json`). Perform QA list: every row one line
-  (`compactDate`). A closed table's line shows its worst verdict alone; the rows out of limits are on hover. Machine Trends:
+  (`compactDate`), in few words ("too messy with too many words": `shortListName`, `statusWords`; the machine's row is its
+  name; no schedule after a list's name; "—" for a list never run; full wording on hover; sort arrows only on hover). A closed table's line shows its worst verdict alone; the rows out of limits are on hover. Machine Trends:
   Warning ± / Action ± columns in each summary table ("shown in the same way they are shown for perform QA"), Export CSV
-  on each values table, one quiet line for a value left off the plot. Asked for, not built yet: Equipment as its own
-  section; a Directions column, off by default; images dropped into directions; a PDF per test; XRV and Zebra Excel
-  readers and the monthly Sphinx spot reader (each needs a sample file and how its numbers map).
+  on each values table, one quiet line for a value left off the plot. A Directions column (`directions`, `QA_COLUMNS_NEW`),
+  off by default even for people with a kept column choice. The built-in PBS daily list has Equipment as section 3 (the
+  chamber row), Sphinx Measurements 4, Final safety checks 5; the live list waits for Brook's yes. Asked for, not built
+  yet: images dropped into directions; a PDF per test (both need file storage behind the API); XRV and Zebra Excel
+  readers and the monthly Sphinx spot reader (each needs a sample file and how its numbers map); a CT monthly list
+  (Brook is sending an Excel sheet for it; the CT 1&2 procedure and Brent's CT3 notes are in his Downloads).
 - **Machine Trends (Brook, 2026-11-04):** one QA list at a time (the one with the most runs in the period unless a
   link names one); numbers to 2 decimal places; distal depth and spot position first under "Key checks"; spot
   position as X and Y panels in Δ from each result's baseline. Machine Trends and its CSV export load the period in

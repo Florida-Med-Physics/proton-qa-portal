@@ -48,10 +48,11 @@ const seedRows = (name) => {
   assert.equal(n.joined.size, list.filter((c) => (c.description || '').includes(TAG)).length, `${name}: every tag joins`);
   return J(sharedRows(list.filter((c) => !isDirection(c)), n).filter((r) => r.length > 1).map((r) => [n.get(r[0].test_id), ...r.map((c) => c.name)]));
 };
-assert.deepEqual(seedRows('PBS DailyQA Template - Sphinx'), [['3.01', '[MU] Delivered MU (Record in IC2)', 'Beam Irradiation Time [min:s]'],
-  ['3.02', 'Chamber', 'Chamber Cal. Factor(Proton), Gy/C', 'Electrometer', 'Electrometer Calibration Factor', 'Overall Calibration Factor [Gy/C]'],
-  ['3.03', 'Daily output: Charge [nC]', 'Daily output: Dose [cGy]'],
-  ['3.17', 'Isocenter Coincidence [X-ray vs. Proton Beam]: X offset [mm]', 'Isocenter Coincidence [X-ray vs. Proton Beam]: Y offset [mm]']]);
+// (Equipment is its own section, 3, before Sphinx Measurements, 4: Brook, 2026-11-30.)
+assert.deepEqual(seedRows('PBS DailyQA Template - Sphinx'), [['3.01', 'Chamber', 'Chamber Cal. Factor(Proton), Gy/C', 'Electrometer', 'Electrometer Calibration Factor', 'Overall Calibration Factor [Gy/C]'],
+  ['4.01', '[MU] Delivered MU (Record in IC2)', 'Beam Irradiation Time [min:s]'],
+  ['4.02', 'Daily output: Charge [nC]', 'Daily output: Dose [cGy]'],
+  ['4.16', 'Isocenter Coincidence [X-ray vs. Proton Beam]: X offset [mm]', 'Isocenter Coincidence [X-ray vs. Proton Beam]: Y offset [mm]']]);
 assert.deepEqual(seedRows('Monthly QA template – Proton gantry (TG-224)'), [['0.05', 'Chamber (model / serial)', 'N_Dw [cGy/nC]', 'k_Q', 'k_s', 'k_pol'],
   ['2.01', 'Couch translational accuracy — X (lateral) [mm]', 'Couch translational accuracy — Y (longitudinal) [mm]', 'Couch translational accuracy — Z (vertical) [mm]'],
   ['2.03', 'Couch pitch accuracy [deg]', 'Couch roll accuracy [deg]', 'Couch yaw accuracy [deg]'],
