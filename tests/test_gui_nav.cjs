@@ -48,7 +48,8 @@ assert.match(review, /el\('td',\{class:'qa-label'\},el\('div',\{class:'qa-test-t
 assert.match(fs.readFileSync('portal/static/app.css', 'utf8'), /\.measure-table:not\(\.qa-no-limit-cols\) \.qa-limits-under, \.measure-block:not\(\.qa-no-limit-cols\) > \.measure-title \.qa-limits-under \{ display:none; \}/);
 // A limit's cell reads the same on both pages: the number alone (the Unit column says the unit), a percent limit with its
 // sign, Winston-Lutz as "≥ 1 mm" under Action ± only, and nothing where the test has no such limit or is not measured.
-const formCells = run(`(it) => { ${/const limitCell = \(key\) => \([\s\S]*?: null\);/.exec(between('      const lineRow = (parts) => {', '        const row = el("tr", {'))[0]} return [limitCell("warn"), limitCell("fail")]; }`);
+assert.match(between('      const lineRow = (parts) => {', '        const row = el("tr", {'), /const limitCell = \(key\) => qaLimitCell\(it, key\);/, 'a row of its own and a row of several tests say a limit the same way');
+const formCells = run(`(it) => { ${between('function qaLimitCell(', '\n}\n')}\n} return [qaLimitCell(it, "warn"), qaLimitCell(it, "fail")]; }`);
 const runCells = run(`(r, limits) => { ${/const limitCell=key=>.*?:null;/.exec(review)[0]} return [limitCell('warn'), limitCell('fail')]; }`);
 for (const [type, limits, cells] of [['numeric', { expected: 100, warn: 0.5, fail: 1, tol_mode: 'absolute' }, ['±0.5', '±1']], ['numeric', { expected: 100, warn: 1.5, fail: null, tol_mode: 'percent' }, ['±1.5 %', null]],
   ['numeric', { criterion: 'wl-max-delta' }, [null, '≥ 1 mm']], ['numeric', { expected: 12, warn: null, fail: null }, [null, null]], ['boolean', { warn: 0.5, fail: 1 }, [null, null]]]) {
@@ -56,15 +57,16 @@ for (const [type, limits, cells] of [['numeric', { expected: 100, warn: 0.5, fai
   assert.deepEqual(Array.from(runCells({ type, ...limits }, limits)), cells, `saved run: ${JSON.stringify(limits)}`);
 }
 assert.match(review, /el\('td',\{class:'qa-warn num','data-label':'Warning ±'\},limitCell\('warn'\)\),\s*inline\?null:el\('td',\{class:'qa-action num','data-label':'Action ±'\},limitCell\('fail'\)\)/);
-// Tests on one line ("Same row as the test above") are laid out by the helper the QA form uses (lineLayout), from the
-// limits the run recorded: what every judged test shares is said once under the line's title; a test whose own differ
-// says them itself, the baseline first, then the limits in the same words.
+// Tests on one row ("Same row as the test above") are laid out by the helper the QA form uses (lineLayout), from the
+// limits the run recorded. Each test's baseline is in the Baseline column (lineGrid); the limits every judged test
+// shares are said once under the row's title (while the limit columns are hidden), and a test whose own differ says
+// them itself, in the same words.
 run(between('function joinedNames(', '// A shared row is one cell'));
-const onLine = (...limits) => { const parts = limits.map((l, i) => ({ test: { name: `Synthetic pair: ${'AB'[i]} [mm]`, type: 'numeric' }, unit: 'mm', limits: l })), layout = context.lineLayout(parts, (test) => test.name); return [layout.title, layout.shared, ...parts.map((p) => layout.own(p))]; };
-assert.deepEqual(onLine({ expected: 2, warn: 0.5, fail: 1 }, { expected: 2, warn: 0.5, fail: 1 }), ['Synthetic pair [mm]', 'Baseline 2 mm · Warning ±0.5 mm · Action ±1 mm', null, null]);
-assert.deepEqual(onLine({ expected: 2, warn: 0.5, fail: 1 }, { expected: 3, warn: null, fail: 1 }), ['Synthetic pair [mm]', null, 'Baseline 2 mm · Warning ±0.5 mm · Action ±1 mm', 'Baseline 3 mm · Action ±1 mm']);
+const onLine = (...limits) => { const parts = limits.map((l, i) => ({ test: { name: `Synthetic pair: ${'AB'[i]} [mm]`, type: 'numeric' }, unit: 'mm', limits: l })), layout = context.lineLayout(parts, (test) => test.name); return [layout.title, layout.limits, ...parts.map((p) => layout.ownLimits(p))]; };
+assert.deepEqual(onLine({ expected: 2, warn: 0.5, fail: 1 }, { expected: 2, warn: 0.5, fail: 1 }), ['Synthetic pair [mm]', 'Warning ±0.5 mm · Action ±1 mm', null, null]);
+assert.deepEqual(onLine({ expected: 2, warn: 0.5, fail: 1 }, { expected: 3, warn: null, fail: 1 }), ['Synthetic pair [mm]', null, 'Warning ±0.5 mm · Action ±1 mm', 'Action ±1 mm']);
 assert.match(review, /const rows=parts\.map\(p=>\(\{test:p\.r,unit:p\.unit,limits:p\.limits,p\}\)\),line=lineLayout\(rows,qaDisplayName\);/);
-assert.match(between('      const lineRow = (parts) => {', '      const groups = matrix'), /const line = lineLayout\(rows, shortName, \(x\) => refCell\(x\.test, x\.unit\)\);/);
+assert.match(between('      const lineRow = (parts) => {', '      const groups = matrix'), /const line = lineLayout\(rows, shortName\);/);
 assert.match(review, /const original=r\.value_num==null\|\|r\.value_num&&!run\.therapist_approved_by\?'':r\.value_num\?'pass':'fail';/);
 const runPage = between('async function renderRun(', 'function bandValue(');
 assert.match(runPage, /page\(`\$\{run\.machine_name\} · \$\{run\.queue_name\}`, shortDate\(run\.qa_date\)/);

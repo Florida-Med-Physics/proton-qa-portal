@@ -1985,44 +1985,101 @@ td, .measure-table td { font-size: 21px; }
   #app .measure-table .qa-matrix-rowlabel { grid-column:1/-1; }
 }
 
-/* Tests on one line of the table ("Same row as the test above"; Brook, 2026-11-26): each is answered beside its own
-   name, its unit and its verdict after its box, so a name is next to what it measures. The words the names share are
-   said once, in bold, with the baseline and limits the tests share under them. One cell over the table's columns. */
-#app .measure-table td.qa-line-cell { text-align:left; white-space:normal; }
-.qa-shared.qa-line { display:flex; flex-wrap:wrap; align-items:center; gap:4px 18px; }
-.qa-line-head { display:flex; flex-direction:column; flex:0 0 auto; min-width:0; max-width:100%; }
+/* A row of several tests ("Same row as the test above") on the table's own columns (lineGrid; Brook, 2026-11-29: "Do a
+   much better job on aligning these things", of rows whose boxes sat wherever their names ended in a narrow window).
+   Each test is a line of the row's one cell, its parts in the columns of the table (qaLineColumns gives their widths,
+   --qa-line-cols), a hairline between lines and between columns as between the table's own cells: its box is in the
+   Measured column, under the boxes of the rows above and below. Words the names share (a title) are at the left of the
+   names, beside all their lines. A phone's card lists the lines one under another. */
 .qa-line-title { font-weight:600; }
 .qa-line-name-row { display:flex; align-items:center; gap:8px; }
 .qa-line-head .qa-limits { margin-top:0; }
-.qa-line-fields { display:flex; flex-wrap:wrap; align-items:center; gap:4px 18px; flex:1 1 0; min-width:0; }
-.qa-shared-field.qa-line-field { display:inline-flex; flex-wrap:wrap; align-items:center; gap:2px 6px; min-width:0; max-width:none; grid-row:auto; }
 .qa-line-name { font-weight:600; }
-.qa-line-head ~ .qa-line-fields .qa-line-name { font-weight:400; }   /* under a bold title the names are plain */
-.qa-line-unit { color:var(--muted); white-space:nowrap; }
-.qa-line-pair { display:inline-flex; flex-wrap:nowrap; align-items:center; gap:6px; min-width:0; }
-.review-measure-table .qa-line-name { font-weight:400; }
-.qa-line-value { font-weight:600; }                                   /* a saved run: what was recorded */
-#app .measure-table .qa-shared-field.qa-line-field input.result-input, #app .measure-table .qa-shared-field.qa-line-field input.text-input { flex:0 0 auto; width:4.8em; max-width:100%; text-align:center; }
-#app .measure-table .qa-shared-field.qa-line-field select.result-input { flex:0 1 auto; width:9.5em; max-width:100%; text-align:left; }   /* wide enough to read the choice */
-/* A box that is filled for the person (calculated, a device's value, from a file) is as wide as what it holds, where
-   the browser can size it so. */
-#app .measure-table .qa-shared-field.qa-line-field input[readonly] { field-sizing:content; width:auto; min-width:3.2em; max-width:11em; }
-.qa-line-field > .status-cell { display:inline-flex; align-items:center; gap:6px; }
-.qa-line-field > .status-cell:empty { display:none; }
-.qa-line-field .chip.recorded { display:none; }
-.qa-line-field .chip.recorded + .result-dev { margin-left:0; }
-/* A passing test on a line says PASS; one that is not says by how much. (A test on a row of its own always says its Δ.) */
-.qa-line-field .chip.pass + .result-dev { display:none; }
-.qa-line-field .qa-calculation-info { margin-top:0; }
-.qa-line-field > .qa-line-limits { display:inline; margin-top:0; white-space:nowrap; }
-.qa-line-field > .qa-line-limits-under, .qa-line-field > .note-input, .qa-line-field > .muted.small:not(:empty), .qa-line-field > .qa-shared-note { flex-basis:100%; }
-.qa-line-field > .qa-line-limits-under { width:0; min-width:100%; white-space:normal; }   /* under its field, never wider than it */
-.qa-line-field > .muted.small:empty { display:none; }
-#app .measure-table .qa-line-field .review-measured { display:inline-flex; }
-@media (max-width: 1200px) {
-  .qa-shared.qa-line, .qa-line-fields { flex-direction:column; align-items:stretch; gap:8px; }
-  .qa-shared-field.qa-line-field { display:flex; justify-content:space-between; }
+.qa-line-titled .qa-line-name { font-weight:400; }   /* beside a bold title the names are plain */
+.qa-line-field { display:contents; }
+.qa-line-grid { overflow-wrap:break-word; word-break:normal; }   /* a word breaks only when it cannot fit at all */
+.qa-line-c-note:not(:has(> input:not([hidden]), > :not(input):not(:empty))) { display:none; }   /* no note: no line for it */
+.qa-line-c-name > .muted.small:empty { display:none; }
+@media (min-width: 1201px) {
+  #app .measure-table td.qa-shared-cell.qa-line-cell.qa-measured { padding:0; text-align:left; white-space:normal; }   /* (over a site's own cell padding) */
+  .qa-line-grid { display:grid; grid-template-columns:[test-start] var(--qa-line-a) [test-b] var(--qa-line-b) var(--qa-line-cols, [values baseline] 0px [end]); }
+  /* (A device's chooser keeps room for a device's name, up to about half the Test column: its own name wraps first.) */
+  .qa-line-grid:not(.qa-line-titled) { --qa-line-a:minmax(0, max-content); --qa-line-b:minmax(min(9.5em, calc(var(--qa-line-test, 19em) * 0.55)), 1fr); }
+  /* (Under a title, the title keeps its longest word and the names take the rest, wrapping when they must.) */
+  .qa-line-grid.qa-line-titled { --qa-line-a:minmax(min-content, 1fr); --qa-line-b:minmax(0, max-content); }
+  .qa-line-grid > .qa-line-head > .qa-line-name-row { flex-wrap:wrap; gap:2px 8px; }
+  /* A title with too little room beside its names (qaFitTestColumns) is a line of its own over them; the names, set in
+     a little, then have the whole Test column. */
+  .qa-line-head-cells { display:none; }
+  .qa-line-grid.qa-line-stacked { --qa-line-a:0px; --qa-line-b:minmax(0, 1fr); }
+  .qa-line-grid.qa-line-stacked > .qa-line-head { grid-column:test-start / values; grid-row:1; align-self:stretch; justify-content:center; }
+  .qa-line-stacked > .qa-line-head-cells { display:contents; }
+  .qa-line-stacked > .qa-line-head-cells > .qa-line-c { grid-row:1; }
+  .qa-line-stacked > .qa-line-sub { grid-column:test-start / end; }
+  .qa-line-stacked > .qa-line-head-cells + .qa-line-sub { border-top:1px solid var(--border); }
+  .qa-line-stacked .qa-line-c-name { grid-column:test-start / values; border-left:0; padding-left:calc(var(--qa-cell-px, 10px) + 1em); }
+  .qa-line-grid > .qa-line-head { grid-column:test-start / test-b; grid-row:1 / span var(--qa-line-n, 1); align-self:center; display:flex; flex-direction:column; gap:2px; min-width:0; padding:var(--qa-cell-py, 2px) var(--qa-cell-px, 10px); }
+  .qa-line-sub { display:grid; grid-template-columns:subgrid; grid-column:test-start / end; min-width:0; }
+  .qa-line-titled > .qa-line-sub { grid-column:test-b / end; }
+  .qa-line-sub + .qa-line-sub { border-top:1px solid var(--border); }
+  .qa-line-c { grid-row:1; display:flex; align-items:center; gap:2px 8px; min-width:0; padding:var(--qa-cell-py, 2px) var(--qa-cell-px, 10px); }
+  .qa-line-c-name { grid-column:test-start / test-b; flex-wrap:wrap; }
+  .qa-line-c-name.qa-line-c-wide { grid-column:test-start / values; }
+  .qa-line-titled .qa-line-c-name { grid-column:test-b / values; border-left:1px solid var(--border); }
+  .qa-line-c-ctl { grid-column:test-b / values; padding:0; align-items:stretch; border-left:1px solid var(--border); }
+  .qa-line-c-baseline { grid-column:baseline; }
+  .qa-line-c-measured { grid-column:measured; }
+  .qa-line-c-unit { grid-column:unit; }
+  .qa-line-c-warn { grid-column:warn; }
+  .qa-line-c-action { grid-column:action; }
+  .qa-line-c-result { grid-column:result; }
+  .qa-line-c:is(.qa-line-c-baseline, .qa-line-c-measured, .qa-line-c-unit, .qa-line-c-warn, .qa-line-c-action, .qa-line-c-result) { border-left:1px solid var(--border); justify-content:center; text-align:center; font-variant-numeric:tabular-nums; }
+  .qa-line-c-note { grid-row:auto; grid-column:1 / -1; padding-top:0; }
+  .measure-table[data-line-off~="baseline"] .qa-line-c-baseline, .measure-table[data-line-off~="unit"] .qa-line-c-unit,
+  .measure-table[data-line-off~="warn"] .qa-line-c-warn, .measure-table[data-line-off~="action"] .qa-line-c-action { display:none; }
+  /* A box is its whole cell, as in a row of its own: light blue to fill in, grey when it is filled for the person. */
+  .qa-line-c-measured { padding:0; align-items:stretch; }
+  #app .measure-table .qa-line-c-measured > :is(.result-input, .text-input) { display:block; width:100%; height:auto; min-height:34px; margin:0; border:0; border-radius:0; box-shadow:none; text-align:center; }
+  #app .measure-table .qa-line-c-measured > :is(.result-input, .text-input)[readonly] { background:var(--surface-2); }
+  #app .measure-table .qa-line-c-measured > :is(.result-input, .text-input):focus { outline:2px solid var(--accent); outline-offset:-2px; }
+  #app .measure-table .qa-line-c-measured > select.result-input { text-align:left; }
+  #app .measure-table .qa-line-c-measured > .review-measured { align-self:center; width:100%; padding:2px var(--qa-cell-px, 10px); text-align:center; }
+  /* A device's chooser is a cell of its own beside the device's name, filled like a box in the Measured column. */
+  #app .measure-table .qa-line-c-ctl > select { display:block; width:100%; min-width:0; height:auto; min-height:34px; margin:0; border:0; border-radius:0; box-shadow:none; text-align:left; padding-left:var(--qa-cell-px, 10px); }
+  #app .measure-table .qa-line-c-ctl > select:focus { outline:2px solid var(--accent); outline-offset:-2px; }
+  #app .measure-table .qa-line-c-ctl > .review-measured { align-self:center; padding:0 var(--qa-cell-px, 10px); }   /* a saved run: the device chosen */
+  .qa-line-c-name > .qa-calculation-info { margin-left:auto; }   /* at the right of the Test column, as in a row of its own */
+  .qa-line-c-unit { padding-left:4px; padding-right:4px; }
+  .measure-table .qa-line-c-unit { color:var(--muted); font-size:14px; }   /* as the Unit column's own cells */
+  .qa-line-c-result > .status-cell { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:2px 6px; }
+  /* (Under a name or a title, a line of limits takes the width there is and asks for none: it never squeezes a title.) */
+  .qa-line-c-name > .qa-limits-under, .qa-line-c-name > .muted.small, .qa-line-grid > .qa-line-head > .qa-limits-under { width:0; min-width:100%; margin-top:0; }
+  /* (Measuring the Test column: names, a chooser and a title at their own widths, on one line.) */
+  .qa-measuring .qa-line-grid > .qa-line-head, .qa-measuring .qa-line-c-name, .qa-measuring .qa-line-c-ctl { width:max-content !important; justify-self:start !important; }
+  .qa-measuring .qa-line-c-ctl > select { width:auto !important; }
+  .qa-measuring .qa-line-grid > .qa-line-head > .qa-limits-under, .qa-measuring .qa-line-c-name > .qa-limits-under { display:none !important; }
 }
+@media (max-width: 1200px) {
+  .qa-line-grid { display:flex; flex-direction:column; gap:6px; }
+  .qa-line-grid > .qa-line-head { display:flex; flex-direction:column; gap:2px; }
+  .qa-line-sub { display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; }
+  .qa-line-sub + .qa-line-sub { border-top:1px solid var(--border); padding-top:6px; }
+  .qa-line-c { display:inline-flex; flex-wrap:wrap; align-items:center; gap:4px 6px; min-width:0; }
+  .qa-line-c:empty, .qa-line-c-warn, .qa-line-c-action, .qa-line-c-baseline:has(> .muted) { display:none; }
+  .qa-line-c-name, .qa-line-c-note { flex:1 1 100%; }
+  .qa-line-c-baseline::before { content:"Baseline"; color:var(--muted); }
+  #app .measure-table .qa-line-c-measured > :is(.result-input, .text-input) { width:7.5em; }
+  #app .measure-table .qa-line-c-ctl > select { width:auto; max-width:100%; }
+}
+
+/* A long value filled from a file (the Sphinx acquisition date and time) takes a second line in a narrow Measured column
+   rather than being cut short (Brook's screenshot, 2026-11-29: "2025-07-28 1"). */
+#app .measure-table textarea.qa-long-text { display:block; resize:none; overflow:hidden; field-sizing:content; white-space:pre-wrap; font:inherit; line-height:1.25; text-align:center; }
+/* (In a cell of its own it fills the cell, as every box does, and grows when its value takes two lines; its text sits
+   on the line of the test's name.) */
+#app .measure-table tr > td.qa-measured:not(.qa-shared-cell) > textarea.text-input.qa-long-text { height:auto; min-height:100%; padding:8px 6px; }
+@supports not (field-sizing: content) { #app .measure-table textarea.qa-long-text { min-height:3.2em; } }
+#app .measure-table textarea.qa-long-text[readonly] { background:var(--surface-2); }   /* filled for the person: grey, as every such box */
 
 /* The Sphinx import is a row of the Sphinx Measurements section, under its title: no card of its own. */
 .card.section > .qa-import { margin:0; padding:6px 16px 12px; border:0; border-radius:0; box-shadow:none; background:none; }
@@ -2151,22 +2208,20 @@ td, .measure-table td { font-size: 21px; }
   .qa-measuring .measure-table td.qa-label .qa-line-head > * { flex:0 0 auto !important; width:max-content !important; align-self:flex-start !important; }
   .qa-measuring .measure-table td.qa-label .qa-test-name { flex:0 0 auto !important; }
   .qa-measuring .measure-table td.qa-shared-cell .qa-shared { width:max-content !important; flex-wrap:nowrap !important; }
-  .qa-measuring .measure-table .qa-line-fields, .qa-measuring .measure-table .qa-shared-field, .qa-measuring .measure-table .qa-shared-more { flex-wrap:nowrap !important; flex:0 0 auto !important; }
-  .qa-measuring .measure-table .qa-line-limits-under { display:none !important; }   /* (under its field: it asks for no width) */
+  .qa-measuring .measure-table .qa-shared-field, .qa-measuring .measure-table .qa-shared-more { flex-wrap:nowrap !important; flex:0 0 auto !important; }
 }
 
-/* A row of several values with a name of its own (an X / Y / Z group, tests on one line whose names share words): the
+/* A row of several values with a name of its own (an X / Y / Z group, an X / Y pair; tests on one row: lineGrid): the
    name, with what the values share under it, is in the Test column like any test's; the values are at the right, from
    the Baseline column on (Brook, 2026-11-27: "Put the X Y Z part on the right side and think about column
    alignment"). An X / Y / Z group's axes each have a slot, so every group's X, Y, Z and 3D line up. */
-.qa-line-label .qa-line-head, .qa-axis-label .qa-line-head { display:flex; flex-direction:column; }
+.qa-axis-label .qa-line-head { display:flex; flex-direction:column; }
 .qa-axis-label .qa-line-name-row { display:flex; align-items:center; gap:8px; }
-.qa-axis-label .qa-limits, .qa-line-label .qa-limits { margin-top:0; }
-#app .measure-table td.qa-label.qa-axis-label, #app .measure-table td.qa-label.qa-line-label { text-align:left; }
+.qa-axis-label .qa-limits { margin-top:0; }
+#app .measure-table td.qa-label.qa-axis-label { text-align:left; }
 /* A phone's card: the row's name, with what its values share, over the values (each on a line of its own, as before). */
 @media (max-width: 1200px) {
-  #app:is([data-page^="perform/"],[data-page^="runs/"]) .measure-table td.qa-label.qa-axis-label,
-  #app:is([data-page^="perform/"],[data-page^="runs/"]) .measure-table td.qa-label.qa-line-label { grid-column:1/-1; grid-row:1; }
+  #app:is([data-page^="perform/"],[data-page^="runs/"]) .measure-table td.qa-label.qa-axis-label { grid-column:1/-1; grid-row:1; }
   #app:is([data-page^="perform/"],[data-page^="runs/"]) .measure-table td.qa-shared-cell.qa-values-cell { grid-column:1/-1; grid-row:2; }
 }
 @media(max-width:767px) {

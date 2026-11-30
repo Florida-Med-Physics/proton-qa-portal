@@ -190,6 +190,17 @@ These were stated directly (2026-10-22) and override older notes. Check every ch
   and ← → move the heading that has the keyboard. "I want anything you can/should put numbers in to be light blue":
   every box a person fills in a QA table is light blue (`--qa-entry`), in a cell of its own or beside its name; one
   filled for the person (calculated, from a file, a device's value) stays grey; Yes / No buttons are not tinted.
+- **QA form, round 8 (Brook, 2026-11-29; overrides the notes above where they differ):** "Do a much better job on aligning
+  these things", of rows 3.01–3.03 of the PBS daily form in a window about 800 px wide, where each test's box sat wherever
+  its name ended. Tests on one row ("Same row as the test above") are one row of the table (one number, one Note, one
+  History, one Trend) whose one cell (Test to Result) lays each test out as a line of its own on the table's columns
+  (`lineGrid`; `qaLineColumns` reads the column widths from the headings into `--qa-line-cols`): name under Test, baseline,
+  box, unit, Warning ± / Action ± and verdict under theirs, hairlines as between cells, the box filling the Measured cell
+  as in a row of its own. This replaces "tests on one row are one line" (round 5) and the titled line's label cell and
+  values cell (round 7); X / Y / Z rows and X / Y pairs are unchanged. Words the names share are a title at the left of
+  the names (`.qa-line-head`), on a line of its own above them when there is no room beside them (`qa-line-stacked`,
+  decided in `qaFitTestColumns`). A device's chooser is a cell beside its name; the one value it fills is on its line
+  under Measured. The Sphinx acquisition date and time is a textarea that takes a second line in a narrow column.
 - **Machine Trends (Brook, 2026-11-04):** one QA list at a time (the one with the most runs in the period unless a
   link names one); numbers to 2 decimal places; distal depth and spot position first under "Key checks"; spot
   position as X and Y panels in Δ from each result's baseline. Machine Trends and its CSV export load the period in
