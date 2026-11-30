@@ -869,11 +869,20 @@ async function renderSetup() {
   const lists = queues.filter((q) => q.active);
   const schedulesOf = (q) => schedules.filter((a) => a.queue_id === q.id);
   const machineOf = (a) => machines.find((m) => m.id === a.machine_id) || {};
-  // Equipment, its own section and first (Brook, 2026-11-30: "it should be its own section and pretty high up"): the
-  // chambers and electrometers, and the values each fills on a QA form.
-  const equipment = el("div", { class: "setup-equipment" });
-  app.append(el("h2", { class: "section-head" }, "Equipment"), equipment);
-  equipmentCards(equipment, tests, queues);
+  // Equipment, its own section and first, folded shut (Brook, 2026-11-30: "it should be its own section and pretty high
+  // up"; then, of it open there, "Meh maybe it was better where Equipment setup was before hand", and chose "Fold it shut
+  // at top"): one line, its name and how many devices of each kind, + to open it in place and − to close it. It stays
+  // open while the page is drawn again after a save, and is shut on the next visit.
+  const sign = el("span", { class: "fold-sign", "aria-hidden": "true" }, "+");
+  const count = el("span", { class: "muted small" });
+  const fold = el("summary", { title: "Show the equipment" }, el("h2", { class: "section-head" }, "Equipment", count, sign));
+  const equipment = el("details", { class: "setup-equipment", open: equipmentOpenAt === entry }, fold);
+  const shown = () => { sign.textContent = equipment.open ? "−" : "+"; fold.title = equipment.open ? "Hide the equipment" : "Show the equipment"; };
+  equipment.addEventListener("toggle", () => { equipmentOpenAt = equipment.open ? entry : null; shown(); });
+  app.append(equipment);
+  count.textContent = equipmentCards(equipment, tests, queues)
+    .map((g) => `${g.devices.length || "no"} ${(g.devices.length === 1 ? g.one : g.many).toLowerCase()}`).join(" · ");
+  shown();
 
   app.append(el("p", { class: "lead" }, `${queues.length} QA Template ${queues.length === 1 ? "List" : "Lists"}. `,
     el("span", { class: "muted small" }, "Each list is one list, shared by every machine it is scheduled on. A value that differs on one machine is set on that machine's schedule.")));
@@ -1103,7 +1112,8 @@ async function renderEquipment() {
   equipmentCards(app, tests, queues);
 }
 // The cards of the Equipment page, also a section of Setup QA (Brook, 2026-11-30: "Equipment … should be its own section
-// and pretty high up"): one per kind of device, put into `into`.
+// and pretty high up"): one per kind of device, put into `into`. Returns the kinds (equipmentModel).
+let equipmentOpenAt = null;   // the history entry whose Setup QA has Equipment open (renderSetup)
 function equipmentCards(into, tests, queues) {
   const editable = can("configure");
   const live = new Set(queues.filter((q) => q.active).map((q) => q.id));
@@ -1114,7 +1124,8 @@ function equipmentCards(into, tests, queues) {
     toast(done);
     route();
   };
-  for (const group of equipmentModel(listed)) {
+  const groups = equipmentModel(listed);
+  for (const group of groups) {
     const devices = group.devices.map((d) => ({ name: d.name, values: { ...d.values } }));
     const status = el("span", { class: "muted small", role: "status" });
     const save = el("button", { type: "button", class: "primary", disabled: true, onclick: async () => {
@@ -1156,6 +1167,7 @@ function equipmentCards(into, tests, queues) {
       editable && group.selections.length ? el("div", { class: "row" }, save, status) : null);
     into.append(card);
   }
+  return groups;
 }
 
 // Connect a QA list to a kind of device: which of its tests names the device, and which tests after it (in the same

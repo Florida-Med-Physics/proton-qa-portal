@@ -9,6 +9,7 @@ Entries marked **[Physics review]** change QA tests, tolerances, templates, or h
 
 ## [Unreleased]
 
+- Setup QA's Equipment starts folded shut (Brook, 2026-11-30: "Fold it shut at top"): one line, "Equipment" with how many chambers and electrometers and a +; a click opens the cards in place (−), they stay open while the page is redrawn after a save, and are shut on the next visit.
 - Equipment is Setup QA's first section (Brook, 2026-11-30: "Equipment still isn't its own section in Setup QA, it should be its own section and pretty high up"): the chamber and electrometer cards, above the QA Template Lists; no Equipment button under More (its page stays, for links).
 - **[Physics review]** The proton monthly list's spot characteristics are the daily's (Brook, 2026-11-30: "For the sphinx, just assume its the same as the daily"; "Yes, same as daily"): the six spots' Position X / Y, Sigma X / Y, Skewness X / Y and Intensity, with the daily's baselines, limits and references, filled from one Sphinx file; their section has the Sphinx import and its tables start closed, each line a verdict. They replace the worksheet's 24 spot cells (position deviation, σx, σy, skewness at G0 and G90 for 100 / 160 / 220 MeV). The Sphinx import goes into any section named Sphinx; a list with such a section leaves the file's other measurements out quietly, as the daily does.
 - Project notes: the live PBS daily list has Equipment as its own section too (Brook's yes, 2026-11-30).

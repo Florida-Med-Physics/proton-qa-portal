@@ -46,10 +46,35 @@ const shots = process.env.EQUIPMENT_SHOTS || '';
     // seeded lists that choose one (PBS daily, Eyeline daily, proton monthly), each list's filled tests columns of its
     // own, together. The monthly list's four constants are there from the start, connected in the seed with no value.
     // (A list that still types its chamber, as the synthetic one does, is not on the page.)
-    // (Equipment is Setup QA's first section, Brook, 2026-11-30: "its own section and pretty high up"; its page as before.)
+    // (Equipment is Setup QA's first section, Brook, 2026-11-30: "its own section and pretty high up", folded shut: "Fold
+    // it shut at top". One line, its name and how many devices of each kind, + to open it in place; it stays open when
+    // the page is drawn again, and is shut on the next visit. Its page as before.)
     await open('#/setup', '.section-head');
-    assert.equal(await p.locator('h2.section-head').first().textContent(), 'Equipment');
-    assert.equal(await p.locator('.setup-equipment .equipment-card').count(), 2, 'its chambers and electrometers, on Setup QA');
+    const fold = p.locator('details.setup-equipment'), foldLine = fold.locator('> summary h2.section-head');
+    const sign = () => fold.locator('.fold-sign').textContent(), isOpen = () => fold.evaluate((d) => d.open);
+    assert.equal(await p.locator('h2.section-head').first().evaluate((h) => h.closest('details.setup-equipment') !== null), true, 'Equipment first');
+    assert.equal(await isOpen(), false, 'shut to begin with');
+    assert.equal(await foldLine.textContent(), 'Equipment2 chambers · 2 electrometers+', 'its name, how many of each kind and +');
+    assert.equal(await fold.locator('.equipment-card').first().isVisible(), false, 'its cards are not shown while it is shut');
+    assert.equal(await fold.locator('> summary').getAttribute('title'), 'Show the equipment');
+    const lists0 = await p.locator('h2.section-head', { hasText: 'QA Template Lists' }).boundingBox();
+    assert.ok(lists0.y < 450, `the QA lists are near the top while it is shut (${Math.round(lists0.y)} px)`);
+    await foldLine.click(); await p.waitForTimeout(200);
+    assert.equal(await isOpen(), true, 'a click on its line opens it');
+    assert.equal(await sign(), '−');
+    assert.equal(await fold.locator('> summary').getAttribute('title'), 'Hide the equipment');
+    assert.equal(await fold.locator('.equipment-card').count(), 2, 'its chambers and electrometers, on Setup QA');
+    assert.equal(await fold.locator('.equipment-card').first().isVisible(), true);
+    await p.evaluate(() => route()); await p.waitForSelector('details.setup-equipment .equipment-card'); await p.waitForTimeout(300);
+    assert.equal(await isOpen(), true, 'still open when the page is drawn again (a save)');
+    await p.evaluate(() => { location.hash = '#/'; }); await p.waitForSelector('.dashboard-count');
+    await open('#/setup', 'details.setup-equipment');
+    assert.equal(await isOpen(), false, 'shut on the next visit');
+    assert.equal(await sign(), '+');
+    await p.goBack(); await p.waitForSelector('.dashboard-count'); await p.goBack(); await p.waitForSelector('details.setup-equipment'); await p.waitForTimeout(400);
+    assert.equal(await isOpen(), true, 'Back to the visit it was opened on: open as it was left');
+    await fold.locator('> summary').focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(200);
+    assert.equal(await isOpen(), false, 'the keyboard shuts it too');
     assert.equal(await p.getByRole('link', { name: 'Equipment', exact: true }).count(), 0, 'no Equipment button under More');
     await open('#/equipment', '.equipment-card');
     assert.equal(await p.locator('h1').textContent(), 'Equipment');
