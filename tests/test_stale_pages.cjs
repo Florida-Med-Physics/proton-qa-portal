@@ -97,6 +97,7 @@ const context = {
   modal: (title) => { dialogs.push(title); },
   fetch: (path, init) => serve(init.method, path, init.body === undefined ? undefined : JSON.parse(init.body)).then(([status, data]) => ({ status, ok: status < 400, json: async () => data })),
   el: node, renderShell() {}, renderLogin() { signIns++; app.replaceChildren(node('form', {}, 'Sign in')); }, toast: (message) => toasts.push(message),
+  entry: 1,   // this tab's history entry (Setup QA keeps Equipment open on the entry it was opened on)
   can: (right) => ['perform', 'review', 'configure'].includes(right), activeRole: () => 'physicist', confirm: () => true,
   chip: (status, label) => node('span', {}, label || status), reviewChip: (r) => node('span', {}, r.review_status), qaTrashButton: () => node('button', {}, 'Restore'),
   machineLabel: (name) => node('span', {}, name), shortDate: (d) => d, fixedTable: (cols, rows, empty) => node('table', {}, rows.length ? rows : empty),

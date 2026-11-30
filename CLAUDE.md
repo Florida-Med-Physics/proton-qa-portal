@@ -230,7 +230,8 @@ These were stated directly (2026-10-22) and override older notes. Check every ch
   yet: images dropped into directions; a PDF per test (both need file storage behind the API); XRV and Zebra Excel
   readers (each needs a sample file and how its numbers map); a CT monthly list
   (Brook is sending an Excel sheet for it; the CT 1&2 procedure and Brent's CT3 notes are in his Downloads). Equipment is
-  Setup QA's first section (`equipmentCards`; "its own section and pretty high up"). The proton monthly's spot
+  Setup QA's first section (`equipmentCards`; "its own section and pretty high up"), folded shut to one line with its
+  counts and + (Brook chose "Fold it shut at top" after "Meh maybe it was better where Equipment setup was before hand"). The proton monthly's spot
   characteristics are the daily's 42 Sphinx readings ("For the sphinx, just assume its the same as the daily"; "Yes, same
   as daily"), one Sphinx file per run, replacing the worksheet's 24 G0 / G90 spot cells.
 - **Machine Trends (Brook, 2026-11-04):** one QA list at a time (the one with the most runs in the period unless a
