@@ -748,7 +748,7 @@ async function renderDashboard() {
     if (!machines.length) continue;
     // Grouped by machine, as on Setup QA: a header row per machine, then its lists (daily first, then monthly, …).
     const rows = machines.flatMap((machine) => {
-      const header = el("tr", { class: "machine-row" }, el("td", { colspan: 4 }, el("strong", {}, machineLabel(machine.name)), machine.kind ? el("span", { class: "muted small" }, ` · ${machine.kind}`) : null));
+      const header = el("tr", { class: "machine-row" }, el("td", { colspan: 4, title: machine.kind || null }, el("strong", {}, machineLabel(machine.name))));
       if (!machine.queues.length) return [header, el("tr", {}, el("td", { class: "muted indent", colspan: 4 }, "Nothing scheduled."))];
       const lists = [...machine.queues].sort((a, b) => (FREQ_ORDER[a.frequency] ?? 9) - (FREQ_ORDER[b.frequency] ?? 9) || a.queue_name.localeCompare(b.queue_name));
       return [header, ...lists.map((q) => {
@@ -757,16 +757,39 @@ async function renderDashboard() {
         const go = can("perform") ? el("a", { class: "start-dot", href: `#/perform/${q.id}`, title: `Start ${q.queue_name}`, "aria-label": `Start ${q.queue_name}` }, "▶") : null;
         return el("tr", { class: q.state === "overdue" ? "row-overdue" : "" },
           // An as-needed list says so once: "As needed" in Status, no schedule line, its last run under Last result.
-          el("td", { class: "list-cell indent" }, go, el("span", { class: "list-name" }, q.queue_name, q.frequency === "asneeded" ? null : el("div", { class: "muted small" }, q.schedule))),
-          // Every row is one line (Brook, 2026-11-30: "it should all be on one line"): short dates, the full one on hover.
-          el("td", {class:"qa-schedule-status", title: q.state === "ready" ? null : scheduleStatus({ ...q, active: 1 })}, chip(q.state, q.state === "ready" ? "As needed" : scheduleStatus({ ...q, active: 1 }, compactDate))),
-          el("td", { class: "last-result" }, last ? el("span", { class: "last-result-line" }, chip(last.overall), el("a", { class: "small", href: `#/runs/${last.id}?from=perform`, title: shortDate(last.qa_date) }, compactDate(last.qa_date))) : el("span", { class: "muted small" }, "No runs yet")),
+          el("td", { class: "list-cell indent" }, go, el("span", { class: "list-name", title: [q.queue_name, q.frequency === "asneeded" ? null : q.schedule].filter(Boolean).join(" · ") }, shortListName(q.queue_name, machine))),
+          // Every row is one line (Brook, 2026-11-30: "it should all be on one line"), in few words: the full status and
+          // date are on hover.
+          el("td", {class:"qa-schedule-status", title: q.state === "ready" ? "As needed" : scheduleStatus({ ...q, active: 1 })}, chip(q.state, statusWords(q))),
+          el("td", { class: "last-result" }, last ? el("span", { class: "last-result-line" }, chip(last.overall), el("a", { class: "small", href: `#/runs/${last.id}?from=perform`, title: shortDate(last.qa_date) }, compactDate(last.qa_date))) : el("span", { class: "muted small", title: "No runs yet" }, "—")),
           el('td',{class:'center'},historyRing(q.history_counts,`#/trends?machine_id=${machine.id}&list=${q.id}`)));
       })];
     });
     app.append(modalityHead(modality, `${machines.length} ${machines.length === 1 ? "machine" : "machines"}`),
       fixedTable([["QA list", "36%"], ["Status", "27%"], ["Last result", "26%"], ["History", "11%"]], rows));
   }
+}
+
+// The Perform QA list in few words (Brook, 2026-11-30: "This just looks too messy with too many words"). A list's name
+// under its machine: without "template" and without a last part that only repeats the machine or its kind ("… – Proton
+// gantry (TG-224)" keeps "(TG-224)"); the full name is on hover.
+function shortListName(name, machine = {}) {
+  const full = String(name || ""), s = full.replace(/\s*\btemplate\b/gi, "").replace(/\s{2,}/g, " ").trim();
+  const parts = s.split(/\s+[–-]\s+/);
+  if (parts.length > 1) {
+    const last = parts[parts.length - 1], lc = last.toLowerCase();
+    const hit = [machine.name, machine.kind].filter(Boolean).map((w) => w.toLowerCase()).find((w) => lc.startsWith(w) || w.startsWith(lc));
+    if (hit) { const rest = lc.startsWith(hit) ? last.slice(hit.length).trim() : ""; return `${parts.slice(0, -1).join(" – ")}${rest ? ` ${rest}` : ""}`; }
+  }
+  return s || full;
+}
+// A list's status in a word or two; the full wording is on hover.
+function statusWords(q) {
+  if (q.state === "overdue") return "Overdue";
+  if (q.state === "done") return "Done";
+  if (q.state === "ready") return "As needed";
+  const t = dueIn(q.next_due, q.frequency), m = /^Due in (\d+) (Hours|Days)$/.exec(t);
+  return m ? `In ${m[1]} ${m[2] === "Hours" ? (m[1] === "1" ? "hour" : "hours") : (m[1] === "1" ? "day" : "days")}` : t;
 }
 
 // Click a list's name to rename it in place; Enter or clicking away saves, Escape cancels.

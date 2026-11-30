@@ -19,7 +19,7 @@ for (const role of ['physicist', 'therapist']) {
     app: { append: (...kids) => shown.push(...kids) }, el: node, can: (right) => right === 'perform' || (role === 'physicist' && right === 'review'),
     chip: (status, label) => node('span', {}, label || status), table: (heads, rows) => node('table', {}, heads, rows), fixedTable: (cols, rows) => node('table', {}, cols.map((c) => c[0]), rows),
     modalityHead: (name, count) => node('h2', {}, name, ' ', count), machineLabel: (name) => node('span', {}, name), shortDate: (d) => d, compactDate: (d) => d, personName: (a, b) => a || b,
-    scheduleStatus: (q) => q.state, historyRing: () => node('a', {}), MODALITIES: ['Proton', 'Photon'], modalityOf: (kind) => (/proton/i.test(kind) ? 'Proton' : 'Photon'),
+    scheduleStatus: (q) => q.state, dueIn: () => 'Due in 3 Days', historyRing: () => node('a', {}), MODALITIES: ['Proton', 'Photon'], modalityOf: (kind) => (/proton/i.test(kind) ? 'Proton' : 'Photon'),
     kindRank: () => 0, FREQ_ORDER: { daily: 0, monthly: 1 }, Date,
   };
   vm.createContext(context);
@@ -30,7 +30,7 @@ for (const role of ['physicist', 'therapist']) {
     assert.deepEqual(calls, ['GET /api/dashboard'], `${role}: only the dashboard is requested`);
     assert(!/review/i.test(page), `${role}: nothing about review on Perform QA`);
     assert(page.includes('2 QA lists to do.') && page.includes('All past results'), `${role}: to-do count and the past results link`);
-    assert.equal((page.match(/PBS DailyQA Template - Sphinx/g) || []).length, 2); assert(page.includes('Monthly QA template'));
+    assert.equal((page.match(/PBS DailyQA - Sphinx/g) || []).length, 2, 'a list name without "Template" (Brook, 2026-11-30: "too many words")'); assert(page.includes('Monthly QA'));
     console.log(`${role}: Perform QA shows the to-do count, the lists and All past results, and requests no pending runs.`);
   })().catch((e) => { console.error(e); process.exit(1); });
 }
