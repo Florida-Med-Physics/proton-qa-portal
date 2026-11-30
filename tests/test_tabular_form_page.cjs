@@ -106,7 +106,7 @@ const base = process.env.PORTAL_TEST_URL || 'http://127.0.0.1:8791/';
       const b = block(p, title);
       assert.equal(await b.locator('.measure-wrap').isVisible(), false, `${title}: its table is hidden`);
       assert.equal(await b.locator('.measure-summary').textContent(), 'from file', `${title}: nothing read yet`);
-      assert.equal(await b.locator('button.measure-toggle').textContent(), 'Show');
+      assert.equal(await b.locator('button.measure-toggle').textContent(), '+');
       assert.equal(await b.locator('button.measure-toggle').getAttribute('aria-expanded'), 'false');
     }
 
@@ -122,7 +122,7 @@ const base = process.env.PORTAL_TEST_URL || 'http://127.0.0.1:8791/';
     for (const title of sphinx) {
       const b = block(p, title);
       assert.equal(await b.locator('tr[data-qa-entry]').first().isVisible(), true, `${title}: its rows show`);
-      assert.equal(await b.locator('button.measure-toggle').textContent(), 'Hide');
+      assert.equal(await b.locator('button.measure-toggle').textContent(), '−');
       assert.equal(await b.locator('button.measure-toggle').getAttribute('aria-expanded'), 'true');
     }
     const openHeight = await height();
@@ -158,17 +158,20 @@ const base = process.env.PORTAL_TEST_URL || 'http://127.0.0.1:8791/';
     await fill([null, null, fields[2].expected + (fields[2].warn + fields[2].fail) / 2]);
     assert.deepEqual(await said(), { verdict: ['ACTION'], row: [worst], also: ['1 more'], closed: true }, 'the worst row is the one named');
 
-    // 5. It opens and closes from its Show / Hide and from its title line; open, its rows say the same verdicts.
+    // 5. It opens and closes from its + / − (Brook, 2026-11-29: "Instead of show, just use a plus sign") and from its
+    // title line; open, its rows say the same verdicts. The button is named for what it does.
     const toggle = depth.locator('button.measure-toggle'), shows = async () => [await depth.evaluate((n) => n.classList.contains('measure-closed')), await depth.locator('tr[data-qa-entry]').first().isVisible(), await toggle.getAttribute('aria-expanded'), await toggle.textContent()];
     await toggle.click();
-    assert.deepEqual(await shows(), [false, true, 'true', 'Hide']);
+    assert.deepEqual(await shows(), [false, true, 'true', '−']);
+    assert.deepEqual([await toggle.getAttribute('aria-label'), await toggle.getAttribute('title')], ['Hide the results', 'Hide the results']);
     assert.deepEqual(await depth.locator('tr[data-qa-entry] td.qa-result .chip').allTextContents(), ['PASS', 'ACTION', 'WARNING']);
     await toggle.click();
-    assert.deepEqual(await shows(), [true, false, 'false', 'Show']);
+    assert.deepEqual(await shows(), [true, false, 'false', '+']);
+    assert.deepEqual([await toggle.getAttribute('aria-label'), await toggle.getAttribute('title')], ['Show the results', 'Show the results']);
     await depth.locator('.measure-title > strong').click();
-    assert.deepEqual(await shows(), [false, true, 'true', 'Hide'], 'a click on the title line opens it');
+    assert.deepEqual(await shows(), [false, true, 'true', '−'], 'a click on the title line opens it');
     await depth.locator('.measure-title > strong').click();
-    assert.deepEqual(await shows(), [true, false, 'false', 'Show'], 'and closes it');
+    assert.deepEqual(await shows(), [true, false, 'false', '+'], 'and closes it');
     assert.deepEqual(await closed(), sphinx);
 
     // 6. Next unanswered never leaves the focus inside a closed table: it opens the one it lands in (the first that
@@ -195,7 +198,7 @@ const base = process.env.PORTAL_TEST_URL || 'http://127.0.0.1:8791/';
     const names = ['Chamber and conditions', 'Safety', 'Mechanical', 'Isocentricity / XRV', 'Range / Zebra', 'Spot Characteristics / Sphinx', 'Output', 'Imaging'];
     assert.deepEqual(await p.locator('h2.section-head').allTextContents(), names.map((name, n) => `${n}.0 ${name}`));
     assert.deepEqual(await p.locator('details.section > summary > strong').allTextContents(), names);
-    assert.deepEqual(await p.locator('tr.qa-line-row').evaluateAll((rows) => rows.map((tr) => [tr.querySelector('td.qa-n').textContent, tr.querySelector('.qa-line-title')?.textContent ?? null, [...tr.querySelectorAll('.qa-line-field')].map((f) => f.querySelector('.qa-line-name')?.textContent ?? null)])), [
+    assert.deepEqual(await p.locator('tr.qa-line-row:not(.qa-axis-lines)').evaluateAll((rows) => rows.map((tr) => [tr.querySelector('td.qa-n').textContent, tr.querySelector('.qa-line-title')?.textContent ?? null, [...tr.querySelectorAll('.qa-line-field')].map((f) => f.querySelector('.qa-line-name')?.textContent ?? null)])), [
       ['0.05', null, ['Chamber (model / serial)', 'N_Dw [cGy/nC]', 'k_Q', 'k_s', 'k_pol']],
       ['2.01', 'Couch translational accuracy [mm]', ['X (lateral)', 'Y (longitudinal)', 'Z (vertical)']],
       ['2.03', 'Couch accuracy [deg]', ['Pitch', 'Roll', 'Yaw']],

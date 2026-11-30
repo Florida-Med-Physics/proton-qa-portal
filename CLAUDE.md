@@ -203,6 +203,12 @@ These were stated directly (2026-10-22) and override older notes. Check every ch
   under Measured. The Sphinx acquisition date and time is a textarea that takes a second line in a narrow column.
   Asked whether a wide window should put such a row back on one line, Brook chose (2026-11-29) "Yes, keep it": one
   line per test at every width.
+  A closed table's toggle is a plus sign, a minus when open (Brook, 2026-11-29: "Instead of show, just use a plus
+  sign"); its name for a screen reader and on hover is still "Show the results" / "Hide the results".
+  X / Y / Z groups (with their 3D) and X / Y pairs are drawn the same way (Brook, 2026-11-29: "X Y and Z should still
+  look tabular"; `axisLines`): the group's name with its ⓘ at the left, then a line per axis with its baseline, box,
+  unit, limits and verdict in the table's columns; limits the axes share once under the name. This replaces round 7's
+  X / Y / Z grid and its label cell (`td.qa-axis-label`, `.qa-values-cell`), whose styles are removed.
 - **Machine Trends (Brook, 2026-11-04):** one QA list at a time (the one with the most runs in the period unless a
   link names one); numbers to 2 decimal places; distal depth and spot position first under "Key checks"; spot
   position as X and Y panels in Δ from each result's baseline. Machine Trends and its CSV export load the period in

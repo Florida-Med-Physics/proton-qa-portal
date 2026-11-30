@@ -1802,7 +1802,8 @@ function qaLineColumns(table, shown) {
   if (!covered.length || widths.some((w) => !w)) return;   // not laid out yet (a closed section): its next fit does it
   table.style.setProperty('--qa-line-cols', `${covered.map((c, i) => `[${i ? '' : 'values '}${c.key}] ${widths[i].toFixed(2)}px`).join(' ')} [end]`);
   // (A name starts where the names of rows of their own start, and a line is as tall as such a row.)
-  const td = table.querySelector(':scope > tbody > tr > td.qa-label') || heads.querySelector(':scope > th[data-col="test"]');
+  // (A table that holds only a row of several tests, such as an X / Y / Z group, takes a name's cell from its section.)
+  const td = table.querySelector(':scope > tbody > tr > td.qa-label') || table.closest('.card.section, .review-section')?.querySelector('.measure-table > tbody > tr > td.qa-label') || heads.querySelector(':scope > th[data-col="test"]');
   if (td) { const style = getComputedStyle(td); table.style.setProperty('--qa-cell-px', style.paddingLeft); table.style.setProperty('--qa-cell-py', style.paddingTop); }
 }
 // The Warning ± and Action ± columns give way when they would leave a test's name too little room (a narrow window,
@@ -2391,9 +2392,10 @@ function lineLayout(parts, nameOf) {
   parts.forEach((p, i) => { if (i && device[i] === parts[i - 1].test.name && device.filter((d) => d === device[i]).length === 1) labels[i] = ""; });
   const judged = parts.filter((p) => p.test.type === "numeric" && ["expected", "warn", "fail"].some((k) => (p.limits || {})[k] != null));
   const limitsOf = (p) => qaLimitsLine(p.limits, p.unit)?.textContent || null;
-  const limits = !!named && judged.length > 0 && judged.every((p) => limitsOf(p) === limitsOf(judged[0])) ? limitsOf(judged[0]) : null;
+  // (Limits every judged test that has them shares; a test with a baseline and no limits of its own does not count.)
+  const texts = [...new Set(judged.map(limitsOf).filter(Boolean))], limits = !!named && texts.length === 1 ? texts[0] : null;
   return { title: named ? [named.title, named.tail].filter(Boolean).join(" ") : null, labels, judged, limits, fromDevice: (i) => !!device[i],
-    ownLimits: (p) => (judged.includes(p) && !limits ? limitsOf(p) : null) };
+    ownLimits: (p) => (judged.includes(p) && limitsOf(p) !== limits ? limitsOf(p) : null) };
 }
 // A row of several tests on the table's own columns (Brook, 2026-11-29: "Do a much better job on aligning these
 // things", of rows whose boxes sat wherever their names ended in a narrow window). Each test is a line of its own in
@@ -2814,15 +2816,7 @@ async function renderPerform(assignmentId) {
             ...matrixRow.cells.map((it) => (it ? fields.get(it.test_id) : el("div", { class: "qa-shared-field qa-matrix-empty" }))));
           grid.style.setProperty("--qa-fields", matrix.columns.length);
         } else if (axisRow) cell.firstChild.style.setProperty("--qa-fields", parts.length);   // every axis on the one line (app.css)
-        // An X / Y / Z group's name, its ⓘ and what its axes share are in the Test column, like any test's; the axes are
-        // at the right, from the Baseline column on, each in its own slot so every group's X, Y, Z and 3D line up.
-        let label = null;
-        if (axisOwnRow) {
-          cell.classList.add("qa-values-cell");
-          const said = [titleBaseline, titleLimits].filter(Boolean).join(" · ");
-          for (const strong of title.querySelectorAll("strong")) strong.classList.add("qa-line-title");
-          label = el("td", { class: "qa-label qa-axis-label" }, el("div", { class: "qa-line-head" }, el("div", { class: "qa-line-name-row" }, [...title.childNodes]), said ? el("span", { class: "qa-limits" }, said) : null));
-        }
+        const label = null;   // (an X / Y / Z group with a name is drawn by axisLines)
         return { main, cell, label, history: parts.filter((p) => p.it.type === "numeric").length > 1 ? el("div", { class: "qa-shared-name" }, shortName(main.it)) : null };
       };
       // Tests on one row of the table ("Same row as the test above") are one row of it, each test a line of its own on
@@ -2854,11 +2848,36 @@ async function renderPerform(assignmentId) {
         const main = (line.judged.find((x) => x.limits.warn != null || x.limits.fail != null) || line.judged[0] || rows.find((x) => x.test.type === "numeric") || rows[0]).p;
         return { main, cell, label: null, history: parts.filter((p) => p.it.type === "numeric").length > 1 ? el("div", { class: "qa-shared-name" }, shortName(main.it)) : null };
       };
+      // An X / Y / Z group (with its 3D), or an X / Y pair, is one row of the table laid out like tests on one row, each
+      // axis a line of its own on the table's columns (Brook, 2026-11-29: "X Y and Z should still look tabular"): the
+      // group's name, with its ⓘ, at the left; then X, Y, Z and 3D, each with its baseline, its box under Measured, its
+      // unit, its limits and its verdict in their columns. The 3D's ⓘ says how it is worked out.
+      const axisLines = (parts) => {
+        const rows = parts.map((p) => ({ test: p.it, unit: p.unit, limits: p.it.limits, p }));
+        const judgedRows = rows.filter((x) => x.test.type === "numeric" && ["expected", "warn", "fail"].some((k) => (x.limits || {})[k] != null));
+        const limitsText = (x) => qaLimitsLine(x.limits, x.unit)?.textContent || null;
+        // (Limits every axis that has them shares are said once, under the name; a 3D with none of its own does not count.)
+        const texts = [...new Set(judgedRows.map(limitsText).filter(Boolean))], shared = texts.length === 1 ? texts[0] : null;
+        const line = { title: groupName, labels: parts.map((p) => p.it.axisLabel), limits: shared, fromDevice: () => false };
+        const named = (button, name) => { if (button) for (const key of ["title", "aria-label"]) button.setAttribute(key, `${button.getAttribute(key)}: ${name}`); return button; };
+        const { grid, fields } = lineGrid(rows, line, (x) => {
+          const p = x.p, it = p.it, own = judgedRows.includes(x) && limitsText(x) !== shared ? limitsText(x) : null;
+          return { name: el("span", { class: "qa-line-name" }, it.axisLabel),
+            info: derivedExplanation(it, t.items, numbers) || addsDirections(it, members[0]) ? named(testDetailsButton({ ...it, steps: null }, t.items, numbers), it.axisLabel) : null,
+            under: own ? el("span", { class: "qa-limits qa-limits-under" }, own) : null, note: p.note, chooser: false, answer: p.control,
+            baseline: it.type === "numeric" ? refCell(it, "") : null, unit: it.type === "numeric" ? p.unit || null : null,
+            warn: qaLimitCell(it, "warn"), action: qaLimitCell(it, "fail"), result: p.statusCell, comment: p.comment, title: it.name };
+        }, [...title.childNodes].filter((n) => !(n.nodeType === 1 && n.tagName === "STRONG")));   // (the group's ⓘ, beside its name)
+        parts.forEach((p, i) => { p.entry.field = fields[i]; });
+        parts[0].noteToggle.addEventListener("click", () => parts.forEach((p) => { p.comment.hidden = false; }));   // the + opens every note
+        const main = parts.find((p) => p.it.type === "numeric" && ["warn", "fail"].some((k) => (p.it.limits || {})[k] != null)) || parts.find((p) => p.it.type === "numeric") || parts[0];
+        return { main, cell: el("td", { class: "qa-measured qa-shared-cell qa-line-cell", colspan: QA_SHARED_COLUMNS.length }, grid), label: null, history: null };
+      };
       const groups = matrix ? matrix.rows.map((r) => Object.assign(r.cells.filter(Boolean), { matrixRow: r }))
         : firstHeader === "Test" ? sharedRows(members, numbers) : axisRow ? [members] : members.map((it) => [it]);
       const trRows = groups.map((group) => {
         const parts = group.map((it) => { drawn.add(it.test_id); return { it, unit: it.unit && it.unit !== "unitless" ? it.unit : "", ...buildEntry(it) }; });
-        const line = firstHeader === "Test" && parts.length > 1 ? lineRow(parts) : null;
+        const line = firstHeader === "Test" && parts.length > 1 ? lineRow(parts) : axisOwnRow ? axisLines(parts) : null;
         const { it, unit, control, comment, noteToggle, note, statusCell } = parts[0];   // what the row's own cells show
         const shared = line || (parts.length > 1 || matrix ? sharedCells(parts, group.matrixRow) : null), main = shared ? shared.main : parts[0];
         noteToggle.textContent = "+"; noteToggle.title = "Add comment"; noteToggle.setAttribute("aria-label", `Add comment for ${shared ? parts.map((p) => p.it.name).join(", ") : it.name}`); noteToggle.className = "icon-btn note-btn";   // the note box appears on demand
@@ -2882,7 +2901,7 @@ async function renderPerform(assignmentId) {
             seriesChart(series, main.unit, { small: true, yLabel: yAxisLabel(trended.map((p) => p.it.name)) }));
           chart.hidden = !chart.hidden;
         } }, trendIcon(16));
-        const row = el("tr", {'data-qa-entry':parts[0].it.test_id, class: matrix ? "qa-axis-row qa-matrix-row" : axisRow ? "qa-axis-row" : line ? "qa-line-row" : null},
+        const row = el("tr", {'data-qa-entry':parts[0].it.test_id, class: matrix ? "qa-axis-row qa-matrix-row" : axisOwnRow ? "qa-line-row qa-axis-lines" : axisRow ? "qa-axis-row" : line ? "qa-line-row" : null},
           numberCell(it),
           shared && shared.label ? shared.label : null,
           shared ? shared.cell : el("td", { class: "qa-label" }, el("div",{class:"qa-test-title"},el("div",{class:"qa-test-name"},firstCell(it, details)),details), under, note),
@@ -2951,10 +2970,13 @@ async function renderPerform(assignmentId) {
       // named when one is not PASS. A click on the line opens the rows; nothing opens by itself.
       if (title && limitCells && firstHeader !== "Test" && blockEntries.length > 1 && blockEntries.every((e) => e.input.readOnly && e.input.placeholder === "from file")) {
         const summary = el("span", { class: "measure-summary", role: "status" });
-        const toggle = el("button", { type: "button", class: "measure-toggle", "aria-expanded": "false", title: "Show the results" }, "Show");
+        // (Brook, 2026-11-29: "Instead of show, just use a plus sign": + opens the rows, − closes them; the button is still
+        // named for what it does, for a screen reader and on hover.)
+        const toggle = el("button", { type: "button", class: "measure-toggle", "aria-expanded": "false", title: "Show the results", "aria-label": "Show the results" }, "+");
         const setOpen = (open) => {
           block.classList.toggle("measure-closed", !open);
-          toggle.setAttribute("aria-expanded", String(open)); toggle.textContent = open ? "Hide" : "Show"; toggle.title = open ? "Hide the results" : "Show the results";
+          toggle.setAttribute("aria-expanded", String(open)); toggle.textContent = open ? "−" : "+";
+          for (const key of ["title", "aria-label"]) toggle.setAttribute(key, open ? "Hide the results" : "Show the results");
           if (block.parentElement) qaHeadings(block.parentElement.querySelectorAll(".measure-block"));
         };
         title.addEventListener("click", (event) => { if (event.target === toggle || !event.target.closest("button, a, input, select")) setOpen(block.classList.contains("measure-closed")); });

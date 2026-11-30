@@ -66,7 +66,8 @@ const SHARED = ['test', 'baseline', 'measured', 'unit', 'warn', 'action', 'resul
     const oneCell = async (row, what) => {
       const c = await row.evaluate((tr, shared) => {
         const cell = tr.querySelector(':scope > td.qa-measured.qa-shared-cell.qa-line-cell'), table = tr.closest('table'), edge = (n, side) => Math.round(n.getBoundingClientRect()[side]);
-        const own = [...table.querySelectorAll(':scope > tbody > tr')].find((r) => r.querySelector(':scope > td.qa-label') && r.querySelector(':scope > td.qa-result'));   // a test on a row of its own
+        // (a test on a row of its own, in this table or, for a group that is a table of its own, in its section, whose tables share their columns)
+        const own = [...(tr.closest('.card.section, .review-section') || table).querySelectorAll('tbody > tr')].find((r) => r.querySelector(':scope > td.qa-label') && r.querySelector(':scope > td.qa-result') && r.closest('table').querySelector(':scope > colgroup')?.dataset.cols === table.querySelector(':scope > colgroup')?.dataset.cols);
         const shown = [...table.querySelectorAll(':scope > colgroup > col')].map((col) => col.dataset.col).filter((key) => shared.includes(key));
         const lines = [...cell.querySelectorAll('.qa-line-sub')], values = [...cell.querySelectorAll('.qa-line-c-measured, .qa-line-c-result')];
         return { cells: ['td.qa-n', 'td.qa-measured', 'td.qa-label', 'td.qa-baseline', 'td.qa-unit', 'td.qa-warn', 'td.qa-action', 'td.qa-result'].map((s) => tr.querySelectorAll(`:scope > ${s}`).length), span: cell.colSpan, shown,
@@ -170,31 +171,30 @@ const SHARED = ['test', 'baseline', 'measured', 'unit', 'warn', 'action', 'resul
     await acquisition.evaluate((t) => { t.value = ''; t.dispatchEvent(new Event('input')); });
     await p.setViewportSize({ width: 1600, height: 900 }); await p.waitForTimeout(600);
 
-    // 2. An X / Y pair: one row of the table, like an X / Y / Z group (Brook, 2026-11-27: "Put the X Y Z part on the right
-    // side and think about column alignment"). Its number in the # column; its name, with what the two share under it,
-    // in the Test column; "X: [ ] Y: [ ]" at the right, in the same slots as every group's X and Y.
-    const pair = p.locator('tr.qa-axis-row[data-qa-entry]', { has: p.locator('td.qa-axis-label strong', { hasText: /^Isocenter Coincidence \[X-ray vs\. Proton Beam\]$/ }) });
+    // 2. An X / Y pair and an X / Y / Z group: one row of the table laid out like tests on one row (Brook, 2026-11-29: "X Y
+    // and Z should still look tabular"): the number, the name with its ⓘ at the left, then a line for each axis on the
+    // table's columns, its own baseline under Baseline and its box under Measured.
+    const groupRow = (name) => p.locator('tr.qa-axis-lines[data-qa-entry]', { has: p.locator('.qa-line-title', { hasText: name }) }).first();
+    const pair = groupRow(/^Isocenter Coincidence \[X-ray vs\. Proton Beam\]$/);
     assert.equal(await pair.count(), 1);
     assert.equal(await pair.locator('td.qa-n').textContent(), '3.17');
-    assert.match(await pair.locator('td.qa-axis-label .qa-limits').textContent(), /^Baseline 0(\.0+)? mm · Warning ±0\.5 mm · Action ±1 mm$/);
     assert.equal(await p.locator('.measure-block', { has: pair }).locator('.measure-title').count(), 0, 'no title band above it');
-    assert.deepEqual(await pair.locator('.qa-shared-field .qa-shared-name > span').allTextContents(), ['X', 'Y'], 'the unit is with the limits, once');
-    const [pairName, x, y] = [await pair.locator('td.qa-axis-label').boundingBox(), await pair.locator('input[aria-label$="X offset [mm]"]').boundingBox(), await pair.locator('input[aria-label$="Y offset [mm]"]').boundingBox()];
-    assert.ok(x.x >= pairName.x + pairName.width && Math.abs(x.y - y.y) <= 1 && y.x > x.x + x.width, 'X and Y side by side, at the right of the name');
-    assert.equal(await pair.locator('.qa-shared-field .qa-shared-name > span').first().evaluate((s) => getComputedStyle(s, '::after').content), '":"');
-    // Column alignment: an axis is as far into its values cell in every group (a slot each for X, Y, Z and 3D), and the
-    // groups of one section, whose tables share their columns, have X under X and Y under Y.
-    const xyz = p.locator('tr.qa-axis-row', { has: p.locator('td.qa-axis-label strong', { hasText: 'Mechanical-to-kV/kV Isocenter' }) }).first();
-    const cbct = p.locator('tr.qa-axis-row', { has: p.locator('td.qa-axis-label strong', { hasText: 'Mechanical-to-CBCT Correction Vector' }) }).first();
-    const slots = (row) => row.evaluate((tr) => { const cell = tr.querySelector(':scope > td.qa-values-cell').getBoundingClientRect(); return [...tr.querySelectorAll('.qa-shared-field input.result-input')].map((i) => Math.round(i.getBoundingClientRect().left - cell.left)); });   // (the boxes that are answered, not their notes)
-    const [inPair, inXyz, inCbct] = [await slots(pair), await slots(xyz), await slots(cbct)];
-    assert.deepEqual(inPair, inXyz.slice(0, 2), 'the pair\'s X and Y are in the X and Y slots');
-    assert.deepEqual(inCbct.slice(0, 3), inXyz.slice(0, 3), 'every group\'s X, Y and Z are in the same slots');
-    assert.equal(await left(cbct.locator('.qa-shared-field input').first()), await left(xyz.locator('.qa-shared-field input').first()), 'X under X');
-    for (const row of [pair, xyz]) assert.deepEqual(await row.evaluate((tr) => ['td.qa-n', 'td.qa-label', 'td.qa-values-cell'].map((s) => tr.querySelectorAll(`:scope > ${s}`).length)), [1, 1, 1], 'number, name, values');
-    // (A group's name starts where every test's name starts, as the names of a row of several tests do.)
+    const pairLine = await lineOf(pair);
+    assert.deepEqual([pairLine.title, pairLine.lines, pairLine.fields.map((f) => [f.name, f.place])], ['Isocenter Coincidence [X-ray vs. Proton Beam]', 2, [['X', 'Measured'], ['Y', 'Measured']]]);
+    assert.ok(pairLine.fields.every((f) => /^0(\.0+)?$/.test(f.baseline)), 'each axis its baseline, in the Baseline column');
+    onColumns(pairLine, 'the X / Y pair');
+    await oneCell(pair, 'the X / Y pair');
+    const xyz = groupRow('Mechanical-to-kV/kV Isocenter'), cbct = groupRow('Mechanical-to-CBCT Correction Vector');
+    for (const [row, what] of [[xyz, 'an X / Y / Z group'], [cbct, 'a group whose axes have baselines of their own']]) {
+      const l = await lineOf(row);
+      assert.deepEqual([l.lines, l.fields.map((f) => f.name)], [4, ['X', 'Y', 'Z', '3D']], `${what}: a line for each axis and the 3D`);
+      onColumns(l, what);
+      await oneCell(row, what);
+    }
+    assert.deepEqual((await lineOf(cbct)).fields.map((f) => Number(f.baseline)), [-5, -1, 4.5, 0], 'X −5, Y −1, Z +4.5 cm, each in the Baseline column');
+    // (A group's name starts where every test's name starts.)
     const nameStart = await left(rowOf('Sphinx acquisition date and time').locator('td.qa-label strong'));
-    for (const row of [pair, xyz]) assert.ok(Math.abs(await left(row.locator('td.qa-axis-label .qa-line-title')) - nameStart) <= 1, 'an X / Y / Z group\'s name starts where names start');
+    for (const row of [pair, xyz]) assert.ok(Math.abs(await left(row.locator('.qa-line-title')) - nameStart) <= 1, 'an X / Y / Z group\'s name starts where names start');
 
     // 3. The report a check comes from, behind its ⓘ: a block's (said once for its tests), a calculated value's, and
     // nothing where a test has neither directions nor a reference.
@@ -205,8 +205,8 @@ const SHARED = ['test', 'baseline', 'measured', 'unit', 'warn', 'action', 'resul
       assert.equal((await dialog.locator('.qa-reference').textContent()).replace(/^Reference/, ''), text);
       await closeDialog();
     };
-    await reference(xyz.locator('td.qa-axis-label').getByRole('button', { name: 'Test details', exact: true }), 'TG-224, Mechanical: laser position accuracy 0.2 cm');
-    await reference(pair.locator('td.qa-axis-label').getByRole('button', { name: 'Test details', exact: true }), 'TG-224, Imaging: X-ray and proton beam isocenter coincidence < 1 mm');
+    await reference(xyz.locator('.qa-line-head').getByRole('button', { name: 'Test details', exact: true }), 'TG-224, Mechanical: laser position accuracy 0.2 cm');
+    await reference(pair.locator('.qa-line-head').getByRole('button', { name: 'Test details', exact: true }), 'TG-224, Imaging: X-ray and proton beam isocenter coincidence < 1 mm');
     const distal = p.locator('.measure-block', { has: p.locator('.measure-title strong', { hasText: /^Distal Depth \[mm\]$/ }) });
     await reference(distal.locator('.measure-title').getByRole('button', { name: 'Test details', exact: true }), 'TG-224, Dosimetry: distal depth 1 mm at the distal 90 % depth dose');
     await reference(output.getByRole('button', { name: 'Calculation details: Dose [cGy]', exact: true }), 'TG-224, Dosimetry: output < 3 % for different energies on different days with one consistent field');

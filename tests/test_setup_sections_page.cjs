@@ -96,11 +96,11 @@ const base = process.env.PORTAL_TEST_URL || 'http://127.0.0.1:8791/';
 
     // 5. The QA form draws them where they were added: the X / Y / Z block, the row of two under the block's name, the test.
     await p.evaluate((h) => { location.hash = h; }, `#/perform/${list}`); await p.waitForSelector('.measure-table'); await p.waitForTimeout(400);
-    // (An X / Y / Z group is one row of the table: its name and what its axes share in the Test column, its axes at the right.)
-    const shift = p.locator('tr.qa-axis-row[data-qa-entry]', { has: p.locator('td.qa-axis-label strong', { hasText: /^Synthetic shift \[cm\]$/ }) });
+    // (An X / Y / Z group is one row of the table: its name at the left, then a line for each axis on the table's columns.)
+    const shift = p.locator('tr.qa-axis-lines[data-qa-entry]', { has: p.locator('.qa-line-title', { hasText: /^Synthetic shift \[cm\]$/ }) });
     assert.equal(await shift.count(), 1);
-    assert.deepEqual(await shift.locator('.qa-shared-field .qa-shared-name > span').allTextContents(), ['X', 'Y', 'Z']);
-    assert.match(await shift.locator('td.qa-axis-label .qa-limits').textContent(), /^Baseline 0(\.0+)? cm · Warning ±0\.1 cm$/);
+    assert.deepEqual(await shift.locator('.qa-line-field .qa-line-name').allTextContents(), ['X', 'Y', 'Z']);
+    assert.deepEqual([await shift.locator('.qa-line-head .qa-limits').textContent(), (await shift.locator('.qa-line-field > .qa-line-c-baseline').allTextContents()).every((b) => /^0(\.0+)?$/.test(b))], ['Warning ±0.1 cm', true], 'the limits the axes share once under the name; each axis its baseline in the Baseline column');
     const gapRow = p.locator('tr.qa-line-row', { has: p.getByLabel('Synthetic gap In [mm]', { exact: true }) });
     assert.deepEqual([await gapRow.locator('.qa-line-title').textContent(), await gapRow.locator('.qa-line-name').allTextContents(), await gapRow.locator('.qa-line-field > .qa-line-c-unit').allTextContents()], ['Synthetic gap [mm]', ['In', 'Out'], ['mm', 'mm']],
       'the words the names start with and the unit they all end with are the row\'s name, said once; each line keeps the rest, its unit in the Unit column');

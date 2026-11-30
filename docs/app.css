@@ -2084,19 +2084,6 @@ td, .measure-table td { font-size: 21px; }
 /* The Sphinx import is a row of the Sphinx Measurements section, under its title: no card of its own. */
 .card.section > .qa-import { margin:0; padding:6px 16px 12px; border:0; border-radius:0; box-shadow:none; background:none; }
 
-/* An X / Y / Z row on a computer: every axis on the one line, its verdict after its box, not under it (Brook,
-   2026-11-26: less height). A passing axis says PASS, its Δ on the chip; one that is not says by how much. */
-@media (min-width: 1201px) {
-  .qa-axis-row:not(.qa-matrix-row) .qa-shared { display:flex; flex-wrap:wrap; align-items:center; gap:4px 18px; }
-  .qa-axis-row:not(.qa-matrix-row) .qa-shared-field { display:inline-flex; flex-wrap:wrap; align-items:center; gap:2px 6px; max-width:none; }
-  #app .measure-table .qa-axis-row:not(.qa-matrix-row) .qa-shared-field input:not([type="hidden"]) { flex:0 0 auto; width:5.5em; }
-  .qa-axis-row:not(.qa-matrix-row) .qa-shared-more { display:inline-flex; flex-wrap:wrap; align-items:center; gap:2px 6px; padding:0; }
-  .qa-axis-row:not(.qa-matrix-row) .qa-shared-more > * { margin-top:0; }
-  .qa-axis-row:not(.qa-matrix-row) .qa-shared-more .status-cell { display:inline-flex; align-items:center; gap:6px; }
-  .qa-axis-row:not(.qa-matrix-row) .qa-shared-more .status-cell:empty { display:none; }
-  .qa-axis-row:not(.qa-matrix-row) .chip.pass + .result-dev { display:none; }
-}
-
 /* A test is one line of the table, as on the monthly worksheet (Brook, 2026-11-26): its limits are in the Warning ± and
    Action ± columns. The line under its name, and under a table's title, says them only while both columns are hidden
    (layoutQaTable marks that with .qa-no-limit-cols). */
@@ -2115,9 +2102,10 @@ td, .measure-table td { font-size: 21px; }
 .measure-summary { display:inline-flex; align-items:center; flex-wrap:wrap; gap:4px 8px; font-size:16px; font-weight:400; }
 .measure-summary .chip { font-size:14px; }
 .measure-summary-row { white-space:nowrap; }
+/* (A plus sign opens a closed table and a minus closes it again: Brook, 2026-11-29, "Instead of show, just use a plus
+   sign". Over a site's own size for the form's small words: the sign is the whole button.) */
 .measure-toggle { background:none; border:0; box-shadow:none; min-height:0; padding:0 4px; color:var(--accent); font:inherit; font-size:15px; font-weight:400; cursor:pointer; }
-.measure-toggle::after { content:" ▸"; }
-.measure-toggle[aria-expanded="true"]::after { content:" ▾"; }
+#app .measure-block > .measure-title .measure-toggle { --qa-form-font-size:1.3rem; font-size:1.3rem; min-width:1.4em; padding:0 6px; font-weight:600; line-height:1; text-align:center; }
 .section > .measure-block.measure-closed { margin-top:0; }
 @media (max-width: 1200px) {
   /* On a card, a test's name never runs out of its card, however narrow (a phone zoomed far in): a long word breaks. */
@@ -2211,62 +2199,10 @@ td, .measure-table td { font-size: 21px; }
   .qa-measuring .measure-table .qa-shared-field, .qa-measuring .measure-table .qa-shared-more { flex-wrap:nowrap !important; flex:0 0 auto !important; }
 }
 
-/* A row of several values with a name of its own (an X / Y / Z group, an X / Y pair; tests on one row: lineGrid): the
-   name, with what the values share under it, is in the Test column like any test's; the values are at the right, from
-   the Baseline column on (Brook, 2026-11-27: "Put the X Y Z part on the right side and think about column
-   alignment"). An X / Y / Z group's axes each have a slot, so every group's X, Y, Z and 3D line up. */
-.qa-axis-label .qa-line-head { display:flex; flex-direction:column; }
-.qa-axis-label .qa-line-name-row { display:flex; align-items:center; gap:8px; }
-.qa-axis-label .qa-limits { margin-top:0; }
-#app .measure-table td.qa-label.qa-axis-label { text-align:left; }
-/* A phone's card: the row's name, with what its values share, over the values (each on a line of its own, as before). */
-@media (max-width: 1200px) {
-  #app:is([data-page^="perform/"],[data-page^="runs/"]) .measure-table td.qa-label.qa-axis-label { grid-column:1/-1; grid-row:1; }
-  #app:is([data-page^="perform/"],[data-page^="runs/"]) .measure-table td.qa-shared-cell.qa-values-cell { grid-column:1/-1; grid-row:2; }
-}
+/* A phone's card: a row's title says the limits its tests share under it, at a reading size. */
 @media(max-width:767px) {
-  #app:is([data-page^="perform/"],[data-page^="runs/"]) .measure-table .qa-label > .qa-line-head { display:flex !important; }
-  #app:is([data-page^="perform/"],[data-page^="runs/"]) .measure-table .qa-line-head > .qa-limits { display:block !important; }   /* as under a group's title before */
+  #app:is([data-page^="perform/"],[data-page^="runs/"]) .measure-table .qa-line-head > .qa-limits { display:block !important; }
   #app:is([data-page^="perform/"],[data-page^="runs/"]) .measure-table .qa-line-head .qa-line-title { font-size:15px; line-height:1.25; }
-}
-/* One grid for every such X / Y / Z row, whatever the row holds (Brook, 2026-11-27: "do better! on the alignment", of a
-   narrow window where one box had dropped under its letter): a column for a letter and a column for a box, four times.
-   The letters' columns are as wide as "X:" and "3D:" (wider only for a longer name) and the boxes share the rest
-   equally, so the boxes are the same size, evenly spaced, and stand under one another on every group, with or without
-   a 3D. A letter and its box are always on one line. Under them, in the same slot: the verdict and by how much, then a
-   baseline of its own; a ⓘ of its own (how the 3D is worked out) is under its letter. */
-@media (min-width: 1201px) {
-  .qa-axis-row:not(.qa-matrix-row) .qa-values-cell .qa-shared { display:grid; container-type:inline-size; align-items:start; gap:4px;
-    grid-template-columns:repeat(3, minmax(1.1em, max-content) minmax(0, 1fr)) minmax(1.8em, max-content) minmax(0, 1fr); }
-  .qa-axis-row:not(.qa-matrix-row) .qa-values-cell .qa-shared-field { display:grid; grid-column:span 2; grid-template-columns:subgrid; grid-template-rows:auto;
-    align-items:center; gap:2px 4px; min-width:0; max-width:none; }
-  .qa-axis-row:not(.qa-matrix-row) .qa-values-cell .qa-shared-name,
-  .qa-axis-row:not(.qa-matrix-row) .qa-values-cell .qa-shared-more { display:contents; }
-  .qa-axis-row:not(.qa-matrix-row) .qa-values-cell .qa-shared-name > span { grid-column:1; grid-row:1; white-space:nowrap; }
-  .qa-axis-row:not(.qa-matrix-row) .qa-values-cell .qa-shared-name > .qa-calculation-info { grid-column:1; grid-row:2; justify-self:start; align-self:start; margin:0; }
-  /* (The box leaves a little of its column free, which is what parts it from the next letter.) */
-  #app .measure-table .qa-axis-row:not(.qa-matrix-row) .qa-values-cell .qa-shared-field > :not(.qa-shared-name):not(.qa-shared-more) { grid-column:2; grid-row:1; justify-self:start;
-    width:calc(100% - 6px); min-width:0; max-width:5.5em; }
-  /* (No stepping arrows in these boxes: they kept a part of a small box for themselves, which cut a value short.) */
-  .qa-axis-row:not(.qa-matrix-row) .qa-values-cell .qa-shared-field > input[type="number"] { appearance:textfield; -moz-appearance:textfield; }
-  .qa-axis-row:not(.qa-matrix-row) .qa-values-cell .qa-shared-field > input[type="number"]::-webkit-inner-spin-button,
-  .qa-axis-row:not(.qa-matrix-row) .qa-values-cell .qa-shared-field > input[type="number"]::-webkit-outer-spin-button { -webkit-appearance:none; margin:0; }
-  .qa-axis-row:not(.qa-matrix-row) .qa-values-cell .qa-shared-more > * { grid-column:1 / -1; min-width:0; margin-top:0; }
-  .qa-axis-row:not(.qa-matrix-row) .qa-values-cell .qa-shared-more > .status-cell { grid-row:2; display:flex; flex-wrap:wrap; align-items:center; gap:2px 6px; }
-  .qa-axis-row:not(.qa-matrix-row) .qa-values-cell .qa-has-info .qa-shared-more > .status-cell { grid-column:2; }   /* beside its ⓘ */
-  .qa-axis-row:not(.qa-matrix-row) .qa-values-cell .qa-shared-more > .status-cell:empty,
-  .qa-axis-row:not(.qa-matrix-row) .qa-values-cell .qa-shared-more > .muted.small:empty { display:none; }
-  .qa-axis-row:not(.qa-matrix-row) .qa-values-cell .qa-shared-more > .qa-shared-info { grid-row:3; }
-  .qa-axis-row:not(.qa-matrix-row) .qa-values-cell .qa-shared-more > .muted.small { grid-row:4; }
-  .qa-axis-row:not(.qa-matrix-row) .qa-values-cell .qa-shared-more > .note-input { grid-row:5; }
-  .qa-axis-row:not(.qa-matrix-row) .qa-values-cell .result-dev { white-space:nowrap; }
-  /* Narrow slots (a narrow window, or columns hidden): a deviation leaves its unit to the block's name, which says it,
-     and chips and boxes keep less padding, so each slot's words stay in its own slot. */
-  @container (max-width: 27em) {
-    .qa-axis-row:not(.qa-matrix-row) .qa-values-cell .dev-unit { display:none; }
-    #app .measure-table .qa-axis-row:not(.qa-matrix-row) .qa-values-cell .chip { padding-left:6px; padding-right:6px; min-width:0; }
-    #app .measure-table .qa-axis-row:not(.qa-matrix-row) .qa-values-cell .qa-shared-field > input { padding-left:3px; padding-right:3px; }
-  }
 }
 
 /* A box a person fills is light blue (Brook, 2026-11-27: "I want anything you can/should put numbers in to be light

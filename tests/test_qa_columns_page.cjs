@@ -67,70 +67,44 @@ const base = process.env.PORTAL_TEST_URL || 'http://127.0.0.1:8791/';
     assert.ok((await dialog.textContent()).includes(instruction), 'the instruction, word for word'); await dialog.getByRole('button', { name: 'Close', exact: true }).click();
     await step.locator('.qa-label strong').click();
     assert.ok((await dialog.textContent()).includes(instruction), 'the label opens it too'); await dialog.getByRole('button', { name: 'Close', exact: true }).click();
-    // An X / Y / Z group (and its 3D) is one row of the table (Brook, 2026-11-27): its name, its ⓘ with its directions and
-    // what its axes share in the Test column, its axes at the right.
-    const group = p.locator('tr.qa-axis-row[data-qa-entry]', { has: p.locator('td.qa-axis-label', { hasText: 'Mechanical-to-kV/kV Correction Vector' }) }).first();
-    await group.locator('td.qa-axis-label').getByRole('button', { name: 'Test details', exact: true }).click();
+    // An X / Y / Z group (and its 3D) is one row of the table laid out like tests on one row (Brook, 2026-11-29: "X Y and Z
+    // should still look tabular"): its name with its ⓘ (its directions) at the left, then a line for each axis on the
+    // table's columns: its letter under Test, its baseline, box, unit, limits and verdict under theirs.
+    const groupRow = (name) => p.locator('tr.qa-axis-lines[data-qa-entry]', { has: p.locator('.qa-line-title', { hasText: name }) }).first();
+    const group = groupRow('Mechanical-to-kV/kV Correction Vector');
+    await group.locator('.qa-line-head').getByRole('button', { name: 'Test details', exact: true }).click();
     assert.match(await dialog.textContent(), /Record the correction vector/); await dialog.getByRole('button', { name: 'Close', exact: true }).click();
-    assert.equal(await group.locator('.qa-shared-field').evaluateAll((fields) => fields.slice(0, 3).filter((f) => f.querySelector('.qa-calculation-info')).length), 0, 'its axes do not repeat the group\'s directions');
-    // An X / Y / Z group is one row: its axes side by side, each with its own answer and verdict, the 3D worked out.
-    assert.deepEqual(await group.evaluate((tr) => ['td.qa-n', 'td.qa-label', 'td.qa-values-cell'].map((s) => tr.querySelectorAll(`:scope > ${s}`).length)), [1, 1, 1], 'its number, its name, its values');
-    assert.deepEqual(await group.locator('.qa-shared-field .qa-shared-name > span').allTextContents(), ['X', 'Y', 'Z', '3D'], 'the unit is in the block\'s name');
-    assert.equal(await group.locator('td.qa-axis-label strong').textContent(), 'Mechanical-to-kV/kV Correction Vector [cm]');
-    // Each field reads "X: [ ]": its letter beside its box, on one line.
-    const [letter, boxX] = [await group.locator('.qa-shared-field .qa-shared-name > span').first().boundingBox(), await group.locator('.qa-shared-field input[type=number]').first().boundingBox()];
-    assert.ok(letter.x + letter.width <= boxX.x && letter.y + letter.height / 2 > boxX.y && letter.y + letter.height / 2 < boxX.y + boxX.height, 'the letter is beside its box');
-    assert.equal(await group.locator('.qa-shared-field .qa-shared-name > span').first().evaluate((s) => getComputedStyle(s, '::after').content), '":"');
-    const offset = p.locator('tr.qa-axis-row[data-qa-entry]', { has: p.locator('td.qa-axis-label', { hasText: 'Mechanical-to-kV/kV Isocenter' }) }).first();
-    assert.match(await offset.locator('td.qa-axis-label').textContent(), /Baseline 0 cm · Warning ±0\.15 cm · Action ±0\.2 cm$/, 'what the axes share is with the name');
-    const [groupName, groupLimits] = [await offset.locator('td.qa-axis-label strong').boundingBox(), await offset.locator('td.qa-axis-label .qa-limits').boundingBox()];
-    assert.ok(groupLimits.y >= groupName.y + groupName.height - 2 && Math.abs(groupLimits.x - groupName.x) <= 2, 'under the group\'s name, at the left');
+    assert.equal(await group.locator('.qa-line-field').evaluateAll((fields) => fields.slice(0, 3).filter((f) => f.querySelector('.qa-calculation-info')).length), 0, 'its axes do not repeat the group\'s directions');
+    assert.deepEqual(await group.evaluate((tr) => ['td.qa-n', 'td.qa-measured.qa-line-cell', 'td.qa-label', 'td.qa-result'].map((s) => tr.querySelectorAll(`:scope > ${s}`).length)), [1, 1, 0, 0], 'its number and one cell');
+    assert.deepEqual(await group.locator('.qa-line-field .qa-line-name').allTextContents(), ['X', 'Y', 'Z', '3D']);
+    assert.equal(await group.locator('.qa-line-title').textContent(), 'Mechanical-to-kV/kV Correction Vector [cm]');
+    assert.deepEqual((await group.locator('.qa-line-field > .qa-line-c-baseline').allTextContents()).map(Number), [-5, -1, 4.5, 0], 'each axis its own baseline, in the Baseline column');
+    const offset = groupRow('Mechanical-to-kV/kV Isocenter');
+    assert.deepEqual([await offset.locator('.qa-line-field > .qa-line-c-warn').allTextContents(), await offset.locator('.qa-line-field > .qa-line-c-action').allTextContents()], [['±0.15', '±0.15', '±0.15', ''], ['±0.2', '±0.2', '±0.2', '']], 'each axis its limits in the limit columns; the 3D has none');
+    assert.equal(await offset.locator('.qa-line-head .qa-limits').textContent(), 'Warning ±0.15 cm · Action ±0.2 cm', 'said once under the name, for when the limit columns are hidden');
     for (const [axis, value] of [['X', '0.05'], ['Y', '0.17'], ['Z', '-0.25']]) await p.getByLabel(`Mechanical-to-kV/kV Isocenter ${axis} [cm]`, { exact: true }).fill(value);
-    assert.deepEqual((await offset.locator('.qa-shared-field').allTextContents()).map((text) => text.replace(/\s+/g, ' ').trim()),
-      ['XPASS(Δ +0.05 cm)', 'YWARNING(Δ +0.17 cm)', 'ZACTION(Δ −0.25 cm)', '3DⓘRecorded(Δ +0.31 cm)']);
-    // What a person sees of that: a passing axis says PASS alone (its Δ is the chip's title), one that is not says by how
-    // much. Every such row is one grid (Brook, 2026-11-27: "do better! on the alignment"): a letter and its box on one
-    // line, the four boxes the same size and under one another on every group, and what an axis says more under its own
-    // letter and box, in its own slot.
-    assert.deepEqual(await offset.locator('.qa-shared-field').evaluateAll((fields) => fields.map((f) => f.innerText.replace(/\s+/g, ' ').trim())), ['X PASS', 'Y WARNING (Δ +0.17 cm)', 'Z ACTION (Δ −0.25 cm)', '3D ⓘ (Δ +0.31 cm)']);
-    assert.equal(await offset.locator('.qa-shared-field .chip.pass').getAttribute('title'), '(Δ +0.05 cm)');
-    // (One reading of a row: where each slot, letter, box and verdict is, and whether a box shows all of its value.)
-    const laidOut = (row) => row.locator('.qa-shared-field').evaluateAll((fields) => fields.map((f) => { const at = (e) => { if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height, r: r.right, b: r.bottom }; };
-      const input = f.querySelector(':scope > input'), info = f.querySelector('.qa-calculation-info');
-      return { slot: at(f), letter: at(f.querySelector('.qa-shared-name > span')), box: at(input), chip: at([...f.querySelectorAll('.chip')].find((c) => c.getClientRects().length)), dev: at([...f.querySelectorAll('.result-dev')].find((c) => c.getClientRects().length)), info: at(info), cut: input.scrollWidth > input.clientWidth + 1 }; }));
+    // Each axis has a Result cell of its own: its verdict and by how much, as in a row of its own.
+    assert.deepEqual(await offset.locator('.qa-line-field > .qa-line-c-result').evaluateAll((cells) => cells.map((c) => c.innerText.replace(/\s+/g, ' ').trim())), ['PASS (Δ +0.05 cm)', 'WARNING (Δ +0.17 cm)', 'ACTION (Δ −0.25 cm)', '(Δ +0.31 cm)']);
+    assert.equal(await offset.locator('.qa-line-field .chip.pass').getAttribute('title'), '(Δ +0.05 cm)');
+    assert.deepEqual(await offset.locator('.qa-line-field').nth(3).locator('button.qa-calculation-info').getAttribute('aria-label'), 'Calculation details: 3D', 'the 3D says how it is worked out, beside its letter');
+    // Where each axis is: its letter in the Test column, its box filling the Measured column (under the box of a row of
+    // its own), a line each, and no box cuts its value short; the same in a narrower window.
+    const laidOut = (row) => row.evaluate((tr) => { const table = tr.closest('table'), col = (k) => table.querySelector(`:scope > thead > tr > th[data-col="${k}"]`).getBoundingClientRect();
+      const m = col('measured'), t = col('test');
+      return [...tr.querySelectorAll('.qa-line-field')].map((f) => { const box = f.querySelector('.qa-line-c-measured > input').getBoundingClientRect(), letter = f.querySelector('.qa-line-name').getBoundingClientRect(), input = f.querySelector('.qa-line-c-measured > input');
+        return { measured: Math.abs(box.left - m.left) <= 1.5 && Math.abs(box.right - m.right) <= 1.5, letter: letter.left >= t.left - 1 && letter.right <= t.right + 1 && letter.top + letter.height / 2 > box.top && letter.top + letter.height / 2 < box.bottom, top: Math.round(box.top), cut: input.scrollWidth > input.clientWidth + 1 }; }); });
     const aligned = async (when) => {
-      const [a, b] = [await laidOut(offset), await laidOut(group)];
-      for (const row of [a, b]) {
-        assert.equal(new Set(row.map((f) => Math.round(f.box.y))).size, 1, `${when}: the four boxes are on one line`);
-        assert.ok(Math.max(...row.map((f) => f.box.w)) - Math.min(...row.map((f) => f.box.w)) <= 1, `${when}: the four boxes are the same size: ${row.map((f) => Math.round(f.box.w))}`);
-        for (const f of row) assert.ok(f.letter.r <= f.box.x + 1 && f.letter.y + f.letter.h / 2 > f.box.y && f.letter.y + f.letter.h / 2 < f.box.b, `${when}: every letter is beside its own box`);
-        for (const [i, f] of row.entries()) if (i) assert.ok(f.slot.x >= row[i - 1].box.r, `${when}: a slot begins after the box before it`);
-        assert.deepEqual(row.map((f) => f.cut), [false, false, false, false], `${when}: no box cuts its value short`);
+      for (const row of [offset, group]) {
+        const fields = await laidOut(row);
+        assert.deepEqual(fields.map((f) => [f.measured, f.letter, f.cut]), fields.map(() => [true, true, false]), `${when}: every box in the Measured column, its letter beside it under Test, no value cut short`);
+        assert.ok(fields.every((f, i) => !i || f.top > fields[i - 1].top), `${when}: a line for each axis`);
       }
-      assert.deepEqual(a.map((f) => Math.round(f.box.x)), b.map((f) => Math.round(f.box.x)), `${when}: X under X, Y under Y, Z under Z, 3D under 3D`);
-      for (const f of a.slice(0, 3)) {
-        assert.ok(f.chip.y >= f.box.b - 1, `${when}: a verdict is under its box`);
-        assert.ok(f.chip.x >= f.slot.x - 1 && f.chip.r <= f.slot.r + 1, `${when}: a verdict stays in its own slot`);
-        if (f.dev) assert.ok(f.dev.x >= f.slot.x - 1 && f.dev.r <= f.slot.r + 1 && f.dev.y >= f.box.b - 1, `${when}: and so does by how much`);
-      }
-      // (The 3D says how it is worked out behind a ⓘ of its own: under its letter, its Δ beside that.)
-      assert.ok(a[3].info.y >= a[3].letter.b - 1 && a[3].info.x < a[3].box.x && a[3].dev.x >= a[3].info.r - 1, `${when}: the 3D's ⓘ is under its letter`);
-      return a;
     };
-    const wideRow = await aligned('wide window');
-    assert.equal(await p.locator('.dev-unit:visible').count() > 0, true, 'with room, a deviation says its unit');
-    // A narrower window (the limit columns have given way, so the values have less room): the same grid, still one line.
+    await aligned('wide window');
     await p.setViewportSize({ width: 1300, height: 900 }); await p.waitForTimeout(400);
-    const narrowRow = await aligned('narrower window');
-    assert.ok(narrowRow[0].box.w < wideRow[0].box.w + 1, 'the boxes give way together');
+    await aligned('narrower window');
     await p.setViewportSize(wide); await p.waitForTimeout(400);
-    // These boxes have no stepping arrows (they kept part of a small box for themselves).
-    assert.equal(await p.getByLabel('Mechanical-to-kV/kV Isocenter X [cm]', { exact: true }).evaluate((input) => getComputedStyle(input).appearance), 'textfield');
     assert.equal(await p.getByLabel('Mechanical-to-kV/kV Isocenter [cm]', { exact: true }).inputValue(), '0.306');
-    // (The Test column takes the width that keeps a row of several tests on one line, where the window has it.)
-    await p.waitForTimeout(300);
-    const tops = await offset.locator('.qa-shared-field').evaluateAll((fields) => fields.map((f) => Math.round(f.getBoundingClientRect().top)));
-    assert.equal(new Set(tops).size, 1, 'all on one line');
     assert.equal(await offset.evaluate((tr) => { const table = tr.closest('table'); return table.querySelector('tr.quick-trend td').colSpan === table.querySelectorAll('colgroup col').length; }), true, 'its quick trend spans the table, like any row\'s');
     assert.equal(await p.getByLabel('How Sphinx imports work', { exact: true }).count(), 1);
     // The Sphinx import is a row of the Sphinx Measurements section: under the section's title, above its tables, and
