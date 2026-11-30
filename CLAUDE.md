@@ -209,15 +209,31 @@ These were stated directly (2026-10-22) and override older notes. Check every ch
   look tabular"; `axisLines`): the group's name with its ⓘ at the left, then a line per axis with its baseline, box,
   unit, limits and verdict in the table's columns; limits the axes share once under the name. This replaces round 7's
   X / Y / Z grid and its label cell (`td.qa-axis-label`, `.qa-values-cell`), whose styles are removed.
+- **Round 9 (Brook, 2026-11-30; overrides the notes above where they differ):** "much more simplified of a minimalist
+  design", "it looks too busy", "I don't know what these buttons do". A saved run's head: "← Review QA" above the title, one
+  line of date · time · who (· imported file), one line of result chip, review chip and "N of M unanswered", then any
+  notes; buttons Download PDF and More (Column Chooser, Download Excel, Move to Trash, in words; `actionMenu`,
+  `qaTrashAction`). No Protocol button on the QA form ("Get rid of this protocol button"; a PDF per test, when Brook gives
+  one, goes on the test's own line). A test's ⓘ window is headed by its number and name ("this should say the test
+  number") and shows its directions as plain lines, no Directions box. A section's number is plain text (site
+  `site-overrides.css` 6). The proton monthly list's directions are only the worksheet's "Setup / condition" line ("take
+  out any of the parts that you imagined"; Door interlock: "Open treatment room during room delivery- verify beam
+  terminates."); the live list was changed the same day on Brook's yes (103 tests, text only; backup
+  `~/Documents/gatorqa-backups/2026-11-30-live-before-monthly-directions.ddb-items.json`). Perform QA list: every row one line
+  (`compactDate`). A closed table's line shows its worst verdict alone; the rows out of limits are on hover. Machine Trends:
+  Warning ± / Action ± columns in each summary table ("shown in the same way they are shown for perform QA"), Export CSV
+  on each values table, one quiet line for a value left off the plot. Asked for, not built yet: Equipment as its own
+  section; a Directions column, off by default; images dropped into directions; a PDF per test; XRV and Zebra Excel
+  readers and the monthly Sphinx spot reader (each needs a sample file and how its numbers map).
 - **Machine Trends (Brook, 2026-11-04):** one QA list at a time (the one with the most runs in the period unless a
   link names one); numbers to 2 decimal places; distal depth and spot position first under "Key checks"; spot
   position as X and Y panels in Δ from each result's baseline. Machine Trends and its CSV export load the period in
   parts (machineHistory); never ask for a machine's whole history in one reply.
 - **Charts:** views "Absolute <unit>" and "Δ from Reference", unit unchanged between them; several series in
   Absolute = stacked subplots. Lines join dots; green band inside warning, orange strips warning→action; the axis
-  takes in the limits drawn, out to Action on both sides (Warning where there is no Action), with the same margin
-  beyond on every chart (Brook, 2026-11-25: "more consistent margins for the warning and error axis levels"; it was
-  "spans the warning band"); calendar x-axis with a line per month; HTML key under the chart; biggest outlier ringed; click a
+  spans twice the Action limit on each side of the reference (twice Warning where there is no Action), stretched only by
+  a result beyond it (Brook, 2026-11-30: "if the action level is +/- 1 mm, the y axis default should be +/- 2 mm"; it was
+  out to Action with the same margin, 2026-11-25); calendar x-axis with a line per month; HTML key under the chart; biggest outlier ringed; click a
   dot to show date, value, Δ. Pass-rate rings: thick, green/red only, small number inside; per test ("30 days"
   column) and beside each machine's last result on the Dashboard; never a row of rings at the top. (On the Perform QA
   list the ring is small with its number beside it: round 6.)

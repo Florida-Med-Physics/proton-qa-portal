@@ -3334,14 +3334,14 @@ window.PORTAL_SEED = {
    "kind": "Proton gantry",
    "list": "Monthly QA",
    "frequency": "monthly",
-   "setup": "From the GTR5 Monthly QA worksheet (GTR5_Monthly_QA_Worksheet.xlsx, structure and tolerances per AAPM TG-224 Table III), as extracted for the floridaphysics.com Monthly QA page. Baselines the worksheet fixes are filled in; baselines set once from commissioning (ranges, output dose, imaging) are blank until entered in Setup QA. Pass / Fail checks have no N/A here.",
+   "setup": "GTR5 Monthly QA Worksheet. Structure and tolerances per AAPM TG-224 Table III.",
    "checks": [
     {
      "category": "Conditions",
      "name": "Spot QA performed this month (quarterly items)",
      "type": "boolean",
      "unit": "Yes/No",
-     "description": "Template 0.01. [Section: Chamber and conditions] Quarterly spot QA (Lynx, two gantry angles): answer No in months when it is not performed and leave those rows blank."
+     "description": "Template 0.01. [Section: Chamber and conditions]"
     },
     {
      "category": "Conditions",
@@ -3350,7 +3350,7 @@ window.PORTAL_SEED = {
      "unit": "°C",
      "expected": 22,
      "tol_mode": "absolute",
-     "description": "Template 0.02. [Section: Chamber and conditions] PPC05 temperature. Reference 22 °C."
+     "description": "Template 0.02. [Section: Chamber and conditions]"
     },
     {
      "category": "Conditions",
@@ -3359,7 +3359,7 @@ window.PORTAL_SEED = {
      "unit": "hPa",
      "expected": 1013.25,
      "tol_mode": "absolute",
-     "description": "Template 0.03. [Section: Chamber and conditions] PPC05 pressure. Reference 1013.25 hPa."
+     "description": "Template 0.03. [Section: Chamber and conditions]"
     },
     {
      "category": "Conditions",
@@ -3381,7 +3381,7 @@ window.PORTAL_SEED = {
      "type": "numeric",
      "unit": "cGy/nC",
      "tol_mode": "absolute",
-     "description": "Template 0.06. [Section: Chamber and conditions] Chamber calibration coefficient of the chamber chosen; typed once under Setup QA, Equipment. [derived: %7B%22kind%22%3A%20%22lookup%22%2C%20%22inputs%22%3A%20%5B%7B%22name%22%3A%20%22Chamber%20%28model%20%2F%20serial%29%22%2C%20%22category%22%3A%20%22Conditions%22%7D%5D%2C%20%22values%22%3A%20%5B%7B%22choice%22%3A%20%22SAMPLE%20chamber%20A%20%5Cu2014%20placeholder%22%2C%20%22value%22%3A%20null%7D%2C%20%7B%22choice%22%3A%20%22SAMPLE%20chamber%20B%20%5Cu2014%20placeholder%22%2C%20%22value%22%3A%20null%7D%5D%2C%20%22sample%22%3A%20true%7D] [row: with above]"
+     "description": "Template 0.06. [Section: Chamber and conditions] [derived: %7B%22kind%22%3A%20%22lookup%22%2C%20%22inputs%22%3A%20%5B%7B%22name%22%3A%20%22Chamber%20%28model%20%2F%20serial%29%22%2C%20%22category%22%3A%20%22Conditions%22%7D%5D%2C%20%22values%22%3A%20%5B%7B%22choice%22%3A%20%22SAMPLE%20chamber%20A%20%5Cu2014%20placeholder%22%2C%20%22value%22%3A%20null%7D%2C%20%7B%22choice%22%3A%20%22SAMPLE%20chamber%20B%20%5Cu2014%20placeholder%22%2C%20%22value%22%3A%20null%7D%5D%2C%20%22sample%22%3A%20true%7D] [row: with above]"
     },
     {
      "category": "Conditions",
@@ -3389,7 +3389,7 @@ window.PORTAL_SEED = {
      "type": "numeric",
      "unit": "",
      "tol_mode": "absolute",
-     "description": "Template 0.07. [Section: Chamber and conditions] Beam quality factor of the chamber chosen; typed once under Setup QA, Equipment. [derived: %7B%22kind%22%3A%20%22lookup%22%2C%20%22inputs%22%3A%20%5B%7B%22name%22%3A%20%22Chamber%20%28model%20%2F%20serial%29%22%2C%20%22category%22%3A%20%22Conditions%22%7D%5D%2C%20%22values%22%3A%20%5B%7B%22choice%22%3A%20%22SAMPLE%20chamber%20A%20%5Cu2014%20placeholder%22%2C%20%22value%22%3A%20null%7D%2C%20%7B%22choice%22%3A%20%22SAMPLE%20chamber%20B%20%5Cu2014%20placeholder%22%2C%20%22value%22%3A%20null%7D%5D%2C%20%22sample%22%3A%20true%7D] [row: with above]"
+     "description": "Template 0.07. [Section: Chamber and conditions] [derived: %7B%22kind%22%3A%20%22lookup%22%2C%20%22inputs%22%3A%20%5B%7B%22name%22%3A%20%22Chamber%20%28model%20%2F%20serial%29%22%2C%20%22category%22%3A%20%22Conditions%22%7D%5D%2C%20%22values%22%3A%20%5B%7B%22choice%22%3A%20%22SAMPLE%20chamber%20A%20%5Cu2014%20placeholder%22%2C%20%22value%22%3A%20null%7D%2C%20%7B%22choice%22%3A%20%22SAMPLE%20chamber%20B%20%5Cu2014%20placeholder%22%2C%20%22value%22%3A%20null%7D%5D%2C%20%22sample%22%3A%20true%7D] [row: with above]"
     },
     {
      "category": "Conditions",
@@ -3397,7 +3397,7 @@ window.PORTAL_SEED = {
      "type": "numeric",
      "unit": "",
      "tol_mode": "absolute",
-     "description": "Template 0.08. [Section: Chamber and conditions] Ion recombination factor of the chamber chosen; typed once under Setup QA, Equipment. [derived: %7B%22kind%22%3A%20%22lookup%22%2C%20%22inputs%22%3A%20%5B%7B%22name%22%3A%20%22Chamber%20%28model%20%2F%20serial%29%22%2C%20%22category%22%3A%20%22Conditions%22%7D%5D%2C%20%22values%22%3A%20%5B%7B%22choice%22%3A%20%22SAMPLE%20chamber%20A%20%5Cu2014%20placeholder%22%2C%20%22value%22%3A%20null%7D%2C%20%7B%22choice%22%3A%20%22SAMPLE%20chamber%20B%20%5Cu2014%20placeholder%22%2C%20%22value%22%3A%20null%7D%5D%2C%20%22sample%22%3A%20true%7D] [row: with above]"
+     "description": "Template 0.08. [Section: Chamber and conditions] [derived: %7B%22kind%22%3A%20%22lookup%22%2C%20%22inputs%22%3A%20%5B%7B%22name%22%3A%20%22Chamber%20%28model%20%2F%20serial%29%22%2C%20%22category%22%3A%20%22Conditions%22%7D%5D%2C%20%22values%22%3A%20%5B%7B%22choice%22%3A%20%22SAMPLE%20chamber%20A%20%5Cu2014%20placeholder%22%2C%20%22value%22%3A%20null%7D%2C%20%7B%22choice%22%3A%20%22SAMPLE%20chamber%20B%20%5Cu2014%20placeholder%22%2C%20%22value%22%3A%20null%7D%5D%2C%20%22sample%22%3A%20true%7D] [row: with above]"
     },
     {
      "category": "Conditions",
@@ -3405,56 +3405,56 @@ window.PORTAL_SEED = {
      "type": "numeric",
      "unit": "",
      "tol_mode": "absolute",
-     "description": "Template 0.09. [Section: Chamber and conditions] Polarity factor of the chamber chosen; typed once under Setup QA, Equipment. [derived: %7B%22kind%22%3A%20%22lookup%22%2C%20%22inputs%22%3A%20%5B%7B%22name%22%3A%20%22Chamber%20%28model%20%2F%20serial%29%22%2C%20%22category%22%3A%20%22Conditions%22%7D%5D%2C%20%22values%22%3A%20%5B%7B%22choice%22%3A%20%22SAMPLE%20chamber%20A%20%5Cu2014%20placeholder%22%2C%20%22value%22%3A%20null%7D%2C%20%7B%22choice%22%3A%20%22SAMPLE%20chamber%20B%20%5Cu2014%20placeholder%22%2C%20%22value%22%3A%20null%7D%5D%2C%20%22sample%22%3A%20true%7D] [row: with above]"
+     "description": "Template 0.09. [Section: Chamber and conditions] [derived: %7B%22kind%22%3A%20%22lookup%22%2C%20%22inputs%22%3A%20%5B%7B%22name%22%3A%20%22Chamber%20%28model%20%2F%20serial%29%22%2C%20%22category%22%3A%20%22Conditions%22%7D%5D%2C%20%22values%22%3A%20%5B%7B%22choice%22%3A%20%22SAMPLE%20chamber%20A%20%5Cu2014%20placeholder%22%2C%20%22value%22%3A%20null%7D%2C%20%7B%22choice%22%3A%20%22SAMPLE%20chamber%20B%20%5Cu2014%20placeholder%22%2C%20%22value%22%3A%20null%7D%5D%2C%20%22sample%22%3A%20true%7D] [row: with above]"
     },
     {
      "category": "Safety",
      "name": "Door interlock",
      "type": "boolean",
      "unit": "Pass/Fail",
-     "description": "Template 1.01. [Section: Safety] Also verified at daily QA; the monthly record documents functional status. Enter Pass / Fail / N/A.\nOpen treatment room door during delivery — verify beam terminates\nTG-224: Functional"
+     "description": "Template 1.01. [Section: Safety] Open treatment room during room delivery- verify beam terminates."
     },
     {
      "category": "Safety",
      "name": "MU chamber interlocks",
      "type": "boolean",
      "unit": "Pass/Fail",
-     "description": "Template 1.02. [Section: Safety] Deliver test field — verify termination on MU1 and on MU2\nTG-224: Functional"
+     "description": "Template 1.02. [Section: Safety] Deliver test field — verify termination on MU1 and on MU2"
     },
     {
      "category": "Safety",
      "name": "Beam pause / hold and resume",
      "type": "boolean",
      "unit": "Pass/Fail",
-     "description": "Template 1.03. [Section: Safety] Pause mid-delivery — verify hold, correct resume and MU accounting\nTG-224: Functional"
+     "description": "Template 1.03. [Section: Safety] Pause mid-delivery — verify hold, correct resume and MU accounting"
     },
     {
      "category": "Safety",
      "name": "Audio intercom and video monitoring",
      "type": "boolean",
      "unit": "Pass/Fail",
-     "description": "Template 1.04. [Section: Safety] Two-way audio and all room cameras from console\nTG-224: Functional"
+     "description": "Template 1.04. [Section: Safety] Two-way audio and all room cameras from console"
     },
     {
      "category": "Safety",
      "name": "“Beam ON” indicator",
      "type": "boolean",
      "unit": "Pass/Fail",
-     "description": "Template 1.05. [Section: Safety] Console, room entrance and in-room indicators\nTG-224: Functional"
+     "description": "Template 1.05. [Section: Safety] Console, room entrance and in-room indicators"
     },
     {
      "category": "Safety",
      "name": "“X-ray ON” indicator",
      "type": "boolean",
      "unit": "Pass/Fail",
-     "description": "Template 1.06. [Section: Safety] Console and room entrance indicators during kV / CBCT\nTG-224: Functional"
+     "description": "Template 1.06. [Section: Safety] Console and room entrance indicators during kV / CBCT"
     },
     {
      "category": "Safety",
      "name": "Room search / clearance chime",
      "type": "boolean",
      "unit": "Pass/Fail",
-     "description": "Template 1.07. [Section: Safety] Full search sequence — verify chime and interlock set\nTG-224: Functional"
+     "description": "Template 1.07. [Section: Safety] Full search sequence — verify chime and interlock set"
     },
     {
      "category": "Patient positioner",
@@ -3465,7 +3465,7 @@ window.PORTAL_SEED = {
      "warn": 0.75,
      "fail": 1,
      "tol_mode": "absolute",
-     "description": "Template 2.01. [Section: Mechanical] Applied shift verified against the machinist rule in each axis; rotation against digital level / protractor.\nApply 65.0 mm shift from setup position, read on rule\nBaseline is the applied shift; edit if a different shift is used.\nTG-224: ≤1 mm"
+     "description": "Template 2.01. [Section: Mechanical] Apply 65.0 mm shift from setup position, read on rule"
     },
     {
      "category": "Patient positioner",
@@ -3476,7 +3476,7 @@ window.PORTAL_SEED = {
      "warn": 0.75,
      "fail": 1,
      "tol_mode": "absolute",
-     "description": "Template 2.02. [Section: Mechanical] Apply 65.0 mm shift from setup position, read on rule\nBaseline is the applied shift; edit if a different shift is used.\nTG-224: ≤1 mm [row: with above]"
+     "description": "Template 2.02. [Section: Mechanical] Apply 65.0 mm shift from setup position, read on rule [row: with above]"
     },
     {
      "category": "Patient positioner",
@@ -3487,7 +3487,7 @@ window.PORTAL_SEED = {
      "warn": 0.75,
      "fail": 1,
      "tol_mode": "absolute",
-     "description": "Template 2.03. [Section: Mechanical] Apply 65.0 mm shift from setup position, read on rule\nBaseline is the applied shift; edit if a different shift is used.\nTG-224: ≤1 mm [row: with above]"
+     "description": "Template 2.03. [Section: Mechanical] Apply 65.0 mm shift from setup position, read on rule [row: with above]"
     },
     {
      "category": "Patient positioner",
@@ -3498,7 +3498,7 @@ window.PORTAL_SEED = {
      "warn": 0.75,
      "fail": 1,
      "tol_mode": "absolute",
-     "description": "Template 2.04. [Section: Mechanical] Digital level / protractor at nominal angle\nTG-224: 1°"
+     "description": "Template 2.04. [Section: Mechanical] Digital level / protractor at nominal angle"
     },
     {
      "category": "Patient positioner",
@@ -3509,7 +3509,7 @@ window.PORTAL_SEED = {
      "warn": 0.75,
      "fail": 1,
      "tol_mode": "absolute",
-     "description": "Template 2.05. [Section: Mechanical] Apply 2.0° pitch correction — verify with digital inclinometer / imaging (edit baseline if a different angle is applied)\nTG-224: 1°"
+     "description": "Template 2.05. [Section: Mechanical] Apply 2.0° pitch correction — verify with digital inclinometer / imaging (edit baseline if a different angle is applied)"
     },
     {
      "category": "Patient positioner",
@@ -3520,7 +3520,7 @@ window.PORTAL_SEED = {
      "warn": 0.75,
      "fail": 1,
      "tol_mode": "absolute",
-     "description": "Template 2.06. [Section: Mechanical] Apply 2.0° roll correction — verify with digital inclinometer / imaging (edit baseline if a different angle is applied)\nTG-224: 1° [row: with above]"
+     "description": "Template 2.06. [Section: Mechanical] Apply 2.0° roll correction — verify with digital inclinometer / imaging (edit baseline if a different angle is applied) [row: with above]"
     },
     {
      "category": "Patient positioner",
@@ -3531,7 +3531,7 @@ window.PORTAL_SEED = {
      "warn": 0.75,
      "fail": 1,
      "tol_mode": "absolute",
-     "description": "Template 2.07. [Section: Mechanical] Apply 2.0° yaw correction — verify with digital inclinometer / imaging (edit baseline if a different angle is applied)\nTG-224: 1° [row: with above]"
+     "description": "Template 2.07. [Section: Mechanical] Apply 2.0° yaw correction — verify with digital inclinometer / imaging (edit baseline if a different angle is applied) [row: with above]"
     },
     {
      "category": "Patient positioner",
@@ -3542,7 +3542,7 @@ window.PORTAL_SEED = {
      "warn": 0.75,
      "fail": 1,
      "tol_mode": "absolute",
-     "description": "Template 2.08. [Section: Mechanical] Deviation of vertical axis over full travel — AI monthly composite\nTG-224: ≤1 mm"
+     "description": "Template 2.08. [Section: Mechanical] Deviation of vertical axis over full travel — AI monthly composite"
     },
     {
      "category": "IGRT re-positioning",
@@ -3553,7 +3553,7 @@ window.PORTAL_SEED = {
      "warn": 0.75,
      "fail": 1,
      "tol_mode": "absolute",
-     "description": "Template 2.09. [Section: Mechanical] Residual after applying the correction; enter the residual, not the applied shift.\nTOFU phantom, CBCT registration residual after correction\nTG-224: ≤1 mm"
+     "description": "Template 2.09. [Section: Mechanical] TOFU phantom, CBCT registration residual after correction"
     },
     {
      "category": "IGRT re-positioning",
@@ -3564,7 +3564,7 @@ window.PORTAL_SEED = {
      "warn": 0.75,
      "fail": 1,
      "tol_mode": "absolute",
-     "description": "Template 2.10. [Section: Mechanical] TOFU phantom, CBCT registration residual after correction\nTG-224: ≤1 mm"
+     "description": "Template 2.10. [Section: Mechanical] TOFU phantom, CBCT registration residual after correction"
     },
     {
      "category": "IGRT re-positioning",
@@ -3575,7 +3575,7 @@ window.PORTAL_SEED = {
      "warn": 0.75,
      "fail": 1,
      "tol_mode": "absolute",
-     "description": "Template 2.11. [Section: Mechanical] TOFU phantom, CBCT registration residual after correction\nTG-224: ≤1 mm"
+     "description": "Template 2.11. [Section: Mechanical] TOFU phantom, CBCT registration residual after correction"
     },
     {
      "category": "IGRT re-positioning",
@@ -3586,7 +3586,7 @@ window.PORTAL_SEED = {
      "warn": 0.75,
      "fail": 1,
      "tol_mode": "absolute",
-     "description": "Template 2.12. [Section: Mechanical] TOFU phantom, kV-kV registration residual after correction\nTG-224: ≤1 mm"
+     "description": "Template 2.12. [Section: Mechanical] TOFU phantom, kV-kV registration residual after correction"
     },
     {
      "category": "IGRT re-positioning",
@@ -3597,7 +3597,7 @@ window.PORTAL_SEED = {
      "warn": 0.75,
      "fail": 1,
      "tol_mode": "absolute",
-     "description": "Template 2.13. [Section: Mechanical] TOFU phantom, kV-kV registration residual after correction\nTG-224: ≤1 mm"
+     "description": "Template 2.13. [Section: Mechanical] TOFU phantom, kV-kV registration residual after correction"
     },
     {
      "category": "IGRT re-positioning",
@@ -3608,7 +3608,7 @@ window.PORTAL_SEED = {
      "warn": 0.75,
      "fail": 1,
      "tol_mode": "absolute",
-     "description": "Template 2.14. [Section: Mechanical] TOFU phantom, kV-kV registration residual after correction\nTG-224: ≤1 mm"
+     "description": "Template 2.14. [Section: Mechanical] TOFU phantom, kV-kV registration residual after correction"
     },
     {
      "category": "Couch isocentricity",
@@ -3616,7 +3616,7 @@ window.PORTAL_SEED = {
      "type": "numeric",
      "unit": "mm",
      "tol_mode": "absolute",
-     "description": "Template 2.15. [Section: Mechanical] Align a BB (TOFU or any BB phantom) at isocentre and zero the position: T000 is the 0,0,0 reference. Rotate the couch to each angle, acquire an image, and record how the BB moves in each axis. Couch angles are editable. TG-224 gives ≤2 mm as a circle diameter — scored here as radial displacement ≤1 mm and per-axis range ≤2 mm.\nReference position — BB aligned at isocentre, zero the readout\nLimits are set on the summary row below.\nTG-224: R ≤ 1 mm"
+     "description": "Template 2.15. [Section: Mechanical] Reference position — BB aligned at isocentre, zero the readout"
     },
     {
      "category": "Couch isocentricity",
@@ -3651,7 +3651,7 @@ window.PORTAL_SEED = {
      "type": "numeric",
      "unit": "mm",
      "tol_mode": "absolute",
-     "description": "Template 2.19. [Section: Mechanical] Rotate couch, re-image, record BB shift from the T000 position\nTG-224: R ≤ 1 mm"
+     "description": "Template 2.19. [Section: Mechanical] Rotate couch, re-image, record BB shift from the T000 position"
     },
     {
      "category": "Couch isocentricity",
@@ -3686,7 +3686,7 @@ window.PORTAL_SEED = {
      "type": "numeric",
      "unit": "mm",
      "tol_mode": "absolute",
-     "description": "Template 2.23. [Section: Mechanical] Rotate couch, re-image, record BB shift from the T000 position\nTG-224: R ≤ 1 mm"
+     "description": "Template 2.23. [Section: Mechanical] Rotate couch, re-image, record BB shift from the T000 position"
     },
     {
      "category": "Couch isocentricity",
@@ -3721,7 +3721,7 @@ window.PORTAL_SEED = {
      "type": "numeric",
      "unit": "mm",
      "tol_mode": "absolute",
-     "description": "Template 2.27. [Section: Mechanical] Rotate couch, re-image, record BB shift from the T000 position\nTG-224: R ≤ 1 mm"
+     "description": "Template 2.27. [Section: Mechanical] Rotate couch, re-image, record BB shift from the T000 position"
     },
     {
      "category": "Couch isocentricity",
@@ -3756,7 +3756,7 @@ window.PORTAL_SEED = {
      "type": "numeric",
      "unit": "mm",
      "tol_mode": "absolute",
-     "description": "Template 2.31. [Section: Mechanical] Rotate couch, re-image, record BB shift from the T000 position\nTG-224: R ≤ 1 mm"
+     "description": "Template 2.31. [Section: Mechanical] Rotate couch, re-image, record BB shift from the T000 position"
     },
     {
      "category": "Couch isocentricity",
@@ -3794,7 +3794,7 @@ window.PORTAL_SEED = {
      "warn": 1.5,
      "fail": 2,
      "tol_mode": "absolute",
-     "description": "Template 2.35. [Section: Mechanical] [calc: range:BB walkout X [mm]:5] Calculated here: range of the 5 rows above. Spread of the BB position across all couch angles\nTG-224: ≤2 mm dia [derived: %7B%22inputs%22%3A%20%5B%7B%22name%22%3A%20%22Couch%20angle%200%5Cu00b0%20%5Cu2013%20BB%20walkout%20X%20%5Bmm%5D%22%2C%20%22category%22%3A%20%22Couch%20isocentricity%22%7D%2C%20%7B%22name%22%3A%20%22Couch%20angle%20315%5Cu00b0%20%5Cu2013%20BB%20walkout%20X%20%5Bmm%5D%22%2C%20%22category%22%3A%20%22Couch%20isocentricity%22%7D%2C%20%7B%22name%22%3A%20%22Couch%20angle%20270%5Cu00b0%20%5Cu2013%20BB%20walkout%20X%20%5Bmm%5D%22%2C%20%22category%22%3A%20%22Couch%20isocentricity%22%7D%2C%20%7B%22name%22%3A%20%22Couch%20angle%20225%5Cu00b0%20%5Cu2013%20BB%20walkout%20X%20%5Bmm%5D%22%2C%20%22category%22%3A%20%22Couch%20isocentricity%22%7D%2C%20%7B%22name%22%3A%20%22Couch%20angle%20180%5Cu00b0%20%5Cu2013%20BB%20walkout%20X%20%5Bmm%5D%22%2C%20%22category%22%3A%20%22Couch%20isocentricity%22%7D%5D%2C%20%22formula%22%3A%20%22max%28A%2CB%2CC%2CD%2CE%29-min%28A%2CB%2CC%2CD%2CE%29%22%7D]"
+     "description": "Template 2.35. [Section: Mechanical] Spread of the BB position across all couch angles [calc: range:BB walkout X [mm]:5] [derived: %7B%22inputs%22%3A%20%5B%7B%22name%22%3A%20%22Couch%20angle%200%5Cu00b0%20%5Cu2013%20BB%20walkout%20X%20%5Bmm%5D%22%2C%20%22category%22%3A%20%22Couch%20isocentricity%22%7D%2C%20%7B%22name%22%3A%20%22Couch%20angle%20315%5Cu00b0%20%5Cu2013%20BB%20walkout%20X%20%5Bmm%5D%22%2C%20%22category%22%3A%20%22Couch%20isocentricity%22%7D%2C%20%7B%22name%22%3A%20%22Couch%20angle%20270%5Cu00b0%20%5Cu2013%20BB%20walkout%20X%20%5Bmm%5D%22%2C%20%22category%22%3A%20%22Couch%20isocentricity%22%7D%2C%20%7B%22name%22%3A%20%22Couch%20angle%20225%5Cu00b0%20%5Cu2013%20BB%20walkout%20X%20%5Bmm%5D%22%2C%20%22category%22%3A%20%22Couch%20isocentricity%22%7D%2C%20%7B%22name%22%3A%20%22Couch%20angle%20180%5Cu00b0%20%5Cu2013%20BB%20walkout%20X%20%5Bmm%5D%22%2C%20%22category%22%3A%20%22Couch%20isocentricity%22%7D%5D%2C%20%22formula%22%3A%20%22max%28A%2CB%2CC%2CD%2CE%29-min%28A%2CB%2CC%2CD%2CE%29%22%7D]"
     },
     {
      "category": "Couch isocentricity",
@@ -3805,7 +3805,7 @@ window.PORTAL_SEED = {
      "warn": 1.5,
      "fail": 2,
      "tol_mode": "absolute",
-     "description": "Template 2.36. [Section: Mechanical] [calc: range:BB walkout Y [mm]:5] Calculated here: range of the 5 rows above. Spread of the BB position across all couch angles\nTG-224: ≤2 mm dia [derived: %7B%22inputs%22%3A%20%5B%7B%22name%22%3A%20%22Couch%20angle%200%5Cu00b0%20%5Cu2013%20BB%20walkout%20Y%20%5Bmm%5D%22%2C%20%22category%22%3A%20%22Couch%20isocentricity%22%7D%2C%20%7B%22name%22%3A%20%22Couch%20angle%20315%5Cu00b0%20%5Cu2013%20BB%20walkout%20Y%20%5Bmm%5D%22%2C%20%22category%22%3A%20%22Couch%20isocentricity%22%7D%2C%20%7B%22name%22%3A%20%22Couch%20angle%20270%5Cu00b0%20%5Cu2013%20BB%20walkout%20Y%20%5Bmm%5D%22%2C%20%22category%22%3A%20%22Couch%20isocentricity%22%7D%2C%20%7B%22name%22%3A%20%22Couch%20angle%20225%5Cu00b0%20%5Cu2013%20BB%20walkout%20Y%20%5Bmm%5D%22%2C%20%22category%22%3A%20%22Couch%20isocentricity%22%7D%2C%20%7B%22name%22%3A%20%22Couch%20angle%20180%5Cu00b0%20%5Cu2013%20BB%20walkout%20Y%20%5Bmm%5D%22%2C%20%22category%22%3A%20%22Couch%20isocentricity%22%7D%5D%2C%20%22formula%22%3A%20%22max%28A%2CB%2CC%2CD%2CE%29-min%28A%2CB%2CC%2CD%2CE%29%22%7D] [row: with above]"
+     "description": "Template 2.36. [Section: Mechanical] Spread of the BB position across all couch angles [calc: range:BB walkout Y [mm]:5] [derived: %7B%22inputs%22%3A%20%5B%7B%22name%22%3A%20%22Couch%20angle%200%5Cu00b0%20%5Cu2013%20BB%20walkout%20Y%20%5Bmm%5D%22%2C%20%22category%22%3A%20%22Couch%20isocentricity%22%7D%2C%20%7B%22name%22%3A%20%22Couch%20angle%20315%5Cu00b0%20%5Cu2013%20BB%20walkout%20Y%20%5Bmm%5D%22%2C%20%22category%22%3A%20%22Couch%20isocentricity%22%7D%2C%20%7B%22name%22%3A%20%22Couch%20angle%20270%5Cu00b0%20%5Cu2013%20BB%20walkout%20Y%20%5Bmm%5D%22%2C%20%22category%22%3A%20%22Couch%20isocentricity%22%7D%2C%20%7B%22name%22%3A%20%22Couch%20angle%20225%5Cu00b0%20%5Cu2013%20BB%20walkout%20Y%20%5Bmm%5D%22%2C%20%22category%22%3A%20%22Couch%20isocentricity%22%7D%2C%20%7B%22name%22%3A%20%22Couch%20angle%20180%5Cu00b0%20%5Cu2013%20BB%20walkout%20Y%20%5Bmm%5D%22%2C%20%22category%22%3A%20%22Couch%20isocentricity%22%7D%5D%2C%20%22formula%22%3A%20%22max%28A%2CB%2CC%2CD%2CE%29-min%28A%2CB%2CC%2CD%2CE%29%22%7D] [row: with above]"
     },
     {
      "category": "Couch isocentricity",
@@ -3816,7 +3816,7 @@ window.PORTAL_SEED = {
      "warn": 1.5,
      "fail": 2,
      "tol_mode": "absolute",
-     "description": "Template 2.37. [Section: Mechanical] [calc: range:BB walkout Z [mm]:5] Calculated here: range of the 5 rows above. Spread of the BB position across all couch angles\nTG-224: ≤2 mm dia [derived: %7B%22inputs%22%3A%20%5B%7B%22name%22%3A%20%22Couch%20angle%200%5Cu00b0%20%5Cu2013%20BB%20walkout%20Z%20%5Bmm%5D%22%2C%20%22category%22%3A%20%22Couch%20isocentricity%22%7D%2C%20%7B%22name%22%3A%20%22Couch%20angle%20315%5Cu00b0%20%5Cu2013%20BB%20walkout%20Z%20%5Bmm%5D%22%2C%20%22category%22%3A%20%22Couch%20isocentricity%22%7D%2C%20%7B%22name%22%3A%20%22Couch%20angle%20270%5Cu00b0%20%5Cu2013%20BB%20walkout%20Z%20%5Bmm%5D%22%2C%20%22category%22%3A%20%22Couch%20isocentricity%22%7D%2C%20%7B%22name%22%3A%20%22Couch%20angle%20225%5Cu00b0%20%5Cu2013%20BB%20walkout%20Z%20%5Bmm%5D%22%2C%20%22category%22%3A%20%22Couch%20isocentricity%22%7D%2C%20%7B%22name%22%3A%20%22Couch%20angle%20180%5Cu00b0%20%5Cu2013%20BB%20walkout%20Z%20%5Bmm%5D%22%2C%20%22category%22%3A%20%22Couch%20isocentricity%22%7D%5D%2C%20%22formula%22%3A%20%22max%28A%2CB%2CC%2CD%2CE%29-min%28A%2CB%2CC%2CD%2CE%29%22%7D] [row: with above]"
+     "description": "Template 2.37. [Section: Mechanical] Spread of the BB position across all couch angles [calc: range:BB walkout Z [mm]:5] [derived: %7B%22inputs%22%3A%20%5B%7B%22name%22%3A%20%22Couch%20angle%200%5Cu00b0%20%5Cu2013%20BB%20walkout%20Z%20%5Bmm%5D%22%2C%20%22category%22%3A%20%22Couch%20isocentricity%22%7D%2C%20%7B%22name%22%3A%20%22Couch%20angle%20315%5Cu00b0%20%5Cu2013%20BB%20walkout%20Z%20%5Bmm%5D%22%2C%20%22category%22%3A%20%22Couch%20isocentricity%22%7D%2C%20%7B%22name%22%3A%20%22Couch%20angle%20270%5Cu00b0%20%5Cu2013%20BB%20walkout%20Z%20%5Bmm%5D%22%2C%20%22category%22%3A%20%22Couch%20isocentricity%22%7D%2C%20%7B%22name%22%3A%20%22Couch%20angle%20225%5Cu00b0%20%5Cu2013%20BB%20walkout%20Z%20%5Bmm%5D%22%2C%20%22category%22%3A%20%22Couch%20isocentricity%22%7D%2C%20%7B%22name%22%3A%20%22Couch%20angle%20180%5Cu00b0%20%5Cu2013%20BB%20walkout%20Z%20%5Bmm%5D%22%2C%20%22category%22%3A%20%22Couch%20isocentricity%22%7D%5D%2C%20%22formula%22%3A%20%22max%28A%2CB%2CC%2CD%2CE%29-min%28A%2CB%2CC%2CD%2CE%29%22%7D] [row: with above]"
     },
     {
      "category": "Couch isocentricity",
@@ -3827,7 +3827,7 @@ window.PORTAL_SEED = {
      "warn": 0.75,
      "fail": 1,
      "tol_mode": "absolute",
-     "description": "Template 2.38. [Section: Mechanical] [calc: max:BB walkout [mm]:5] Calculated here: max of the 5 rows above. Worst case of the couch angles above (sets the limits used by those rows)\nRadius form of the TG-224 ≤2 mm circle-diameter limit.\nTG-224: ≤2 mm dia [derived: %7B%22inputs%22%3A%20%5B%7B%22name%22%3A%20%22Couch%20angle%200%5Cu00b0%20%5Cu2013%20BB%20walkout%20%5Bmm%5D%22%2C%20%22category%22%3A%20%22Couch%20isocentricity%22%7D%2C%20%7B%22name%22%3A%20%22Couch%20angle%20315%5Cu00b0%20%5Cu2013%20BB%20walkout%20%5Bmm%5D%22%2C%20%22category%22%3A%20%22Couch%20isocentricity%22%7D%2C%20%7B%22name%22%3A%20%22Couch%20angle%20270%5Cu00b0%20%5Cu2013%20BB%20walkout%20%5Bmm%5D%22%2C%20%22category%22%3A%20%22Couch%20isocentricity%22%7D%2C%20%7B%22name%22%3A%20%22Couch%20angle%20225%5Cu00b0%20%5Cu2013%20BB%20walkout%20%5Bmm%5D%22%2C%20%22category%22%3A%20%22Couch%20isocentricity%22%7D%2C%20%7B%22name%22%3A%20%22Couch%20angle%20180%5Cu00b0%20%5Cu2013%20BB%20walkout%20%5Bmm%5D%22%2C%20%22category%22%3A%20%22Couch%20isocentricity%22%7D%5D%2C%20%22formula%22%3A%20%22max%28abs%28A%29%2Cabs%28B%29%2Cabs%28C%29%2Cabs%28D%29%2Cabs%28E%29%29%22%7D] [row: with above]"
+     "description": "Template 2.38. [Section: Mechanical] Worst case of the couch angles above (sets the limits used by those rows) [calc: max:BB walkout [mm]:5] [derived: %7B%22inputs%22%3A%20%5B%7B%22name%22%3A%20%22Couch%20angle%200%5Cu00b0%20%5Cu2013%20BB%20walkout%20%5Bmm%5D%22%2C%20%22category%22%3A%20%22Couch%20isocentricity%22%7D%2C%20%7B%22name%22%3A%20%22Couch%20angle%20315%5Cu00b0%20%5Cu2013%20BB%20walkout%20%5Bmm%5D%22%2C%20%22category%22%3A%20%22Couch%20isocentricity%22%7D%2C%20%7B%22name%22%3A%20%22Couch%20angle%20270%5Cu00b0%20%5Cu2013%20BB%20walkout%20%5Bmm%5D%22%2C%20%22category%22%3A%20%22Couch%20isocentricity%22%7D%2C%20%7B%22name%22%3A%20%22Couch%20angle%20225%5Cu00b0%20%5Cu2013%20BB%20walkout%20%5Bmm%5D%22%2C%20%22category%22%3A%20%22Couch%20isocentricity%22%7D%2C%20%7B%22name%22%3A%20%22Couch%20angle%20180%5Cu00b0%20%5Cu2013%20BB%20walkout%20%5Bmm%5D%22%2C%20%22category%22%3A%20%22Couch%20isocentricity%22%7D%5D%2C%20%22formula%22%3A%20%22max%28abs%28A%29%2Cabs%28B%29%2Cabs%28C%29%2Cabs%28D%29%2Cabs%28E%29%29%22%7D] [row: with above]"
     },
     {
      "category": "Snout",
@@ -3838,7 +3838,7 @@ window.PORTAL_SEED = {
      "warn": 7.5,
      "fail": 10,
      "tol_mode": "absolute",
-     "description": "Template 2.39. [Section: Mechanical] Machinist rule at one nominal position\nEnter the nominal snout position as the baseline (set once).\nTG-224: ±10 mm"
+     "description": "Template 2.39. [Section: Mechanical] Machinist rule at one nominal position"
     },
     {
      "category": "XRV-124 coincidence",
@@ -3849,7 +3849,7 @@ window.PORTAL_SEED = {
      "warn": 1.5,
      "fail": 2,
      "tol_mode": "absolute",
-     "description": "Template 3.01. [Section: Isocentricity / XRV] Energy sweep matches the range list: 70–220 MeV in 10 MeV steps plus 225 MeV. Phantom set up by kV / CBCT, then verified by delivered radiation. Enter the worst-case ISO difference at each angle.\nMax |ISO difference| over the full energy sweep at this gantry angle\nTG-224: ±2 mm"
+     "description": "Template 3.01. [Section: Isocentricity / XRV] Max |ISO difference| over the full energy sweep at this gantry angle"
     },
     {
      "category": "XRV-124 coincidence",
@@ -3860,7 +3860,7 @@ window.PORTAL_SEED = {
      "warn": 1.5,
      "fail": 2,
      "tol_mode": "absolute",
-     "description": "Template 3.02. [Section: Isocentricity / XRV] Max |ISO difference| over the full energy sweep at this gantry angle\nTG-224: ±2 mm"
+     "description": "Template 3.02. [Section: Isocentricity / XRV] Max |ISO difference| over the full energy sweep at this gantry angle"
     },
     {
      "category": "XRV-124 coincidence",
@@ -3871,7 +3871,7 @@ window.PORTAL_SEED = {
      "warn": 1.5,
      "fail": 2,
      "tol_mode": "absolute",
-     "description": "Template 3.03. [Section: Isocentricity / XRV] Max |ISO difference| over the full energy sweep at this gantry angle\nTG-224: ±2 mm"
+     "description": "Template 3.03. [Section: Isocentricity / XRV] Max |ISO difference| over the full energy sweep at this gantry angle"
     },
     {
      "category": "XRV-124 coincidence",
@@ -3882,7 +3882,7 @@ window.PORTAL_SEED = {
      "warn": 1.5,
      "fail": 2,
      "tol_mode": "absolute",
-     "description": "Template 3.04. [Section: Isocentricity / XRV] Max |ISO difference| over the full energy sweep at this gantry angle\nTG-224: ±2 mm"
+     "description": "Template 3.04. [Section: Isocentricity / XRV] Max |ISO difference| over the full energy sweep at this gantry angle"
     },
     {
      "category": "XRV-124 coincidence",
@@ -3893,7 +3893,7 @@ window.PORTAL_SEED = {
      "warn": 1.5,
      "fail": 2,
      "tol_mode": "absolute",
-     "description": "Template 3.05. [Section: Isocentricity / XRV] [calc: max:XRV ISO difference:4] Calculated here: max of the 4 rows above. Worst case of the four gantry angles above\nTG-224: ±2 mm [derived: %7B%22inputs%22%3A%20%5B%7B%22name%22%3A%20%22XRV%20ISO%20difference%20%5Cu2014%20G000%20%5Bmm%5D%22%2C%20%22category%22%3A%20%22XRV-124%20coincidence%22%7D%2C%20%7B%22name%22%3A%20%22XRV%20ISO%20difference%20%5Cu2014%20G060%20%5Bmm%5D%22%2C%20%22category%22%3A%20%22XRV-124%20coincidence%22%7D%2C%20%7B%22name%22%3A%20%22XRV%20ISO%20difference%20%5Cu2014%20G120%20%5Bmm%5D%22%2C%20%22category%22%3A%20%22XRV-124%20coincidence%22%7D%2C%20%7B%22name%22%3A%20%22XRV%20ISO%20difference%20%5Cu2014%20G180%20%5Bmm%5D%22%2C%20%22category%22%3A%20%22XRV-124%20coincidence%22%7D%5D%2C%20%22formula%22%3A%20%22max%28abs%28A%29%2Cabs%28B%29%2Cabs%28C%29%2Cabs%28D%29%29%22%7D]"
+     "description": "Template 3.05. [Section: Isocentricity / XRV] Worst case of the four gantry angles above [calc: max:XRV ISO difference:4] [derived: %7B%22inputs%22%3A%20%5B%7B%22name%22%3A%20%22XRV%20ISO%20difference%20%5Cu2014%20G000%20%5Bmm%5D%22%2C%20%22category%22%3A%20%22XRV-124%20coincidence%22%7D%2C%20%7B%22name%22%3A%20%22XRV%20ISO%20difference%20%5Cu2014%20G060%20%5Bmm%5D%22%2C%20%22category%22%3A%20%22XRV-124%20coincidence%22%7D%2C%20%7B%22name%22%3A%20%22XRV%20ISO%20difference%20%5Cu2014%20G120%20%5Bmm%5D%22%2C%20%22category%22%3A%20%22XRV-124%20coincidence%22%7D%2C%20%7B%22name%22%3A%20%22XRV%20ISO%20difference%20%5Cu2014%20G180%20%5Bmm%5D%22%2C%20%22category%22%3A%20%22XRV-124%20coincidence%22%7D%5D%2C%20%22formula%22%3A%20%22max%28abs%28A%29%2Cabs%28B%29%2Cabs%28C%29%2Cabs%28D%29%29%22%7D]"
     },
     {
      "category": "Range verification (Zebra)",
@@ -3904,7 +3904,7 @@ window.PORTAL_SEED = {
      "warn": 0.75,
      "fail": 1,
      "tol_mode": "absolute",
-     "description": "Template 4.01. [Section: Range / Zebra] Stand-alone acquisition. Enter measured R80; baselines are filled once from commissioning.\nR90 depth in water (Zebra)\nFill baseline once from commissioning R80.\nTG-224: ±1 mm"
+     "description": "Template 4.01. [Section: Range / Zebra] R90 depth in water (Zebra)"
     },
     {
      "category": "Range verification (Zebra)",
@@ -3915,7 +3915,7 @@ window.PORTAL_SEED = {
      "warn": 0.75,
      "fail": 1,
      "tol_mode": "absolute",
-     "description": "Template 4.02. [Section: Range / Zebra] R90 depth in water (Zebra)\nTG-224: ±1 mm"
+     "description": "Template 4.02. [Section: Range / Zebra] R90 depth in water (Zebra)"
     },
     {
      "category": "Range verification (Zebra)",
@@ -3926,7 +3926,7 @@ window.PORTAL_SEED = {
      "warn": 0.75,
      "fail": 1,
      "tol_mode": "absolute",
-     "description": "Template 4.03. [Section: Range / Zebra] R90 depth in water (Zebra)\nTG-224: ±1 mm"
+     "description": "Template 4.03. [Section: Range / Zebra] R90 depth in water (Zebra)"
     },
     {
      "category": "Range verification (Zebra)",
@@ -3937,7 +3937,7 @@ window.PORTAL_SEED = {
      "warn": 0.75,
      "fail": 1,
      "tol_mode": "absolute",
-     "description": "Template 4.04. [Section: Range / Zebra] R90 depth in water (Zebra)\nTG-224: ±1 mm"
+     "description": "Template 4.04. [Section: Range / Zebra] R90 depth in water (Zebra)"
     },
     {
      "category": "Range verification (Zebra)",
@@ -3948,7 +3948,7 @@ window.PORTAL_SEED = {
      "warn": 0.75,
      "fail": 1,
      "tol_mode": "absolute",
-     "description": "Template 4.05. [Section: Range / Zebra] R90 depth in water (Zebra)\nTG-224: ±1 mm"
+     "description": "Template 4.05. [Section: Range / Zebra] R90 depth in water (Zebra)"
     },
     {
      "category": "Range verification (Zebra)",
@@ -3959,7 +3959,7 @@ window.PORTAL_SEED = {
      "warn": 0.75,
      "fail": 1,
      "tol_mode": "absolute",
-     "description": "Template 4.06. [Section: Range / Zebra] R90 depth in water (Zebra)\nTG-224: ±1 mm"
+     "description": "Template 4.06. [Section: Range / Zebra] R90 depth in water (Zebra)"
     },
     {
      "category": "Range verification (Zebra)",
@@ -3970,7 +3970,7 @@ window.PORTAL_SEED = {
      "warn": 0.75,
      "fail": 1,
      "tol_mode": "absolute",
-     "description": "Template 4.07. [Section: Range / Zebra] R90 depth in water (Zebra)\nTG-224: ±1 mm"
+     "description": "Template 4.07. [Section: Range / Zebra] R90 depth in water (Zebra)"
     },
     {
      "category": "Range verification (Zebra)",
@@ -3981,7 +3981,7 @@ window.PORTAL_SEED = {
      "warn": 0.75,
      "fail": 1,
      "tol_mode": "absolute",
-     "description": "Template 4.08. [Section: Range / Zebra] R90 depth in water (Zebra)\nTG-224: ±1 mm"
+     "description": "Template 4.08. [Section: Range / Zebra] R90 depth in water (Zebra)"
     },
     {
      "category": "Range verification (Zebra)",
@@ -3992,7 +3992,7 @@ window.PORTAL_SEED = {
      "warn": 0.75,
      "fail": 1,
      "tol_mode": "absolute",
-     "description": "Template 4.09. [Section: Range / Zebra] R90 depth in water (Zebra)\nTG-224: ±1 mm"
+     "description": "Template 4.09. [Section: Range / Zebra] R90 depth in water (Zebra)"
     },
     {
      "category": "Range verification (Zebra)",
@@ -4003,7 +4003,7 @@ window.PORTAL_SEED = {
      "warn": 0.75,
      "fail": 1,
      "tol_mode": "absolute",
-     "description": "Template 4.10. [Section: Range / Zebra] R90 depth in water (Zebra)\nTG-224: ±1 mm"
+     "description": "Template 4.10. [Section: Range / Zebra] R90 depth in water (Zebra)"
     },
     {
      "category": "Range verification (Zebra)",
@@ -4014,7 +4014,7 @@ window.PORTAL_SEED = {
      "warn": 0.75,
      "fail": 1,
      "tol_mode": "absolute",
-     "description": "Template 4.11. [Section: Range / Zebra] R90 depth in water (Zebra)\nTG-224: ±1 mm"
+     "description": "Template 4.11. [Section: Range / Zebra] R90 depth in water (Zebra)"
     },
     {
      "category": "Range verification (Zebra)",
@@ -4025,7 +4025,7 @@ window.PORTAL_SEED = {
      "warn": 0.75,
      "fail": 1,
      "tol_mode": "absolute",
-     "description": "Template 4.12. [Section: Range / Zebra] R90 depth in water (Zebra)\nTG-224: ±1 mm"
+     "description": "Template 4.12. [Section: Range / Zebra] R90 depth in water (Zebra)"
     },
     {
      "category": "Range verification (Zebra)",
@@ -4036,7 +4036,7 @@ window.PORTAL_SEED = {
      "warn": 0.75,
      "fail": 1,
      "tol_mode": "absolute",
-     "description": "Template 4.13. [Section: Range / Zebra] R90 depth in water (Zebra)\nTG-224: ±1 mm"
+     "description": "Template 4.13. [Section: Range / Zebra] R90 depth in water (Zebra)"
     },
     {
      "category": "Range verification (Zebra)",
@@ -4047,7 +4047,7 @@ window.PORTAL_SEED = {
      "warn": 0.75,
      "fail": 1,
      "tol_mode": "absolute",
-     "description": "Template 4.14. [Section: Range / Zebra] R90 depth in water (Zebra)\nTG-224: ±1 mm"
+     "description": "Template 4.14. [Section: Range / Zebra] R90 depth in water (Zebra)"
     },
     {
      "category": "Range verification (Zebra)",
@@ -4058,7 +4058,7 @@ window.PORTAL_SEED = {
      "warn": 0.75,
      "fail": 1,
      "tol_mode": "absolute",
-     "description": "Template 4.15. [Section: Range / Zebra] R90 depth in water (Zebra)\nTG-224: ±1 mm"
+     "description": "Template 4.15. [Section: Range / Zebra] R90 depth in water (Zebra)"
     },
     {
      "category": "Range verification (Zebra)",
@@ -4069,7 +4069,7 @@ window.PORTAL_SEED = {
      "warn": 0.75,
      "fail": 1,
      "tol_mode": "absolute",
-     "description": "Template 4.16. [Section: Range / Zebra] R90 depth in water (Zebra)\nTG-224: ±1 mm"
+     "description": "Template 4.16. [Section: Range / Zebra] R90 depth in water (Zebra)"
     },
     {
      "category": "Range verification (Zebra)",
@@ -4080,7 +4080,7 @@ window.PORTAL_SEED = {
      "warn": 0.75,
      "fail": 1,
      "tol_mode": "absolute",
-     "description": "Template 4.17. [Section: Range / Zebra] R90 depth in water (Zebra)\nTG-224: ±1 mm"
+     "description": "Template 4.17. [Section: Range / Zebra] R90 depth in water (Zebra)"
     },
     {
      "category": "Spot QA (quarterly)",
@@ -4091,7 +4091,7 @@ window.PORTAL_SEED = {
      "warn": 1,
      "fail": 2,
      "tol_mode": "absolute",
-     "description": "Template 5.01. [Section: Spot Characteristics / Sphinx] Set cell C7 to NO in months when this is not performed — every row below then reads SKIPPED. Daily Sphinx QA already covers spot position and size; this is the quarterly two-angle check. Energy layers are editable (blue).\nGantry 0° · max deviation from planned spot position (all spots in layer)\nTG-224: not specified monthly\nQuarterly item: leave blank in months when spot QA is not performed."
+     "description": "Template 5.01. [Section: Spot Characteristics / Sphinx] Gantry 0° · max deviation from planned spot position (all spots in layer)"
     },
     {
      "category": "Spot QA (quarterly)",
@@ -4102,7 +4102,7 @@ window.PORTAL_SEED = {
      "warn": 7.5,
      "fail": 10,
      "tol_mode": "percent",
-     "description": "Template 5.02. [Section: Spot Characteristics / Sphinx] Gantry 0° · spot size σx (or FWHM x)\nTG-224: ±10%\nQuarterly item: leave blank in months when spot QA is not performed."
+     "description": "Template 5.02. [Section: Spot Characteristics / Sphinx] Gantry 0° · spot size σx (or FWHM x)"
     },
     {
      "category": "Spot QA (quarterly)",
@@ -4113,7 +4113,7 @@ window.PORTAL_SEED = {
      "warn": 7.5,
      "fail": 10,
      "tol_mode": "percent",
-     "description": "Template 5.03. [Section: Spot Characteristics / Sphinx] Gantry 0° · spot size σy (or FWHM y)\nTG-224: ±10%\nQuarterly item: leave blank in months when spot QA is not performed."
+     "description": "Template 5.03. [Section: Spot Characteristics / Sphinx] Gantry 0° · spot size σy (or FWHM y)"
     },
     {
      "category": "Spot QA (quarterly)",
@@ -4124,7 +4124,7 @@ window.PORTAL_SEED = {
      "warn": 0.1,
      "fail": 0.15,
      "tol_mode": "absolute",
-     "description": "Template 5.04. [Section: Spot Characteristics / Sphinx] Gantry 0° · spot skewness (max |value| of x, y)\nTG-224: not specified\nQuarterly item: leave blank in months when spot QA is not performed."
+     "description": "Template 5.04. [Section: Spot Characteristics / Sphinx] Gantry 0° · spot skewness (max |value| of x, y)"
     },
     {
      "category": "Spot QA (quarterly)",
@@ -4135,7 +4135,7 @@ window.PORTAL_SEED = {
      "warn": 1,
      "fail": 2,
      "tol_mode": "absolute",
-     "description": "Template 5.05. [Section: Spot Characteristics / Sphinx] Gantry 0° · max deviation from planned spot position (all spots in layer)\nTG-224: not specified monthly\nQuarterly item: leave blank in months when spot QA is not performed."
+     "description": "Template 5.05. [Section: Spot Characteristics / Sphinx] Gantry 0° · max deviation from planned spot position (all spots in layer)"
     },
     {
      "category": "Spot QA (quarterly)",
@@ -4146,7 +4146,7 @@ window.PORTAL_SEED = {
      "warn": 7.5,
      "fail": 10,
      "tol_mode": "percent",
-     "description": "Template 5.06. [Section: Spot Characteristics / Sphinx] Gantry 0° · spot size σx (or FWHM x)\nTG-224: ±10%\nQuarterly item: leave blank in months when spot QA is not performed."
+     "description": "Template 5.06. [Section: Spot Characteristics / Sphinx] Gantry 0° · spot size σx (or FWHM x)"
     },
     {
      "category": "Spot QA (quarterly)",
@@ -4157,7 +4157,7 @@ window.PORTAL_SEED = {
      "warn": 7.5,
      "fail": 10,
      "tol_mode": "percent",
-     "description": "Template 5.07. [Section: Spot Characteristics / Sphinx] Gantry 0° · spot size σy (or FWHM y)\nTG-224: ±10%\nQuarterly item: leave blank in months when spot QA is not performed."
+     "description": "Template 5.07. [Section: Spot Characteristics / Sphinx] Gantry 0° · spot size σy (or FWHM y)"
     },
     {
      "category": "Spot QA (quarterly)",
@@ -4168,7 +4168,7 @@ window.PORTAL_SEED = {
      "warn": 0.1,
      "fail": 0.15,
      "tol_mode": "absolute",
-     "description": "Template 5.08. [Section: Spot Characteristics / Sphinx] Gantry 0° · spot skewness (max |value| of x, y)\nTG-224: not specified\nQuarterly item: leave blank in months when spot QA is not performed."
+     "description": "Template 5.08. [Section: Spot Characteristics / Sphinx] Gantry 0° · spot skewness (max |value| of x, y)"
     },
     {
      "category": "Spot QA (quarterly)",
@@ -4179,7 +4179,7 @@ window.PORTAL_SEED = {
      "warn": 1,
      "fail": 2,
      "tol_mode": "absolute",
-     "description": "Template 5.09. [Section: Spot Characteristics / Sphinx] Gantry 0° · max deviation from planned spot position (all spots in layer)\nTG-224: not specified monthly\nQuarterly item: leave blank in months when spot QA is not performed."
+     "description": "Template 5.09. [Section: Spot Characteristics / Sphinx] Gantry 0° · max deviation from planned spot position (all spots in layer)"
     },
     {
      "category": "Spot QA (quarterly)",
@@ -4190,7 +4190,7 @@ window.PORTAL_SEED = {
      "warn": 7.5,
      "fail": 10,
      "tol_mode": "percent",
-     "description": "Template 5.10. [Section: Spot Characteristics / Sphinx] Gantry 0° · spot size σx (or FWHM x)\nTG-224: ±10%\nQuarterly item: leave blank in months when spot QA is not performed."
+     "description": "Template 5.10. [Section: Spot Characteristics / Sphinx] Gantry 0° · spot size σx (or FWHM x)"
     },
     {
      "category": "Spot QA (quarterly)",
@@ -4201,7 +4201,7 @@ window.PORTAL_SEED = {
      "warn": 7.5,
      "fail": 10,
      "tol_mode": "percent",
-     "description": "Template 5.11. [Section: Spot Characteristics / Sphinx] Gantry 0° · spot size σy (or FWHM y)\nTG-224: ±10%\nQuarterly item: leave blank in months when spot QA is not performed."
+     "description": "Template 5.11. [Section: Spot Characteristics / Sphinx] Gantry 0° · spot size σy (or FWHM y)"
     },
     {
      "category": "Spot QA (quarterly)",
@@ -4212,7 +4212,7 @@ window.PORTAL_SEED = {
      "warn": 0.1,
      "fail": 0.15,
      "tol_mode": "absolute",
-     "description": "Template 5.12. [Section: Spot Characteristics / Sphinx] Gantry 0° · spot skewness (max |value| of x, y)\nTG-224: not specified\nQuarterly item: leave blank in months when spot QA is not performed."
+     "description": "Template 5.12. [Section: Spot Characteristics / Sphinx] Gantry 0° · spot skewness (max |value| of x, y)"
     },
     {
      "category": "Spot QA (quarterly)",
@@ -4223,7 +4223,7 @@ window.PORTAL_SEED = {
      "warn": 1,
      "fail": 2,
      "tol_mode": "absolute",
-     "description": "Template 5.13. [Section: Spot Characteristics / Sphinx] Gantry 90° · max deviation from planned spot position (all spots in layer)\nTG-224: not specified monthly\nQuarterly item: leave blank in months when spot QA is not performed."
+     "description": "Template 5.13. [Section: Spot Characteristics / Sphinx] Gantry 90° · max deviation from planned spot position (all spots in layer)"
     },
     {
      "category": "Spot QA (quarterly)",
@@ -4234,7 +4234,7 @@ window.PORTAL_SEED = {
      "warn": 7.5,
      "fail": 10,
      "tol_mode": "percent",
-     "description": "Template 5.14. [Section: Spot Characteristics / Sphinx] Gantry 90° · spot size σx (or FWHM x)\nTG-224: ±10%\nQuarterly item: leave blank in months when spot QA is not performed."
+     "description": "Template 5.14. [Section: Spot Characteristics / Sphinx] Gantry 90° · spot size σx (or FWHM x)"
     },
     {
      "category": "Spot QA (quarterly)",
@@ -4245,7 +4245,7 @@ window.PORTAL_SEED = {
      "warn": 7.5,
      "fail": 10,
      "tol_mode": "percent",
-     "description": "Template 5.15. [Section: Spot Characteristics / Sphinx] Gantry 90° · spot size σy (or FWHM y)\nTG-224: ±10%\nQuarterly item: leave blank in months when spot QA is not performed."
+     "description": "Template 5.15. [Section: Spot Characteristics / Sphinx] Gantry 90° · spot size σy (or FWHM y)"
     },
     {
      "category": "Spot QA (quarterly)",
@@ -4256,7 +4256,7 @@ window.PORTAL_SEED = {
      "warn": 0.1,
      "fail": 0.15,
      "tol_mode": "absolute",
-     "description": "Template 5.16. [Section: Spot Characteristics / Sphinx] Gantry 90° · spot skewness (max |value| of x, y)\nTG-224: not specified\nQuarterly item: leave blank in months when spot QA is not performed."
+     "description": "Template 5.16. [Section: Spot Characteristics / Sphinx] Gantry 90° · spot skewness (max |value| of x, y)"
     },
     {
      "category": "Spot QA (quarterly)",
@@ -4267,7 +4267,7 @@ window.PORTAL_SEED = {
      "warn": 1,
      "fail": 2,
      "tol_mode": "absolute",
-     "description": "Template 5.17. [Section: Spot Characteristics / Sphinx] Gantry 90° · max deviation from planned spot position (all spots in layer)\nTG-224: not specified monthly\nQuarterly item: leave blank in months when spot QA is not performed."
+     "description": "Template 5.17. [Section: Spot Characteristics / Sphinx] Gantry 90° · max deviation from planned spot position (all spots in layer)"
     },
     {
      "category": "Spot QA (quarterly)",
@@ -4278,7 +4278,7 @@ window.PORTAL_SEED = {
      "warn": 7.5,
      "fail": 10,
      "tol_mode": "percent",
-     "description": "Template 5.18. [Section: Spot Characteristics / Sphinx] Gantry 90° · spot size σx (or FWHM x)\nTG-224: ±10%\nQuarterly item: leave blank in months when spot QA is not performed."
+     "description": "Template 5.18. [Section: Spot Characteristics / Sphinx] Gantry 90° · spot size σx (or FWHM x)"
     },
     {
      "category": "Spot QA (quarterly)",
@@ -4289,7 +4289,7 @@ window.PORTAL_SEED = {
      "warn": 7.5,
      "fail": 10,
      "tol_mode": "percent",
-     "description": "Template 5.19. [Section: Spot Characteristics / Sphinx] Gantry 90° · spot size σy (or FWHM y)\nTG-224: ±10%\nQuarterly item: leave blank in months when spot QA is not performed."
+     "description": "Template 5.19. [Section: Spot Characteristics / Sphinx] Gantry 90° · spot size σy (or FWHM y)"
     },
     {
      "category": "Spot QA (quarterly)",
@@ -4300,7 +4300,7 @@ window.PORTAL_SEED = {
      "warn": 0.1,
      "fail": 0.15,
      "tol_mode": "absolute",
-     "description": "Template 5.20. [Section: Spot Characteristics / Sphinx] Gantry 90° · spot skewness (max |value| of x, y)\nTG-224: not specified\nQuarterly item: leave blank in months when spot QA is not performed."
+     "description": "Template 5.20. [Section: Spot Characteristics / Sphinx] Gantry 90° · spot skewness (max |value| of x, y)"
     },
     {
      "category": "Spot QA (quarterly)",
@@ -4311,7 +4311,7 @@ window.PORTAL_SEED = {
      "warn": 1,
      "fail": 2,
      "tol_mode": "absolute",
-     "description": "Template 5.21. [Section: Spot Characteristics / Sphinx] Gantry 90° · max deviation from planned spot position (all spots in layer)\nTG-224: not specified monthly\nQuarterly item: leave blank in months when spot QA is not performed."
+     "description": "Template 5.21. [Section: Spot Characteristics / Sphinx] Gantry 90° · max deviation from planned spot position (all spots in layer)"
     },
     {
      "category": "Spot QA (quarterly)",
@@ -4322,7 +4322,7 @@ window.PORTAL_SEED = {
      "warn": 7.5,
      "fail": 10,
      "tol_mode": "percent",
-     "description": "Template 5.22. [Section: Spot Characteristics / Sphinx] Gantry 90° · spot size σx (or FWHM x)\nTG-224: ±10%\nQuarterly item: leave blank in months when spot QA is not performed."
+     "description": "Template 5.22. [Section: Spot Characteristics / Sphinx] Gantry 90° · spot size σx (or FWHM x)"
     },
     {
      "category": "Spot QA (quarterly)",
@@ -4333,7 +4333,7 @@ window.PORTAL_SEED = {
      "warn": 7.5,
      "fail": 10,
      "tol_mode": "percent",
-     "description": "Template 5.23. [Section: Spot Characteristics / Sphinx] Gantry 90° · spot size σy (or FWHM y)\nTG-224: ±10%\nQuarterly item: leave blank in months when spot QA is not performed."
+     "description": "Template 5.23. [Section: Spot Characteristics / Sphinx] Gantry 90° · spot size σy (or FWHM y)"
     },
     {
      "category": "Spot QA (quarterly)",
@@ -4344,7 +4344,7 @@ window.PORTAL_SEED = {
      "warn": 0.1,
      "fail": 0.15,
      "tol_mode": "absolute",
-     "description": "Template 5.24. [Section: Spot Characteristics / Sphinx] Gantry 90° · spot skewness (max |value| of x, y)\nTG-224: not specified\nQuarterly item: leave blank in months when spot QA is not performed."
+     "description": "Template 5.24. [Section: Spot Characteristics / Sphinx] Gantry 90° · spot skewness (max |value| of x, y)"
     },
     {
      "category": "Output constancy",
@@ -4352,7 +4352,7 @@ window.PORTAL_SEED = {
      "type": "numeric",
      "unit": "nC",
      "tol_mode": "absolute",
-     "description": "Template 6.01. [Section: Output] Enter the chamber constants once, then the raw charge each month. Dose = M(nC) × k_TP × N_Dw × k_Q × k_s × k_pol, with k_TP taken from cell F6. Proteus ONE permits gantry 0° and 90° only; the four energies are editable and intended to be cycled.\nGantry 0° · PPC05 in solid water at reference depth\nReference dose = commissioned dose at this energy (set once).\nTG-224: ±2%"
+     "description": "Template 6.01. [Section: Output] Gantry 0° · PPC05 in solid water at reference depth"
     },
     {
      "category": "Output constancy",
@@ -4371,7 +4371,7 @@ window.PORTAL_SEED = {
      "type": "numeric",
      "unit": "nC",
      "tol_mode": "absolute",
-     "description": "Template 6.03. [Section: Output] Gantry 0° · PPC05 in solid water at reference depth\nTG-224: ±2%"
+     "description": "Template 6.03. [Section: Output] Gantry 0° · PPC05 in solid water at reference depth"
     },
     {
      "category": "Output constancy",
@@ -4390,7 +4390,7 @@ window.PORTAL_SEED = {
      "type": "numeric",
      "unit": "nC",
      "tol_mode": "absolute",
-     "description": "Template 6.05. [Section: Output] Gantry 0° · PPC05 in solid water at reference depth\nTG-224: ±2%"
+     "description": "Template 6.05. [Section: Output] Gantry 0° · PPC05 in solid water at reference depth"
     },
     {
      "category": "Output constancy",
@@ -4409,7 +4409,7 @@ window.PORTAL_SEED = {
      "type": "numeric",
      "unit": "nC",
      "tol_mode": "absolute",
-     "description": "Template 6.07. [Section: Output] Gantry 0° · PPC05 in solid water at reference depth\nTG-224: ±2%"
+     "description": "Template 6.07. [Section: Output] Gantry 0° · PPC05 in solid water at reference depth"
     },
     {
      "category": "Output constancy",
@@ -4428,7 +4428,7 @@ window.PORTAL_SEED = {
      "type": "numeric",
      "unit": "nC",
      "tol_mode": "absolute",
-     "description": "Template 6.09. [Section: Output] Gantry 90° · PPC05 in solid water at reference depth\nTG-224: ±2%"
+     "description": "Template 6.09. [Section: Output] Gantry 90° · PPC05 in solid water at reference depth"
     },
     {
      "category": "Output constancy",
@@ -4447,7 +4447,7 @@ window.PORTAL_SEED = {
      "type": "numeric",
      "unit": "nC",
      "tol_mode": "absolute",
-     "description": "Template 6.11. [Section: Output] Gantry 90° · PPC05 in solid water at reference depth\nTG-224: ±2%"
+     "description": "Template 6.11. [Section: Output] Gantry 90° · PPC05 in solid water at reference depth"
     },
     {
      "category": "Output constancy",
@@ -4466,7 +4466,7 @@ window.PORTAL_SEED = {
      "type": "numeric",
      "unit": "nC",
      "tol_mode": "absolute",
-     "description": "Template 6.13. [Section: Output] Gantry 90° · PPC05 in solid water at reference depth\nTG-224: ±2%"
+     "description": "Template 6.13. [Section: Output] Gantry 90° · PPC05 in solid water at reference depth"
     },
     {
      "category": "Output constancy",
@@ -4485,7 +4485,7 @@ window.PORTAL_SEED = {
      "type": "numeric",
      "unit": "nC",
      "tol_mode": "absolute",
-     "description": "Template 6.15. [Section: Output] Gantry 90° · PPC05 in solid water at reference depth\nTG-224: ±2%"
+     "description": "Template 6.15. [Section: Output] Gantry 90° · PPC05 in solid water at reference depth"
     },
     {
      "category": "Output constancy",
@@ -4503,28 +4503,28 @@ window.PORTAL_SEED = {
      "name": "Spatial resolution (high contrast)",
      "type": "boolean",
      "unit": "Pass/Fail",
-     "description": "Template 7.01. [Section: Imaging] Per TG-142 / TG-179. myQA imaging licence under investigation; until then, score against the baseline image.\nCompare against the baseline phantom image\nTG-224: baseline"
+     "description": "Template 7.01. [Section: Imaging] Compare against the baseline phantom image"
     },
     {
      "category": "kV planar imaging",
      "name": "Low-contrast detectability",
      "type": "boolean",
      "unit": "Pass/Fail",
-     "description": "Template 7.02. [Section: Imaging] Compare against the baseline phantom image\nTG-224: baseline"
+     "description": "Template 7.02. [Section: Imaging] Compare against the baseline phantom image"
     },
     {
      "category": "kV planar imaging",
      "name": "Uniformity and noise",
      "type": "boolean",
      "unit": "Pass/Fail",
-     "description": "Template 7.03. [Section: Imaging] Compare against the baseline phantom image\nTG-224: baseline"
+     "description": "Template 7.03. [Section: Imaging] Compare against the baseline phantom image"
     },
     {
      "category": "kV planar imaging",
      "name": "Artefacts / dead pixels",
      "type": "boolean",
      "unit": "Pass/Fail",
-     "description": "Template 7.04. [Section: Imaging] Compare against the baseline phantom image\nTG-224: baseline"
+     "description": "Template 7.04. [Section: Imaging] Compare against the baseline phantom image"
     },
     {
      "category": "kV planar imaging",
@@ -4535,7 +4535,7 @@ window.PORTAL_SEED = {
      "warn": 0.75,
      "fail": 1,
      "tol_mode": "absolute",
-     "description": "Template 7.05. [Section: Imaging] Known phantom length measured on the image\nBaseline = true phantom length (set once).\nTG-224: ±1 mm"
+     "description": "Template 7.05. [Section: Imaging] Known phantom length measured on the image"
     },
     {
      "category": "CBCT (CATPHAN)",
@@ -4546,7 +4546,7 @@ window.PORTAL_SEED = {
      "warn": 30,
      "fail": 40,
      "tol_mode": "absolute",
-     "description": "Template 7.06. [Section: Imaging] Mean HU in the water ROI\nBaseline = commissioned water HU (set once).\nTG-224: baseline ±40 HU"
+     "description": "Template 7.06. [Section: Imaging] Mean HU in the water ROI"
     },
     {
      "category": "CBCT (CATPHAN)",
@@ -4557,7 +4557,7 @@ window.PORTAL_SEED = {
      "warn": 30,
      "fail": 40,
      "tol_mode": "absolute",
-     "description": "Template 7.07. [Section: Imaging] Max HU difference between peripheral and central ROIs\nTG-224: baseline"
+     "description": "Template 7.07. [Section: Imaging] Max HU difference between peripheral and central ROIs"
     },
     {
      "category": "CBCT (CATPHAN)",
@@ -4568,28 +4568,28 @@ window.PORTAL_SEED = {
      "warn": 0.75,
      "fail": 1,
      "tol_mode": "absolute",
-     "description": "Template 7.08. [Section: Imaging] Known phantom distance measured on the reconstruction\nBaseline = true phantom distance (set once).\nTG-224: ±1 mm"
+     "description": "Template 7.08. [Section: Imaging] Known phantom distance measured on the reconstruction"
     },
     {
      "category": "CBCT (CATPHAN)",
      "name": "Spatial resolution",
      "type": "boolean",
      "unit": "Pass/Fail",
-     "description": "Template 7.09. [Section: Imaging] Compare against the baseline reconstruction\nTG-224: baseline"
+     "description": "Template 7.09. [Section: Imaging] Compare against the baseline reconstruction"
     },
     {
      "category": "CBCT (CATPHAN)",
      "name": "Low-contrast detectability",
      "type": "boolean",
      "unit": "Pass/Fail",
-     "description": "Template 7.10. [Section: Imaging] Compare against the baseline reconstruction\nTG-224: baseline"
+     "description": "Template 7.10. [Section: Imaging] Compare against the baseline reconstruction"
     },
     {
      "category": "CBCT (CATPHAN)",
      "name": "Noise / SNR",
      "type": "boolean",
      "unit": "Pass/Fail",
-     "description": "Template 7.11. [Section: Imaging] Compare against the baseline reconstruction\nTG-224: baseline"
+     "description": "Template 7.11. [Section: Imaging] Compare against the baseline reconstruction"
     }
    ]
   },

@@ -147,16 +147,17 @@ const base = process.env.PORTAL_TEST_URL || 'http://127.0.0.1:8791/';
       assert.ok([f.expected, f.warn, f.fail].every((v) => typeof v === 'number') && f.warn < f.fail && f.tol_mode !== 'percent', `${f.name} has a baseline and both limits`);
     }
     const fill = (values) => depth.locator('tr[data-qa-entry] td.qa-measured input').evaluateAll((inputs, values) => inputs.forEach((input, i) => { if (values[i] === null) return; input.value = String(values[i]); input.dispatchEvent(new Event('input')); }), values);
-    const said = async () => ({ verdict: await summary.locator('.chip').allTextContents(), row: await summary.locator('.measure-summary-row').allTextContents(), also: await summary.locator('.muted.small').allTextContents(), closed: await depth.evaluate((n) => n.classList.contains('measure-closed')) });
+    const said = async () => ({ verdict: await summary.locator('.chip').allTextContents(), row: (await summary.getAttribute('title') || '').split('\n').filter(Boolean), also: await summary.locator('.muted.small').allTextContents(), closed: await depth.evaluate((n) => n.classList.contains('measure-closed')) });
     await fill([fields[0].expected, fields[1].expected, null]);
     assert.deepEqual(await said(), { verdict: ['PASS'], row: [], also: ['2 of 3'], closed: true }, 'two rows read, both at their baselines');
     await fill([null, null, fields[2].expected]);
     assert.deepEqual(await said(), { verdict: ['PASS'], row: [], also: [], closed: true }, 'every row at its baseline');
-    const worst = `${fields[1].label} (Δ +${(2 * fields[1].fail).toFixed(2)} ${fields[1].unit})`;
+    const worst = `${fields[1].label}: ACTION (Δ +${(2 * fields[1].fail).toFixed(2)} ${fields[1].unit})`;
     await fill([null, fields[1].expected + 2 * fields[1].fail, null]);
-    assert.deepEqual(await said(), { verdict: ['ACTION'], row: [worst], also: [], closed: true }, 'a row beyond its Action limit is named, and the table stays closed');
+    assert.deepEqual(await said(), { verdict: ['ACTION'], row: [worst], also: [], closed: true }, 'the line says ACTION alone; the row is named on hover, and the table stays closed');
     await fill([null, null, fields[2].expected + (fields[2].warn + fields[2].fail) / 2]);
-    assert.deepEqual(await said(), { verdict: ['ACTION'], row: [worst], also: ['1 more'], closed: true }, 'the worst row is the one named');
+    const third = await said();
+    assert.deepEqual([third.verdict, third.row.length, third.row[0], third.also, third.closed], [['ACTION'], 2, worst, [], true], 'the worst verdict on the line, every row out of its limits on hover, worst first');
 
     // 5. It opens and closes from its + / − (Brook, 2026-11-29: "Instead of show, just use a plus sign") and from its
     // title line; open, its rows say the same verdicts. The button is named for what it does.

@@ -69,16 +69,16 @@ assert.match(review, /const rows=parts\.map\(p=>\(\{test:p\.r,unit:p\.unit,limit
 assert.match(between('      const lineRow = (parts) => {', '      const groups = matrix'), /const line = lineLayout\(rows, shortName\);/);
 assert.match(review, /const original=r\.value_num==null\|\|r\.value_num&&!run\.therapist_approved_by\?'':r\.value_num\?'pass':'fail';/);
 const runPage = between('async function renderRun(', 'function bandValue(');
-assert.match(runPage, /page\(`\$\{run\.machine_name\} · \$\{run\.queue_name\}`, shortDate\(run\.qa_date\)/);
+assert.match(runPage, /page\(`\$\{run\.machine_name\} · \$\{run\.queue_name\}`, `\$\{shortDate\(run\.qa_date\)\} · /);   // the date leads the line under the title (Brook, 2026-11-30: a calm head)
 // The way back is where the run was opened from: Perform QA after Submit (or a last result there), Machine Trends from
 // a chart (tests/test_gui_nav_3.cjs), otherwise Review QA, the tab that holds runs, for every role (an MPA who opened it
 // from Review QA goes back there).
 assert.match(runPage, /const back = from === 'perform' \? \['#\/perform-qa', 'Perform QA'\] : from === 'trends' \? \[`#\/trends\?machine_id=\$\{run\.machine_id\}&list=\$\{run\.assignment_id\}`, 'Machine Trends'\] : \['#\/review', 'Review QA'\];/);
-assert.match(runPage, /el\("a",\{class:"button",href:back\[0\],onclick:backClick\},`Back to \$\{back\[1\]\}`\)/);
+assert.match(runPage, /el\("a", \{ class: "page-back", href: back\[0\], onclick: backClick \}, `← \$\{back\[1\]\}`\)/, "the way back above the title (Brook, 2026-11-30: a calm head)");
 assert.match(runPage, /`\$\{therapistMode&&run\.therapist_approved_by&&run\.review_ready!==false\?'Done — back':'Back'\} to \$\{back\[1\]\}`/);
 assert.doesNotMatch(runPage, /can\('review'\)\|\|can\('therapist_approve'\) \?/, 'not by role');
 assert.match(source, /location\.hash = `#\/runs\/\$\{result\.id\}\?from=perform`;/, 'Submit opens the run with the way back to Perform QA');
-assert.match(source, /href: `#\/runs\/\$\{last\.id\}\?from=perform` \}, shortDate\(last\.qa_date\)/, 'so does a last result on Perform QA');
+assert.match(source, /href: `#\/runs\/\$\{last\.id\}\?from=perform`, title: shortDate\(last\.qa_date\) \}, compactDate\(last\.qa_date\)/, 'so does a last result on Perform QA');
 assert.doesNotMatch(runPage, /'Review results'|test below/);
 // The bottom bar speaks only to a therapist with a sign-off to give; otherwise the button alone (the status is shown above,
 // and a run in Trash is not "Awaiting" anything).
