@@ -224,8 +224,9 @@ These were stated directly (2026-10-22) and override older notes. Check every ch
   name; no schedule after a list's name; "—" for a list never run; full wording on hover; sort arrows only on hover). A closed table's line shows its worst verdict alone; the rows out of limits are on hover. Machine Trends:
   Warning ± / Action ± columns in each summary table ("shown in the same way they are shown for perform QA"), Export CSV
   on each values table, one quiet line for a value left off the plot. A Directions column (`directions`, `QA_COLUMNS_NEW`),
-  off by default even for people with a kept column choice. The built-in PBS daily list has Equipment as section 3 (the
-  chamber row), Sphinx Measurements 4, Final safety checks 5; the live list waits for Brook's yes. Asked for, not built
+  off by default even for people with a kept column choice. The PBS daily list has Equipment as section 3 (the chamber
+  row), Sphinx Measurements 4, Final safety checks 5, built in and on the live site (2026-11-30, on Brook's yes: 75 tests'
+  text and the list's order only; backup `~/Documents/gatorqa-backups/2026-11-30-live-before-equipment-section.ddb-items.json`). Asked for, not built
   yet: images dropped into directions; a PDF per test (both need file storage behind the API); XRV and Zebra Excel
   readers and the monthly Sphinx spot reader (each needs a sample file and how its numbers map); a CT monthly list
   (Brook is sending an Excel sheet for it; the CT 1&2 procedure and Brent's CT3 notes are in his Downloads).
