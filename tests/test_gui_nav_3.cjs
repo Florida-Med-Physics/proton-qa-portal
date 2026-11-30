@@ -132,7 +132,7 @@ const cells = (row) => row.children.map((td) => td.textContent);
 // the chip (its last run is under Last result); other lists are unchanged. On a phone each card is shorter: the list's
 // name beside its ▶, "Status" on one line, the History ring left to the Dashboard and Machine Trends.
 {
-  const c = dom({ window: {}, state: { user: { id: 9, role: 'therapist' }, actingRole: null }, Date, shortDate: (iso) => `D${iso}`,
+  const c = dom({ window: {}, state: { user: { id: 9, role: 'therapist' }, actingRole: null }, Date, shortDate: (iso) => `D${iso}`, compactDate: (iso) => `C${iso}`,
     api: async () => ({ today: '2026-11-06', machines: [{ id: 3, name: 'HDR', kind: 'HDR brachytherapy', queues: [
       { id: 21, queue_name: 'Synthetic Source Exchange', frequency: 'asneeded', state: 'ready', schedule: 'As needed (run on the days it applies)', last_done: '2026-10-13', last_run: { id: 5, overall: 'recorded', qa_date: '2026-10-13' }, history_counts: {} },
       { id: 22, queue_name: 'Synthetic Daily', frequency: 'daily', state: 'overdue', schedule: 'Daily (weekdays)', next_due: '2026-11-03', history_counts: { pass: 3 } }] }] }),
@@ -146,14 +146,15 @@ const cells = (row) => row.children.map((td) => td.textContent);
   await c.renderDashboard();
   const rows = c.app.find((n) => n.tagName === 'tr' && n.className !== 'machine-row');
   assert.deepEqual(rows.map((r) => r.children.slice(0, 3).map((td) => td.textContent)),
-    [['▶Synthetic Daily' + 'Daily (weekdays)', 'Overdue since D2026-11-03', 'No runs yet'],
-     ['▶Synthetic Source Exchange', 'As needed', 'Recorded D2026-10-13']], 'as needed once; the date once, under Last result');
-  assert.match(source, /if \(a\.state === "ready"\) return a\.last_done \? `As needed · last run \$\{shortDate\(a\.last_done\)\}` : "As needed";/, 'Setup QA and the machine page keep the last-run date');
+    [['▶Synthetic Daily' + 'Daily (weekdays)', 'Overdue since C2026-11-03', 'No runs yet'],
+     ['▶Synthetic Source Exchange', 'As needed', 'RecordedC2026-10-13']], 'as needed once; the date once, under Last result; short dates keep a row on one line (Brook, 2026-11-30)');
+  assert.match(source, /if \(a\.state === "ready"\) return a\.last_done \? `As needed · last run \$\{dateOf\(a\.last_done\)\}` : "As needed";/, 'Setup QA and the machine page keep the last-run date');
+  assert.match(source, /function scheduleStatus\(a, dateOf = shortDate\)/, 'in full there');
   for (const rule of [' #app[data-page="perform-qa"] td[data-label]:not(:first-child)::before { content:attr(data-label); color:var(--muted); font-size:14px; flex:none; }',
     ' #app[data-page="perform-qa"] .fixed-table td.list-cell { justify-content:flex-start; }',
     ' #app[data-page="perform-qa"] .fixed-table tbody tr:not(.machine-row) > td:nth-child(4) { display:none; }']) assert.ok(phoneRules.includes(rule), rule);
   assert.match(phoneRules, /#app\[data-page="perform-qa"\] \.fixed-table td \{ display:flex;[^}]*padding:4px 0;/);
-  assert.match(between('async function renderDashboard(', '// Click a list'), /fixedTable\(\[\["QA list", "40%"\], \["Status", "24%"\], \["Last result", "24%"\], \["History", "12%"\]\], rows\)/, 'History is the 4th cell');
+  assert.match(between('async function renderDashboard(', '// Click a list'), /fixedTable\(\[\["QA list", "36%"\], \["Status", "27%"\], \["Last result", "26%"\], \["History", "11%"\]\], rows\)/, 'History is the 4th cell');
 }
 
 // 4. List editor on a phone: the table's frame scrolls sideways, which makes it the pinned column row's scroll box; the
@@ -294,7 +295,7 @@ const cells = (row) => row.children.map((td) => td.textContent);
   assert.equal(clickRunBack('#/review'), 'link', 'the address pasted on Review QA: Machine Trends, not Review QA');
   assert.equal(clickRunBack(undefined), 'link', 'a bookmark or a link from another page: Machine Trends, not out of GatorQA');
   assert.equal(clickRunBack(undefined, 1), 'link', 'a new tab');
-  assert.equal((run.match(/href:back\[0\],onclick:backClick\}/g) || []).length, 2, 'both Back buttons');
+  assert.equal((run.match(/href: ?back\[0\], ?onclick: ?backClick ?\}/g) || []).length, 2, 'both Back links: above the title and at the foot');
   const detail = between('function renderTrendDetail(', 'function stat(');
   assert.match(detail, /open:rows\.length<=20\|\|openTrendGroups\.has\(key\)/);
   assert.match(detail, /card\.addEventListener\('toggle',\(\)=>\{if\(card\.open\)openTrendGroups\.add\(key\);else openTrendGroups\.delete\(key\);\}\);/);
@@ -367,13 +368,13 @@ const cells = (row) => row.children.map((td) => td.textContent);
   assert.doesNotMatch(limits, /#\/machines\//, 'never the old machine page');
 }
 
-// 10. QA form: the protocol opens from a "Protocol" button in the tools row (a box of its own above the first test until
-// 2026-11-19): one click away at every width, and the first test starts higher on the screen.
+// 10. QA form: no protocol on the form (a box above the first test until 2026-11-19, then a "Protocol" button in the tools
+// row until Brook, 2026-11-30: "Get rid of this protocol button").
 {
   const form = between('async function renderPerform(', 'const inputs = [];');
-  assert.match(form, /const protocol = t\.queue\.description \? infoPopup\(el\("div", \{ class: "pre" \}, [^;]+, "Protocol", "Protocol"\) : null;/);
+  assert.doesNotMatch(form, /"Protocol"/, 'no Protocol button (Brook, 2026-11-30: "Get rid of this protocol button")');
   assert.doesNotMatch(form, /card instructions/, 'no Protocol box above the tests');
-  assert.match(between('  const unfinishedToggle=', '  const refresh = () => {'), /unfinishedCount,el\('span',\{class:'spacer'\}\),protocol,qaColumnsButton\('perform'\)\)\);/, 'in the tools row, before Columns');
+  assert.match(between('  const unfinishedToggle=', '  const refresh = () => {'), /unfinishedCount,el\('span',\{class:'spacer'\}\),qaColumnsButton\('perform'\)\)\);/, 'the tools row ends with Columns');
 }
 
 // 11. List editor opened read-only (a therapist or MPA by link): no "Import blocks" card, which offers nothing to them.

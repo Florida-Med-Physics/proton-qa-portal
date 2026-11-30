@@ -35,12 +35,13 @@ function dueIn(iso, frequency, now = Date.now()) {
   if (hours < 24) return `Due in ${Math.ceil(hours)} Hours`;
   return `Due in ${Math.ceil(hours / 24)} Days`;
 }
-function scheduleStatus(a) {
+// `dateOf`: how a date reads; the Perform QA list passes compactDate, so a row stays one line.
+function scheduleStatus(a, dateOf = shortDate) {
   if (!a.active) return "Paused";
-  if (a.state === "overdue") return `Overdue since ${shortDate(a.next_due)}`;
+  if (a.state === "overdue") return `Overdue since ${dateOf(a.next_due)}`;
   if (a.state === "due") return dueIn(a.next_due, a.frequency);
   if (a.state === "done") return "Done today";
-  if (a.state === "ready") return a.last_done ? `As needed · last run ${shortDate(a.last_done)}` : "As needed";
+  if (a.state === "ready") return a.last_done ? `As needed · last run ${dateOf(a.last_done)}` : "As needed";
   return dueIn(a.next_due, a.frequency);
 }
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -601,6 +602,11 @@ function shortDate(iso) {
   if (!memo.has(iso)) memo.set(iso, new Date(iso + "T00:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric" }));
   return memo.get(iso);
 }
+// A date in a narrow cell: "Nov 3" this year, "Jul 28, 2025" another year (the full date is on hover where it is used).
+function compactDate(iso) {
+  const d = new Date(iso + "T00:00");
+  return d.toLocaleDateString(undefined, d.getFullYear() === new Date().getFullYear() ? { month: "short", day: "numeric" } : { month: "short", day: "numeric", year: "numeric" });
+}
 
 function renderLogin() {
   renderShell();
@@ -752,13 +758,14 @@ async function renderDashboard() {
         return el("tr", { class: q.state === "overdue" ? "row-overdue" : "" },
           // An as-needed list says so once: "As needed" in Status, no schedule line, its last run under Last result.
           el("td", { class: "list-cell indent" }, go, el("span", { class: "list-name" }, q.queue_name, q.frequency === "asneeded" ? null : el("div", { class: "muted small" }, q.schedule))),
-          el("td", {class:"qa-schedule-status"}, chip(q.state, q.state === "ready" ? "As needed" : scheduleStatus({ ...q, active: 1 }))),
-          el("td", {}, last ? [chip(last.overall), " ", el("a", { class: "small", href: `#/runs/${last.id}?from=perform` }, shortDate(last.qa_date))] : el("span", { class: "muted small" }, "No runs yet")),
+          // Every row is one line (Brook, 2026-11-30: "it should all be on one line"): short dates, the full one on hover.
+          el("td", {class:"qa-schedule-status", title: q.state === "ready" ? null : scheduleStatus({ ...q, active: 1 })}, chip(q.state, q.state === "ready" ? "As needed" : scheduleStatus({ ...q, active: 1 }, compactDate))),
+          el("td", { class: "last-result" }, last ? el("span", { class: "last-result-line" }, chip(last.overall), el("a", { class: "small", href: `#/runs/${last.id}?from=perform`, title: shortDate(last.qa_date) }, compactDate(last.qa_date))) : el("span", { class: "muted small" }, "No runs yet")),
           el('td',{class:'center'},historyRing(q.history_counts,`#/trends?machine_id=${machine.id}&list=${q.id}`)));
       })];
     });
     app.append(modalityHead(modality, `${machines.length} ${machines.length === 1 ? "machine" : "machines"}`),
-      fixedTable([["QA list", "40%"], ["Status", "24%"], ["Last result", "24%"], ["History", "12%"]], rows));
+      fixedTable([["QA list", "36%"], ["Status", "27%"], ["Last result", "26%"], ["History", "11%"]], rows));
   }
 }
 
@@ -1586,9 +1593,9 @@ function infoDisclosure(content,label='Test information',open=false) {
 
 // Details in a box that opens on a click, so the page itself stays short: directions, a calculation, the protocol.
 // `words`: a button that reads as those words rather than the round ⓘ.
-function infoPopup(content,label='Calculation details',words=null) {
+function infoPopup(content,label='Calculation details',words=null,heading=null) {
   return el('button',{type:'button',class:words?'qa-info-words':'qa-calculation-info',title:label,'aria-label':words?null:label,'aria-haspopup':'dialog',onclick:()=>{
-    const dialog=el('dialog',{class:'calculation-dialog'},el('h2',{},label),content,el('button',{type:'button',onclick:()=>dialog.close()},'Close'));
+    const dialog=el('dialog',{class:'calculation-dialog'},el('h2',{},heading||label),content,el('button',{type:'button',onclick:()=>dialog.close()},'Close'));
     dialog.addEventListener('close',()=>dialog.remove());document.body.append(dialog);dialog.showModal();
   }},words||'ⓘ');
 }
@@ -1750,16 +1757,19 @@ function qaHeadingDrag(c) {
 function qaDatesRow(slots) {
   return el('tr',{class:'hist-dates'},QA_COLUMNS.map(c=>el('th',{'data-col':c.key,class:c.key==='history'?'history-cell':null},c.key==='history'?el('span',{class:'hist-row'},slots):null)));
 }
+// A test's ⓘ window: its number and name as the heading (Brook, 2026-11-30: "this should say the test number"), then
+// its directions as plain lines, the calculation or the reference.
 function testDetailsButton(item,items,numbers) {
   const calculation=derivedExplanation(item,items,numbers);
-  const directions=calculation?null:helpText(item.description);
+  const directions=calculation?null:helpText(item.description,{plain:true});
   // A step whose name is its instruction shows a short label (qaDisplayName); the instruction is here, in full.
   const step=!calculation&&!!qaStepLabel(item);
   // The directions above it in the list (Setup QA: "Direction: test below") and what the test itself says are one list.
   const steps=directionsList(item.steps,calculation?[]:[step?item.name:null,directionsText(item)]);
   const reference=referenceLine([item.description]);   // the report the check comes from, last
-  const body=calculation?[steps,calculation]:steps?[el('strong',{},qaDisplayName(item)),steps]:[el(step?'p':'strong',{class:step?'qa-step-text':null},item.name),directions];
-  return calculation||directions||step||steps||reference?infoPopup(el('div',{},body,reference),calculation?'Calculation details':'Test details'):null;
+  const body=calculation?[steps,calculation]:steps?[steps]:[step?el('p',{class:'qa-step-text'},item.name):null,directions];
+  const heading=[numbers?.get?.(item.test_id),qaDisplayName(item)].filter(Boolean).join(' ');
+  return calculation||directions||step||steps||reference?infoPopup(el('div',{},body,reference),calculation?'Calculation details':'Test details',null,heading):null;
 }
 function qaColgroup(table,shown,count=0) {
   let cols=[...table.children].find(x=>x.tagName==='COLGROUP');
@@ -2077,17 +2087,29 @@ function openQaColumnChooser(view, at = null, button = null) {
   if (button) button.setAttribute('aria-expanded', 'true');
   ticks.querySelector('input:not(:disabled)')?.focus();
 }
+// A page's less used actions in a menu that says each one in words (Brook, 2026-11-30: "I don't know what these buttons
+// do"). `items`: [label, (event, button) => …, title?]; a null item is left out.
+function actionMenu(label, items) {
+  const summary = el("summary", { class: "button", "aria-haspopup": "menu" }, label);
+  const menu = el("details", { class: "action-menu" }, summary,
+    el("div", { class: "action-menu-items", role: "menu" }, items.filter(Boolean).map(([text, fn, title]) =>
+      el("button", { type: "button", role: "menuitem", title: title || null, onclick: (event) => { menu.open = false; fn(event, summary); } }, text))));
+  const close = (event) => { if (!menu.contains(event.target)) menu.open = false; };
+  menu.addEventListener("toggle", () => { if (menu.open) document.addEventListener("click", close); else document.removeEventListener("click", close); });
+  menu.addEventListener("keydown", (event) => { if (event.key === "Escape" && menu.open) { menu.open = false; summary.focus(); } });
+  return menu;
+}
 function qaColumnsButton(view) {
   const button = el('button', { type: 'button', class: 'qa-columns-button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', title: 'Show, hide and move columns (or right-click a heading)',
     onclick: () => (qaColumnChooser.box?.isConnected && qaColumnChooser.button === button ? closeQaColumnChooser(false) : openQaColumnChooser(view, null, button)) }, 'Column Chooser');
   return el('span', { class: 'qa-columns-wrap' }, button);
 }
 // A group's directions (an X / Y / Z or per-energy table): behind the ⓘ beside its title. `name`: the title.
-function performDirections(item,name,members=[item]){
-  const text=QADerived.read(item.description)||/\[calc:/.test(item.description||'')?null:helpText(item.description);
+function performDirections(item,name,members=[item],number=''){
+  const text=QADerived.read(item.description)||/\[calc:/.test(item.description||'')?null:helpText(item.description,{plain:true});
   const steps=directionsList(item.steps,text?[directionsText(item)]:[]);   // the directions above the group in the list, then its own: one list
   const reference=referenceLine(members.map(m=>m.description));   // the report its tests come from
-  return text||steps||reference?infoPopup(el('div',{},el('strong',{},name),steps||text,reference),'Test details'):null;
+  return text||steps||reference?infoPopup(el('div',{},steps||text,reference),'Test details',null,[number,name].filter(Boolean).join(' ')):null;
 }
 // Directions as plain words (no template number or markers), to tell whether two tests carry the same ones.
 const directionsText=(item)=>helpText(item.description)?.lastChild?.textContent||'';
@@ -2097,7 +2119,7 @@ const directionLines=(item)=>String(item.description||'').replace(/(?:^|\n)\s*(?
   .replace(/\[(?:choices|excel|rule|derived|device|row|direction): [^\]]+\]\s*/g,'').split('\n').map((line)=>line.trim()).filter(Boolean);
 const addsDirections=(item,first)=>{const said=new Set(directionLines(first));return directionLines(item).some((line)=>!said.has(line));};
 
-function helpText(description, { inline = false } = {}) {
+function helpText(description, { inline = false, plain = false } = {}) {
   description=(description||'').replace(/(?:^|\n)\s*(?:Source|Reference):[^\n]*/g,'');
   if (!description || description.startsWith("Measured by Sphinx")) return null;
   const text = description.replace(TEMPLATE_NUMBER, "").replace(SECTION_NAME, "").replace(MARKER, "").replace(DEFAULT_MARK, "").replace(/\[(?:choices|excel|rule|derived|device|row|direction): [^\]]+\]\s*/g, "").trim();
@@ -2106,6 +2128,7 @@ function helpText(description, { inline = false } = {}) {
     const one = text.replace(/\s+/g, " ");
     return el("span", { class: "qa-sub", title: text }, one.length > 150 ? `${one.slice(0, 148)}…` : one);
   }
+  if (plain) return el("p", { class: "pre qa-info-text" }, text);
   return el("div", { class: "directions pre" }, el("div", { class: "directions-label" }, "Directions"), text);
 }
 
@@ -2585,8 +2608,7 @@ async function renderPerform(assignmentId) {
   const history = t.items.some((i) => i.type === "numeric") ? await api("GET", `/api/machines/${t.machine.id}/trends?tests=${t.items.filter((i) => !isDirection(i)).map((i) => i.test_id).join(",")}&last=60`).catch(() => ({})) : {};
   page(`${t.machine.name} · ${t.queue.name}`, t.assignment.schedule);
   app.querySelector(".page-head").classList.add("sticky-head");        // the machine and list stay in view while scrolling
-  // The protocol opens from a button in the tools row: one click away, and the first test starts higher on the screen.
-  const protocol = t.queue.description ? infoPopup(el("div", { class: "pre" }, QAHdrDaily.supported(t)?"Complete on treatment days. Enter today’s readings and note any exceptions.":t.queue.description), "Protocol", "Protocol") : null;
+  // No Protocol button (Brook, 2026-11-30: "Get rid of this protocol button"): a test's directions are behind its own ⓘ.
   const inputs = [];
   const sections = [];
   const progress = el("span");
@@ -2608,7 +2630,7 @@ async function renderPerform(assignmentId) {
     if(focus)focus.focus({preventScroll:true});else{entry.row.tabIndex=-1;entry.row.focus({preventScroll:true});}
   }},'Next unanswered');
   const unfinishedToggle=el('input',{type:'checkbox','aria-label':'Show unfinished only',onchange:event=>{unfinishedOnly=event.target.checked;refresh();if(unfinishedOnly)for(const section of sections)if(!section.box.hidden)section.box.open=true;}});
-  app.append(el('div',{class:'card qa-completion-tools'},nextUnanswered,el('label',{class:'check'},unfinishedToggle,'Show unfinished only'),unfinishedCount,el('span',{class:'spacer'}),protocol,qaColumnsButton('perform')));
+  app.append(el('div',{class:'card qa-completion-tools'},nextUnanswered,el('label',{class:'check'},unfinishedToggle,'Show unfinished only'),unfinishedCount,el('span',{class:'spacer'}),qaColumnsButton('perform')));
   const refresh = () => {
     const statuses = inputs.map((i) => i.status());
     const worst = statuses.filter(Boolean).reduce((w, s) => (STATUS_RANK[s] > STATUS_RANK[w] ? s : w), "pass");
@@ -2983,14 +3005,16 @@ async function renderPerform(assignmentId) {
         (title.querySelector(".qa-limits") || { before: (...nodes) => title.append(...nodes) }).before(summary, toggle);
         block.classList.add("measure-closable", "measure-closed");
         block.qaOpen = setOpen;
+        // The table's result on its closed line (Brook, 2026-11-30: "pass if everything passes or fail if anything
+        // fails … there without expanding"): its worst verdict alone; which row, and by how much, is on hover and in
+        // the rows. A table not yet complete says how many of its rows are in.
         block.qaSummary = () => {
           const rows = blockEntries.map((e) => ({ e, s: e.status() })), answered = rows.filter((x) => x.s);
           if (!answered.length) { summary.replaceChildren(el("span", { class: "muted small" }, "from file")); return; }
           const out = answered.filter((x) => x.s === "warn" || x.s === "fail").sort((a, b) => STATUS_RANK[b.s] - STATUS_RANK[a.s]);
           const worst = out.length ? out[0].s : answered.some((x) => x.s === "pass") ? "pass" : "recorded";
+          summary.title = out.map((x) => `${tableParts(x.e.item.name).rowLabel}: ${STATUS_LABEL[x.s]} ${deviationText(Number(QADerived.value(x.e.input)), x.e.item.limits, unitOf(x.e.item))?.textContent || ""}`.trim()).join("\n");
           summary.replaceChildren(...present([chip(worst),
-            out.length ? el("span", { class: "measure-summary-row" }, tableParts(out[0].e.item.name).rowLabel, " ", deviationText(Number(QADerived.value(out[0].e.input)), out[0].e.item.limits, unitOf(out[0].e.item))) : null,
-            out.length > 1 ? el("span", { class: "muted small" }, `${out.length - 1} more`) : null,
             answered.length < rows.length ? el("span", { class: "muted small" }, `${answered.length} of ${rows.length}`) : null]));
         };
         block.qaSummary();
@@ -3041,7 +3065,7 @@ async function renderPerform(assignmentId) {
           emitPlain();
           rows.push(measureTable(m.joined.map((it, k) => ({ ...it, axisLabel: m.labels[k] })), {
             firstHeader: "Axis", joined: true,
-            title: el("div", { class: "measure-title" }, el("strong", {}, m.title), performDirections(m.joined[0], m.title, m.joined)),
+            title: el("div", { class: "measure-title" }, el("strong", {}, m.title), performDirections(m.joined[0], m.title, m.joined, numbers.get(m.joined[0].test_id))),
             directions: null, groupDirections: directionsText(m.joined[0]), groupName: m.title,
             label: (it) => it.name, firstCell: (it) => el("strong", {}, it.axisLabel),
           }));
@@ -3054,7 +3078,7 @@ async function renderPerform(assignmentId) {
         rows.push(measureTable(members, {
           firstHeader: "Axis",
           title: el("div", { class: "measure-title" }, el("strong", {}, m.base, m.unitTag ? ` ${m.unitTag}` : ""),
-            performDirections(m.axes[0], `${m.base}${m.unitTag ? ` ${m.unitTag}` : ""}`, m.calc ? [...m.axes, m.calc] : m.axes)),
+            performDirections(m.axes[0], `${m.base}${m.unitTag ? ` ${m.unitTag}` : ""}`, m.calc ? [...m.axes, m.calc] : m.axes, numbers.get(m.axes[0].test_id))),
           directions: null, groupDirections: directionsText(m.axes[0]), groupName: `${m.base}${m.unitTag ? ` ${m.unitTag}` : ""}`,
           label: (it) => `${m.base} ${it.axisLabel}`,
           firstCell: (it) => el("strong", {}, it.axisLabel),
@@ -3082,7 +3106,7 @@ async function renderPerform(assignmentId) {
         const ordered = matrix.rows.flatMap((r) => r.cells.filter(Boolean));
         rows.push(measureTable(ordered, {
           firstHeader: mp0.rowHeader, matrix,
-          title: el("div", { class: "measure-title" }, el("strong", {}, mp0.block), performDirections(item, mp0.block, ordered)),
+          title: el("div", { class: "measure-title" }, el("strong", {}, mp0.block), performDirections(item, mp0.block, ordered, numbers.get(ordered[0]?.test_id))),
           directions: null, groupDirections: directionsText(item), groupName: mp0.block,
           firstCell: (it) => el("strong", {}, tableParts(it.name).rowLabel),
           label: (it) => `${mp0.block} · ${tableParts(it.name).rowLabel} · ${it.axisLabel}`,
@@ -3091,7 +3115,7 @@ async function renderPerform(assignmentId) {
       }
       rows.push(measureTable(family.map((f) => f.item), {
         firstHeader: mp0.rowHeader || "Energy",
-        title: el("div", { class: "measure-title" }, el("strong", {}, mp0.metricLabel), performDirections(item, mp0.metricLabel, family.map((f) => f.item))),
+        title: el("div", { class: "measure-title" }, el("strong", {}, mp0.metricLabel), performDirections(item, mp0.metricLabel, family.map((f) => f.item), numbers.get(family[0].item.test_id))),
         directions: null, groupDirections: directionsText(item),
         firstCell: (it) => el("strong", {}, tableParts(it.name).rowLabel),
         label: (it) => { const mp = tableParts(it.name); return `${mp.rowLabel} · ${mp.metricLabel}`; },
@@ -4352,13 +4376,17 @@ async function renderTests() {
 
 // Review QA: what is waiting for a physicist's sign-off, then what was reviewed recently.
 function canTrashQa(run) {return can('review') || can('therapist_approve') || can('perform') && run.performed_by===state.user.id && run.review_status==='pending';}
-function qaTrashButton(run) {
-  if(!canTrashQa(run))return null;
-  return el('button',{type:'button',class:run.trashed_at?'button small':'button danger small qa-trash-icon',title:run.trashed_at?'Restore QA':'Move QA to trash','aria-label':run.trashed_at?'Restore QA':'Move QA to trash',onclick:e=>{
-    e.stopPropagation();
+// Move a run to Trash (asks first), or restore it from Trash.
+function qaTrashAction(run){
+  return e=>{
+    e?.stopPropagation();
     if(run.trashed_at){api('POST',`/api/runs/${run.id}/trash`,{trashed:false}).then(()=>{toast('QA restored');route();}).catch(err=>toast(err.message,true));return;}
     modal('Move QA to trash',el('div',{},el('p',{},`${run.machine_name} · ${run.queue_name} · ${run.qa_date}`),el('p',{class:'muted small'},'Removes this submission from review, history charts and completion counts. You can restore it from Trash.')),async()=>{await api('POST',`/api/runs/${run.id}/trash`,{trashed:true});toast('QA moved to trash');if(location.hash.startsWith('#/runs/'))location.hash='#/review';else route();},'Move to trash');
-  }},run.trashed_at?'Restore':svg('svg',{viewBox:'0 0 24 24',width:20,height:20,fill:'none',stroke:'currentColor','stroke-width':1.8,'stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'},svg('path',{d:'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7'})));
+  };
+}
+function qaTrashButton(run) {
+  if(!canTrashQa(run))return null;
+  return el('button',{type:'button',class:run.trashed_at?'button small':'button danger small qa-trash-icon',title:run.trashed_at?'Restore QA':'Move QA to trash','aria-label':run.trashed_at?'Restore QA':'Move QA to trash',onclick:qaTrashAction(run)},run.trashed_at?'Restore':svg('svg',{viewBox:'0 0 24 24',width:20,height:20,fill:'none',stroke:'currentColor','stroke-width':1.8,'stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'},svg('path',{d:'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7'})));
 }
 
 // Past Sphinx imports that still wait for review can be recorded as history (POST /api/runs/record-history): their
@@ -4685,24 +4713,27 @@ async function renderRun(id) {
   const from = queryParams().get('from');
   const back = from === 'perform' ? ['#/perform-qa', 'Perform QA'] : from === 'trends' ? [`#/trends?machine_id=${run.machine_id}&list=${run.assignment_id}`, 'Machine Trends'] : ['#/review', 'Review QA'];
   const backClick = from === 'trends' ? (e) => { if (history.state?.gatorqaFrom?.startsWith('#/trends')) { e.preventDefault(); history.back(); } } : null;
-  page(`${run.machine_name} · ${run.queue_name}`, shortDate(run.qa_date), [el("a",{class:"button",href:back[0],onclick:backClick},`Back to ${back[1]}`),el("button", { onclick: () => downloadQaReport(id).catch((err) => toast(err.message, true)) }, "Download PDF report"),
-    window.QAExcel?.supported(run)?el('button',{onclick:async()=>{try{const values={};for(const r of run.results){const key=QAExcel.keyOf(r),m=QAExcel.data().mapping.find(x=>x.key===key);if(!key||m?.formula)continue;values[key]=r.type==='boolean'?(r.value_num==null?null:r.value_num?'PASS':'FAIL'):r.type==='numeric'?r.value_num:r.value_text;}downloadWorkbookBlob(await QAExcel.exportFile(values,run.qa_date,run.performer_name||run.performer),run.qa_date);}catch(err){toast(err.message,true);}}},'Download Excel'):null,qaColumnsButton('review'),qaTrashButton(run)]);
-  const who = `${personName(run.performer_name, run.performer)}, ${run.performed_at.slice(11, 16)}`;
-  const facts = el("dl", { class: "result-card card" },
-    el("dt", {}, "Result"), el("dd", {}, chip(run.overall)),
-    el("dt", {}, "Performed by"), el("dd", {}, who, run.source === "sphinx" ? el("span", { class: "muted small" }, " · imported measurement file") : ""),
-    el("dt", {}, "Review"), el("dd", {}, reviewChip(run),
-      run.reviewed_by ? ` ${personName(run.reviewer_name, run.reviewer)}, ${run.reviewed_at.slice(0, 16).replace("T", " ")}` : ""),
-    // A run recorded as history keeps a therapist sign-off given before; the review card below is only for runs that ask for one.
-    run.therapist_approved_by && !run.therapist_approval_required ? [el("dt", {}, "Therapist review"),
-      el("dd", {}, `Signed by ${run.therapist_approver_name || 'therapist'} · ${run.therapist_approved_at.replace('T', ' ')}`)] : null,
-    run.comment ? [el("dt", {}, "Notes"), el("dd", { class: "pre" }, run.comment)] : null,
-    run.review_comment ? [el("dt", {}, "Review note"), el("dd", {}, run.review_comment)] : null);
-  app.append(facts);
-
-  if (run.trashed_at) app.append(el("p",{class:"card"},"This QA is in Trash. ",run.trash_reason||"Created in error"));
+  // A calm head (Brook, 2026-11-30: "much more simplified of a minimalist design", "it looks too busy"): the way back
+  // above the title, one line of when, who and how, one line of result and review; Download PDF, and the rest under More,
+  // each said in words.
+  const excel = window.QAExcel?.supported(run) ? async()=>{try{const values={};for(const r of run.results){const key=QAExcel.keyOf(r),m=QAExcel.data().mapping.find(x=>x.key===key);if(!key||m?.formula)continue;values[key]=r.type==='boolean'?(r.value_num==null?null:r.value_num?'PASS':'FAIL'):r.type==='numeric'?r.value_num:r.value_text;}downloadWorkbookBlob(await QAExcel.exportFile(values,run.qa_date,run.performer_name||run.performer),run.qa_date);}catch(err){toast(err.message,true);}} : null;
+  const performer = personName(run.performer_name, run.performer);
+  page(`${run.machine_name} · ${run.queue_name}`, `${shortDate(run.qa_date)} · ${run.performed_at.slice(11, 16)} · ${performer}${run.source === "sphinx" ? " · imported file" : ""}`,
+    [el("button", { type: "button", onclick: () => downloadQaReport(id).catch((err) => toast(err.message, true)) }, "Download PDF"),
+      actionMenu("More", [["Column Chooser", (event, at) => openQaColumnChooser("review", null, at), "Show, hide and move columns (or right-click a heading)"],
+        excel ? ["Download Excel", excel] : null,
+        canTrashQa(run) ? [run.trashed_at ? "Restore from Trash" : "Move to Trash", qaTrashAction(run)] : null])]);
+  app.querySelector(".page-head > div").prepend(el("a", { class: "page-back", href: back[0], onclick: backClick }, `← ${back[1]}`));
   const unanswered = run.results.filter(r => r.value_num == null && r.value_text == null);
-  if (unanswered.length) app.append(el('p', {class:'lead'}, `${unanswered.length} of ${run.results.length} tests unanswered. Submitted for review; missing results are not passes.`));
+  app.append(el("div", { class: "run-status" }, chip(run.overall), reviewChip(run),
+    run.reviewed_by ? el("span", { class: "muted small" }, `${personName(run.reviewer_name, run.reviewer)}, ${run.reviewed_at.slice(0, 16).replace("T", " ")}`) : null,
+    unanswered.length ? el("span", { class: "muted small", title: "Submitted for review; a missing result is not a pass." }, `${unanswered.length} of ${run.results.length} unanswered`) : null));
+  // What else the run says, only when it says it: a therapist sign-off given before (a run recorded as history keeps it;
+  // the review card below is for runs that ask for one), the notes, the review note.
+  const notes = [run.therapist_approved_by && !run.therapist_approval_required ? ["Therapist review", `Signed by ${run.therapist_approver_name || 'therapist'} · ${run.therapist_approved_at.replace('T', ' ')}`] : null,
+    run.comment ? ["Notes", run.comment] : null, run.review_comment ? ["Review note", run.review_comment] : null].filter(Boolean);
+  if (notes.length) app.append(el("dl", { class: "run-notes" }, notes.map(([k, v]) => [el("dt", {}, k), el("dd", { class: "pre" }, v)])));
+  if (run.trashed_at) app.append(el("p",{class:"card"},"This QA is in Trash. ",run.trash_reason||"Created in error"));
   await renderReviewMeasurements(run);
 
   if (!run.trashed_at && run.therapist_approval_required) {
@@ -4972,10 +5003,12 @@ function trendPlotPoints(points, delta = false) {
   });
 }
 
+// One quiet line when a value is left off the plot (Brook, 2026-11-30: "I don't need this explanation"); how it is
+// chosen is on hover.
 function trendExclusionNote(series, delta) {
   const count = series.reduce((n, item) => n + item.points.length - trendPlotPoints(item.points, delta).length, 0);
-  return count ? el('details', { class: 'small trend-exclusion-note' }, el('summary', {}, `${count} extreme ${count === 1 ? 'value' : 'values'} outside plot/fit`),
-    'Values more than 5 standard deviations from the other results in the same energy/axis are excluded from plotted lines, Y-axis bounds and least-squares fits. At least 5 results are required. Statistics and saved values retain all results; open Values and details to inspect them.') : null;
+  return count ? el('p', { class: 'small muted trend-exclusion-note', title: 'More than 5 standard deviations from the other results of the same series (at least 5 results). Left off the lines, the axis and the fit; counted in the statistics.' },
+    `${count} extreme ${count === 1 ? 'value' : 'values'} not plotted`) : null;
 }
 
 function trendPassCounts(points) {
@@ -5023,7 +5056,9 @@ function trendSummary(series, delta = false) {
     const color = item.colorIndex !== undefined ? `axis-${item.colorIndex}` : series.length > 1 ? `axis-${index}` : "single";
     const points = item.points.filter((p) => Number.isFinite(p.value) && Number.isFinite(delta ? asDeviation(p).dev : p.value));
     const values = points.map((p) => (delta ? asDeviation(p).dev : p.value));
-    const row = { label: item.label, color, n: values.length, baseline: fmt2(item.points.at(-1)?.expected), mean: "—", sd: "—", farthest: "—", date: "—", qa_date: null };
+    // Warning ± and Action ± as Perform QA shows them ("±0.5", "±2 %"; Brook, 2026-11-30), from the latest result.
+    const last = item.points.at(-1) || {}, limit = (v) => (v === null || v === undefined || v === "" || !Number.isFinite(Number(v)) ? "—" : `±${fmt(v)}${last.tol_mode === "percent" ? " %" : ""}`);
+    const row = { label: item.label, color, n: values.length, baseline: fmt2(last.expected), warn: limit(last.warn), action: limit(last.fail), mean: "—", sd: "—", farthest: "—", date: "—", qa_date: null };
     if (!values.length) return row;
     const st = seriesStats(values), far = points[st.outlier];
     return { ...row, mean: fmt2(st.mean, delta), sd: st.n > 1 ? fmt2(st.sd) : "—", farthest: fmt2(values[st.outlier], delta), date: day(far.qa_date), qa_date: far.qa_date };
@@ -5039,16 +5074,18 @@ function seriesNameWraps(name) {
 function trendSummaryTable(series, unit, delta = false, name = "") {
   const units = unit && unit !== "unitless" ? unit : "";
   const caption = `${delta ? "Δ " : ""}${name || "Trend"} summary${units ? ` (${units})` : ""}`;
-  const heads = [["Baseline", "Saved baseline of the latest result"], [delta ? "Mean Δ" : "Mean", delta ? "Mean Δ from each result's saved baseline" : "Mean of all results in the period"],
+  const heads = [["Baseline", "Saved baseline of the latest result"], ["Warning ±", "Warning limit saved with the latest result"], ["Action ±", "Action limit saved with the latest result"],
+    [delta ? "Mean Δ" : "Mean", delta ? "Mean Δ from each result's saved baseline" : "Mean of all results in the period"],
     ["SD", "Standard deviation of all results in the period"], ["Farthest from mean", "The result farthest from the mean"], ["Date", "Date of that result"]];
   // A named region that takes keyboard focus, so a table wider than a phone can be scrolled without a pointer.
   return el("div", { class: "trend-summary-wrap", role: "region", tabindex: "0", "aria-label": caption }, el("table", { class: "trend-summary" },
     el("caption", { class: "visually-hidden" }, caption),
     el("thead", {}, el("tr", {}, el("th", { scope: "col", class: "trend-summary-unit", "aria-label": units ? `Series (${units})` : "Series" }, units),
-      heads.map(([h, title], i) => el("th", { scope: "col", class: i < 4 ? "num" : "", title }, h)))),
+      heads.map(([h, title], i) => el("th", { scope: "col", class: i < heads.length - 1 ? "num" : "", title }, h)))),
     el("tbody", {}, trendSummary(series, delta).map((r) => el("tr", {},
       el("th", { scope: "row" }, el("span", { class: `key-swatch line ${r.color}`, "aria-hidden": "true" }), seriesNameWraps(r.label)),
-      el("td", { class: "num" }, r.baseline), el("td", { class: "num" }, r.mean), el("td", { class: "num" }, r.sd),
+      el("td", { class: "num" }, r.baseline), el("td", { class: "num trend-limit" }, r.warn), el("td", { class: "num trend-limit" }, r.action),
+      el("td", { class: "num" }, r.mean), el("td", { class: "num" }, r.sd),
       el("td", { class: "num" }, r.farthest), el("td", { title: r.qa_date ? shortDate(r.qa_date) : null }, r.date))))));
 }
 
@@ -5205,19 +5242,23 @@ function drawSeries(series, unit, { small = false, compact = false, delta = fals
     return { d: p.qa_date, w: p.warn === null ? null : bandValue(p, "warn", 1) - p.expected, f: p.fail === null ? null : bandValue(p, "fail", 1) - p.expected, c: p.expected };
   }).filter((b) => b.c !== null && b.c !== undefined).map((b) => (bands ? b : { ...b, w: null, f: null }));
 
-  // The axis takes in the results and the limits that are drawn: out to Action (Warning where there is no Action
-  // limit) on both sides, then the same tenth of the span beyond. So the green band and the orange strips are whole and
-  // sit at the same height on every chart (Brook, 2026-11-25: "more consistent margins for the warning and error axis
-  // levels"); a result beyond the limits stretches it further.
+  // The axis spans twice the Action limit on each side of the reference (twice Warning where there is no Action):
+  // Brook, 2026-11-30: "if the action level is +/- 1 mm, the y axis default should be +/- 2 mm". So the bands sit at the
+  // same height on every chart; only a result beyond that stretches it, with a little room beyond the result. A chart
+  // without limits takes in its results, with a tenth of their span beyond.
   const values = series.flatMap((s) => s.points.map(val));
   for (const f of fits) if (f && prediction) values.push(f.end);
-  for (const b of ref) for (const k of ["w", "f"]) if (b[k] !== null && b[k] !== undefined) values.push(b.c + b[k], b.c - b[k]);
-  let lo = Math.min(...values), hi = Math.max(...values);
-  if (lo === hi) {
-    const pad = Math.abs(lo) * 0.05 || (ref[0] && ref[0].w) || 1;
-    lo -= pad; hi += pad;
+  const edges = [];
+  for (const b of ref) { const k = b.f ?? b.w; if (k !== null && k !== undefined && Number.isFinite(k)) edges.push(b.c - 2 * Math.abs(k), b.c + 2 * Math.abs(k)); }
+  let lo, hi;
+  if (edges.length && Math.max(...edges) > Math.min(...edges)) {
+    lo = Math.min(...edges); hi = Math.max(...edges);
+    const dlo = values.length ? Math.min(...values) : lo, dhi = values.length ? Math.max(...values) : hi, room = (Math.max(hi, dhi) - Math.min(lo, dlo)) * 0.05;
+    if (dlo < lo) lo = dlo - room;
+    if (dhi > hi) hi = dhi + room;
   } else {
-    const pad = (hi - lo) * 0.1;
+    lo = Math.min(...values); hi = Math.max(...values);
+    const pad = lo === hi ? Math.abs(lo) * 0.05 || 1 : (hi - lo) * 0.1;
     lo -= pad; hi += pad;
   }
   // Two-decimal tick labels need a span of at least 0.04 so no two ticks print the same.
@@ -5497,8 +5538,11 @@ function renderTrendDetail(group, range, assignments=[]) {
     const title=`${byRun.size>100?'Latest 100 runs':'Values'}${axis?` · ${yAxisLabel(members.map(m=>m.name)).replace(/\s+[XY]$/,'')} ${axis}`:''}`;
     // A long values table starts closed; opened, it opens again when this page is drawn again (Back from a run).
     const key=`values|${members.map(m=>m.test_id).join(',')}`;
+    // Its values as a CSV file: every result of the period, not only the 100 shown (the page's Export CSV, for these tests).
+    const exportValues=el('button',{type:'button',class:'small trend-values-export',title:'Download these values as a CSV file',onclick:(event)=>{event.preventDefault();event.stopPropagation();
+      const tools=app.querySelector('.trend-file-tools');if(tools?.qaExport)tools.qaExport(exportValues,members.map(m=>String(m.test_id)));}},'Export CSV');
     const card=el('details',{class:'card',open:rows.length<=20||openTrendGroups.has(key)},
-      el('summary',{},title),
+      el('summary',{},title,exportValues),
       table(['QA date','Source QA list',...members.map(m=>(axis?energyOf(m):m.axis)||'Value')],valueRows));
     card.addEventListener('toggle',()=>{if(card.open)openTrendGroups.add(key);else openTrendGroups.delete(key);});
     app.append(card);
@@ -5648,14 +5692,16 @@ function trendFileTools(machine, lists, listId, range, testIds, importListId = l
         summary.skipped.length ? el('details', {}, el('summary', {}, 'Skipped files'), el('ul', {class:'small'}, summary.skipped.map(x=>el('li',{},`${x.file}: ${x.reason}`)))) : null), async()=>{}, 'Done');
     } finally { refreshStatus(); }
   };
-  const exportButton = el('button', { type: 'button', class: 'trend-export', onclick: async () => {
-    exportButton.disabled = true;
+  // Export CSV: the list on screen, or the tests a values table shows (`ids`; Brook, 2026-11-30: "I should be able to
+  // export values as well for machine trends").
+  const exportCsv = async (button, ids = testIds) => {
+    button.disabled = true;
     try {
       // Read permissions while the export button still has browser user activation.
       if (exportHandle && await exportHandle.queryPermission({ mode: 'readwrite' }) !== 'granted' && await exportHandle.requestPermission({ mode: 'readwrite' }) !== 'granted') throw new Error('Allow the export folder or select Use Downloads in Folder settings.');
       const targets = lists.filter((a) => String(a.id) === String(listId));   // the one list on screen
       const [templates, { histories }] = await Promise.all([Promise.all(targets.map((a) => api('GET', `/api/assignments/${a.id}/template`))), machineHistory(machine.id, { from: rangeStart(range) })]);
-      const rows = trendCsvRows(machine, templates, histories, range, testIds);
+      const rows = trendCsvRows(machine, templates, histories, range, ids);
       if (rows.length < 2) return toast('No numeric results in the selected list and period.');
       const csv = rows.map((row) => row.map(trendCsvCell).join(',')).join('\r\n');
       const stamp = new Date().toISOString().replace(/[:.]/g, '-');
@@ -5663,10 +5709,11 @@ function trendFileTools(machine, lists, listId, range, testIds, importListId = l
       const where = await saveTrendCsv(machine.id, filename, csv, exportHandle);
       toast(`Exported ${rows.length - 1} results to ${where}`);
     } catch (err) { if (err.name !== 'AbortError') toast(err.message, true); }
-    finally { exportButton.disabled = false; }
-  } }, 'Export CSV');
+    finally { button.disabled = false; }
+  };
+  const exportButton = el('button', { type: 'button', class: 'trend-export', onclick: () => exportCsv(exportButton) }, 'Export CSV');
   refreshStatus();
-  return el('div', { class: 'row trend-file-tools' },
+  const tools = el('div', { class: 'row trend-file-tools' },
     can('perform') && browserFolders() ? el('button', { type: 'button', disabled: !lists.length, onclick: async () => {
       try {
         if (window.localApi && 'showDirectoryPicker' in window) {
@@ -5681,6 +5728,8 @@ function trendFileTools(machine, lists, listId, range, testIds, importListId = l
       } catch (err) { if (err.name !== 'AbortError') toast(err.message, true); }
     } }, 'Import Folder') : null,
     exportButton);
+  tools.qaExport = exportCsv;   // a values table's own Export CSV (renderTrendDetail)
+  return tools;
 }
 
 function trendPattern(points) {

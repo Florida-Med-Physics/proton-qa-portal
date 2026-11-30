@@ -25,7 +25,7 @@ function el(tag, props, ...kids) {
   return node;
 }
 const opened = [];
-const context = { el, infoPopup: (content, label) => { opened.push({ content, label }); return el('button', { 'aria-label': label }, 'ⓘ'); },
+const context = { el, infoPopup: (content, label, words, heading) => { opened.push({ content, label, heading }); return el('button', { 'aria-label': label }, 'ⓘ'); },
   QADerived: { read: (d) => (/\[derived: /.test(d || '') ? {} : null), encode: (d) => d }, derivedExplanation: () => null, qaStepLabel: () => null, qaDisplayName: (item) => item.name };
 vm.createContext(context);
 for (const part of [between('const TYPE_LABELS', '\n'), between('// Directions are shown with the test', 'function infoDisclosure('), between('function testDetailsButton(', 'function qaColgroup('),
@@ -108,9 +108,10 @@ assert.equal(testDetailsButton({ name: 'Plain', type: 'numeric', description: 'T
 assert.ok(testDetailsButton({ name: 'Output', type: 'numeric', description: 'Template 1.01.\nReference: TG-224, Dosimetry: output < 3 %' }, [], new Map()), 'a reference alone opens a details box');
 assert.deepEqual([last().props.class, last().text], ['qa-reference', 'ReferenceTG-224, Dosimetry: output < 3 %']);
 testDetailsButton({ name: 'Output', type: 'numeric', description: 'Template 1.01. Read the gauge.\nReference: TG-142' }, [], new Map());
-assert.deepEqual(opened.at(-1).content.kids.map((k) => k.props.class || k.tag), ['strong', 'directions pre', 'qa-reference'], 'the name, the directions, then the reference');
+assert.deepEqual(opened.at(-1).content.kids.map((k) => k.props.class || k.tag), ['pre qa-info-text', 'qa-reference'], 'the directions as plain lines, then the reference');
+assert.equal(opened.at(-1).heading, 'Output', 'the name is the heading (with its number when it has one)');
 testDetailsButton({ name: 'Check', type: 'boolean', description: 'Template 1.01. Look.\nReference: TG-224', steps: [{ name: 'First do this.', description: '' }] }, [], new Map());
-assert.deepEqual(opened.at(-1).content.kids.map((k) => k.props.class || k.tag), ['strong', 'qa-steps', 'qa-reference'], 'after the steps');
+assert.deepEqual(opened.at(-1).content.kids.map((k) => k.props.class || k.tag), ['qa-steps', 'qa-reference'], 'after the steps');
 const axes = ['X', 'Y', 'Z'].map((a) => ({ name: `Offset ${a} [cm]`, type: 'numeric', description: 'Template 2.02.\nReference: TG-224, Mechanical: laser position accuracy 0.2 cm' }));
 assert.ok(performDirections(axes[0], 'Offset [cm]', axes));
 assert.equal(last().text, 'ReferenceTG-224, Mechanical: laser position accuracy 0.2 cm', 'said once for the block');

@@ -128,7 +128,7 @@ const keys = (cols) => J(cols.map((c) => c.key));
   assert.equal(context.qaDisplayName({ type: 'boolean', category: 'HDR treatment-day QA', name: 'Video system operational' }), 'Video system', 'HDR names as before');
   // The instruction itself stays one click away: the details box of a labelled step carries the full name.
   assert.match(between('function testDetailsButton(', 'function qaColgroup('), /const step=!calculation&&!!qaStepLabel\(item\);/);
-  assert.match(between('function testDetailsButton(', 'function qaColgroup('), /el\(step\?'p':'strong',\{class:step\?'qa-step-text':null\},item\.name\)/);
+  assert.match(between('function testDetailsButton(', 'function qaColgroup('), /step\?el\('p',\{class:'qa-step-text'\},item\.name\):null/);
 }
 
 console.log('QA columns: Baseline, Measured, Unit, Warning ±, Action ±, Result by default; History off on the QA form; a choice per person and page that survives odd storage; a column added since goes after the one it follows; shared rows keep their columns together; PBS step labels match the seed list.');

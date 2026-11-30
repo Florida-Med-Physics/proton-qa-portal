@@ -54,11 +54,11 @@ const base = process.env.PORTAL_TEST_URL || 'http://127.0.0.1:8791/';
     assert.equal(await p.locator('.measure-table tr.hist-dates:visible').count(), 0);
     assert.equal(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false, 'nothing scrolls sideways');
 
-    // 2. Instructions are one click away, not on the page: the protocol, a group's directions, a step's instruction.
+    // 2. Instructions are one click away, not on the page: a group's directions, a step's instruction. No Protocol button
+    // (Brook, 2026-11-30).
     assert.equal(await p.locator('.card.instructions').count(), 0);
     assert.equal(await p.locator('.measure-title .qa-sub').count(), 0);
-    await p.getByRole('button', { name: 'Protocol', exact: true }).click();
-    assert.match(await dialog.textContent(), /Protocol/); await dialog.getByRole('button', { name: 'Close', exact: true }).click();
+    assert.equal(await p.getByRole('button', { name: 'Protocol', exact: true }).count(), 0);
     const instruction = 'Acquire another kV/kV image to verify BB alignment at the isocenter. Manually realign if needed.';
     const step = p.locator('tr[data-qa-entry]', { has: p.getByRole('button', { name: `${instruction}: pass`, exact: true }) });
     assert.equal(await step.locator('.qa-label strong').textContent(), 'Verify BB alignment with another kV/kV');
@@ -200,8 +200,12 @@ const base = process.env.PORTAL_TEST_URL || 'http://127.0.0.1:8791/';
     const run = await p.evaluate(async (id) => (await api('POST', `/api/assignments/${id}/runs`, { results: [] })).id, list);
     await open(`#/runs/${run}`);
     assert.deepEqual(await headings(), ['#', 'Test', 'Baseline', 'Measured', 'Unit', 'Warning ±', 'Action ±', 'Result', 'History', 'Note', 'Trend']);
-    assert.equal(await chooser.count(), 1);
-    await columns(async () => { await tick('Trend').uncheck(); });
+    // On a saved run the Column Chooser is an item of the head's More menu (Brook, 2026-11-30: a calmer head).
+    assert.equal(await chooser.count(), 0);
+    await p.locator('.page-head .action-menu > summary').click();
+    await p.getByRole('menuitem', { name: 'Column Chooser', exact: true }).click(); await box.waitFor();
+    await tick('Trend').uncheck();
+    await box.getByRole('button', { name: 'Close', exact: true }).click(); await box.waitFor({ state: 'detached' }); await p.waitForTimeout(150);
     assert.deepEqual(await headings(), ['#', 'Test', 'Baseline', 'Measured', 'Unit', 'Warning ±', 'Action ±', 'Result', 'History', 'Note']);
     // Reset: the page's own columns again.
     await open(`#/perform/${list}`);
@@ -327,6 +331,6 @@ const base = process.env.PORTAL_TEST_URL || 'http://127.0.0.1:8791/';
     assert.ok((await dialog.textContent()).includes(instruction), 'on a phone the label opens the instruction'); await dialog.getByRole('button', { name: 'Close', exact: true }).click();
 
     assert.deepEqual(errors, []);
-    console.log('QA columns on the page: the default order with Warning ± and Action ±, without History; one names row per section, and again under closed tables; instructions behind ⓘ and Protocol; the Column Chooser is a small window (its button or a right-click on a heading) that is the headings row of the table itself with a tick under each column and no arrows: it shows, hides, moves by dragging a heading or with ← →, takes headings dragged in, keeps what was typed and is remembered per page; the limit columns give way where there is no room; a heading dragged left or right moves its column on every table; Reset; phone cards unchanged.');
+    console.log('QA columns on the page: the default order with Warning ± and Action ±, without History; one names row per section, and again under closed tables; instructions behind ⓘ, no Protocol button; the Column Chooser is a small window (its button or a right-click on a heading) that is the headings row of the table itself with a tick under each column and no arrows: it shows, hides, moves by dragging a heading or with ← →, takes headings dragged in, keeps what was typed and is remembered per page; the limit columns give way where there is no room; a heading dragged left or right moves its column on every table; Reset; phone cards unchanged.');
   } finally { await browser.close(); }
 })().catch((error) => { console.error(error); process.exit(1); });

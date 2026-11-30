@@ -24,7 +24,7 @@ function el(tag, props, ...kids) {
   return node;
 }
 const opened = [];
-const context = { el, infoPopup: (content, label) => { opened.push({ content, label }); return el('button', { 'aria-label': label }, 'ⓘ'); },
+const context = { el, infoPopup: (content, label, words, heading) => { opened.push({ content, label, heading }); return el('button', { 'aria-label': label }, 'ⓘ'); },
   QADerived: { read: () => null, encode: (d) => d }, derivedExplanation: () => null, qaStepLabel: () => null, qaDisplayName: (item) => item.name };
 vm.createContext(context);
 for (const part of [between('const TYPE_LABELS', '\n'), between('// Directions are shown with the test', 'function infoDisclosure('), between('function testDetailsButton(', 'function qaColgroup('),
@@ -181,23 +181,25 @@ assert.equal(testDetailsButton(list[2], list, numbers), null);
 assert.equal(performDirections(list[2], 'Temperature'), null);
 const steps = [list[3], list[6]];
 assert.ok(testDetailsButton({ ...list[2], steps }, list, numbers));
-assert.deepEqual(opened.at(-1).content.kids.map((k) => k.tag), ['strong', 'ol']);
-assert.deepEqual(opened.at(-1).content.kids[1].kids.map((li) => li.text), ['Launch the software.', 'Retract the panel.']);
+assert.deepEqual(opened.at(-1).content.kids.map((k) => k.tag), ['ol']);
+assert.deepEqual(opened.at(-1).content.kids[0].kids.map((li) => li.text), ['Launch the software.', 'Retract the panel.']);
 // What the test itself says is the last step of the same list: one list, no Directions box beside it.
 assert.ok(testDetailsButton({ ...list[2], steps, description: `${list[2].description} Read the probe.` }, list, numbers));
-assert.deepEqual(opened.at(-1).content.kids.map((k) => k.tag), ['strong', 'ol']);
-assert.deepEqual(opened.at(-1).content.kids[1].kids.map((li) => li.text), ['Launch the software.', 'Retract the panel.', 'Read the probe.']);
-assert.equal(opened.at(-1).content.kids[1].kids[2].props.class, 'qa-step-own');
+assert.deepEqual(opened.at(-1).content.kids.map((k) => k.tag), ['ol']);
+assert.deepEqual(opened.at(-1).content.kids[0].kids.map((li) => li.text), ['Launch the software.', 'Retract the panel.', 'Read the probe.']);
+assert.equal(opened.at(-1).content.kids[0].kids[2].props.class, 'qa-step-own');
 assert.ok(performDirections({ ...list[2], steps }, 'Offset [cm]'));
-assert.deepEqual(opened.at(-1).content.kids.map((k) => k.tag), ['strong', 'ol']);
-assert.equal(opened.at(-1).content.kids[0].text, 'Offset [cm]');
+assert.deepEqual(opened.at(-1).content.kids.map((k) => k.tag), ['ol']);
+assert.equal(opened.at(-1).heading, 'Offset [cm]', 'the group name is the heading');
 assert.ok(performDirections({ ...list[2], steps, description: `${list[2].description} Record the vector only.` }, 'Offset [cm]'));
-assert.deepEqual(opened.at(-1).content.kids.map((k) => k.tag), ['strong', 'ol']);
-assert.deepEqual(opened.at(-1).content.kids[1].kids.map((li) => li.text), ['Launch the software.', 'Retract the panel.', 'Record the vector only.']);
-// Without directions above it, a test's own Directions are shown as before.
-assert.ok(performDirections({ ...list[2], description: `${list[2].description} Record the vector only.` }, 'Offset [cm]'));
-assert.deepEqual(opened.at(-1).content.kids.map((k) => k.tag), ['strong', 'div']);
-assert.equal(opened.at(-1).content.kids[1].props.class, 'directions pre');
+assert.deepEqual(opened.at(-1).content.kids.map((k) => k.tag), ['ol']);
+assert.deepEqual(opened.at(-1).content.kids[0].kids.map((li) => li.text), ['Launch the software.', 'Retract the panel.', 'Record the vector only.']);
+// Without directions above it, a test's own directions are its window's plain lines (no Directions box; Brook,
+// 2026-11-30), under its name and number as the heading.
+assert.ok(performDirections({ ...list[2], description: `${list[2].description} Record the vector only.` }, 'Offset [cm]', undefined, '2.02'));
+assert.deepEqual(opened.at(-1).content.kids.map((k) => k.tag), ['p']);
+assert.equal(opened.at(-1).content.kids[0].props.class, 'pre qa-info-text');
+assert.equal(opened.at(-1).heading, '2.02 Offset [cm]');
 
 // 5. The QA form: a direction for the test below waits for that test (item.steps); one for the section, or one with no
 // test below it in its section, goes to the section's ⓘ; none is a row or part of the history request. In a group the

@@ -116,7 +116,7 @@ const LASERS = 'Visually check that the room lasers align with the BB; offset mu
     // One list: the steps above the test, then the test's own instruction as the last step.
     await lasers.getByRole('button', { name: 'Test details', exact: true }).click();
     assert.deepEqual(await dialog.locator('ol.qa-steps > li').allTextContents(), [...BEFORE_LASERS, LASERS]);
-    assert.equal(await dialog.locator('strong').first().textContent(), 'Room lasers align with BB (offset < 0.2 cm)');
+    assert.equal(await dialog.locator('h2').textContent(), '2.01 Room lasers align with BB (offset < 0.2 cm)', 'the window says the test number and name (Brook, 2026-11-30)');
     assert.equal(await dialog.locator('.qa-step-text, .directions').count(), 0, 'no instruction or Directions box beside the list');
     await dialog.getByRole('button', { name: 'Close', exact: true }).click();
     // Above a group (X / Y / Z): its steps are behind the ⓘ beside the group's name, in the list's order, not on a row.
@@ -135,7 +135,7 @@ const LASERS = 'Visually check that the room lasers align with the BB; offset mu
     assert.deepEqual(await axes(offset), ['X', 'Y', 'Z', '3D']);
     await offset.locator('.qa-line-head').getByRole('button', { name: 'Test details', exact: true }).click();
     assert.deepEqual(await dialog.locator('ol.qa-steps > li').allTextContents(), BEFORE_OFFSET);
-    assert.match(await dialog.locator('strong').first().textContent(), /^Mechanical-to-kV\/kV Isocenter \[cm\]$/);
+    assert.equal(await dialog.locator('h2').textContent(), '2.02 Mechanical-to-kV/kV Isocenter [cm]');
     await dialog.getByRole('button', { name: 'Close', exact: true }).click();
     // The next block follows at once: the four steps between the two blocks are its instructions, ahead of its own.
     const cbct = group('Mechanical-to-CBCT Correction Vector');
