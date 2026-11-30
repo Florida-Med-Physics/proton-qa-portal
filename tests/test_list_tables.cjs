@@ -56,5 +56,5 @@ const monthly = seed.templates.find((t) => t.name === withTables[0]).checks.filt
 const blocks = {};
 for (const c of monthly) { const p = listMeasureParts(c.name); (blocks[p.block] = blocks[p.block] || { rows: new Set(), columns: new Set() }).rows.add(p.rowLabel); blocks[p.block].columns.add(p.column); }
 assert.deepEqual(Object.fromEntries(Object.entries(blocks).map(([name, b]) => [name, [b.rows.size, [...b.columns]]])), {
-  'XRV ISO difference': [4, ['']], Output: [8, ['charge', 'dose']], 'Range R90 (Zebra)': [17, ['']], 'Spot QA': [6, ['position deviation', 'σx', 'σy', 'skewness']] });
-console.log('A list\'s own repeated measurements parse into tables: range and XRV a value per row, output and spot QA a column per value, both gantry angles in one table; Sphinx fields untouched.');
+  'XRV ISO difference': [4, ['']], Output: [8, ['charge', 'dose']], 'Range R90 (Zebra)': [17, ['']] });   // (the spots are the daily's Sphinx readings since 2026-11-30)
+console.log('A list\'s own repeated measurements parse into tables: range and XRV a value per row, output a column per value, both gantry angles in one table; Sphinx fields untouched.');

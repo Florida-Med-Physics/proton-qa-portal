@@ -228,8 +228,11 @@ These were stated directly (2026-10-22) and override older notes. Check every ch
   row), Sphinx Measurements 4, Final safety checks 5, built in and on the live site (2026-11-30, on Brook's yes: 75 tests'
   text and the list's order only; backup `~/Documents/gatorqa-backups/2026-11-30-live-before-equipment-section.ddb-items.json`). Asked for, not built
   yet: images dropped into directions; a PDF per test (both need file storage behind the API); XRV and Zebra Excel
-  readers and the monthly Sphinx spot reader (each needs a sample file and how its numbers map); a CT monthly list
-  (Brook is sending an Excel sheet for it; the CT 1&2 procedure and Brent's CT3 notes are in his Downloads).
+  readers (each needs a sample file and how its numbers map); a CT monthly list
+  (Brook is sending an Excel sheet for it; the CT 1&2 procedure and Brent's CT3 notes are in his Downloads). Equipment is
+  Setup QA's first section (`equipmentCards`; "its own section and pretty high up"). The proton monthly's spot
+  characteristics are the daily's 42 Sphinx readings ("For the sphinx, just assume its the same as the daily"; "Yes, same
+  as daily"), one Sphinx file per run, replacing the worksheet's 24 G0 / G90 spot cells.
 - **Machine Trends (Brook, 2026-11-04):** one QA list at a time (the one with the most runs in the period unless a
   link names one); numbers to 2 decimal places; distal depth and spot position first under "Key checks"; spot
   position as X and Y panels in Δ from each result's baseline. Machine Trends and its CSV export load the period in

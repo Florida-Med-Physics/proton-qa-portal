@@ -136,7 +136,7 @@ const FROM = {
 };
 assert.ok(department.includes('Completing TG-224'));
 for (const [, [note]] of Object.entries(FROM)) assert.ok(department.includes(note), `the department's note: ${note}`);
-assert.deepEqual(seed.templates.filter((t) => t.checks.some((c) => referenceOf(c.description))).map((t) => t.name), ['PBS DailyQA Template - Sphinx']);
+assert.deepEqual(seed.templates.filter((t) => t.checks.some((c) => referenceOf(c.description))).map((t) => t.name), ['PBS DailyQA Template - Sphinx', 'Monthly QA template – Proton gantry (TG-224)']);   // (the monthly's spot readings are the daily's, references and all, since 2026-11-30)
 const referenced = checks('PBS DailyQA Template - Sphinx').filter((c) => referenceOf(c.description));
 assert.equal(referenced.length, 26);
 for (const c of referenced) {

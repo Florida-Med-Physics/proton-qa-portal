@@ -853,7 +853,7 @@ async function renderSetup() {
         toast("Machine added. Choose the QA lists it runs.");
         location.hash = `#/machines/${machine.id}`;
       }, "Add machine") }, "Add machine")] : []);
-  const [queues, machines, all] = await apiBatch(["/api/queues", "/api/machines", "/api/assignments"]);
+  const [queues, machines, all, tests] = await apiBatch(["/api/queues", "/api/machines", "/api/assignments", "/api/tests"]);
   const schedules = machines.flatMap((m) => machineSchedules(all, m.id));
   const setActive = async (a, active) => {
     try {
@@ -869,6 +869,12 @@ async function renderSetup() {
   const lists = queues.filter((q) => q.active);
   const schedulesOf = (q) => schedules.filter((a) => a.queue_id === q.id);
   const machineOf = (a) => machines.find((m) => m.id === a.machine_id) || {};
+  // Equipment, its own section and first (Brook, 2026-11-30: "it should be its own section and pretty high up"): the
+  // chambers and electrometers, and the values each fills on a QA form.
+  const equipment = el("div", { class: "setup-equipment" });
+  app.append(el("h2", { class: "section-head" }, "Equipment"), equipment);
+  equipmentCards(equipment, tests, queues);
+
   app.append(el("p", { class: "lead" }, `${queues.length} QA Template ${queues.length === 1 ? "List" : "Lists"}. `,
     el("span", { class: "muted small" }, "Each list is one list, shared by every machine it is scheduled on. A value that differs on one machine is set on that machine's schedule.")));
 
@@ -1013,7 +1019,6 @@ async function renderSetup() {
 
 
   app.append(el("h2", { class: "section-head" }, "More"), el("p", { class: "row" },
-    el("a", { class: "button small", href: "#/equipment" }, "Equipment"),
     el("a", { class: "button small", href: "#/machines" }, "Manage machines"),
     el("a", { class: "button small", href: "#/tests" }, "All tests"),
     can("manage_users") ? el("a", { class: "button small", href: "#/users" }, "People") : null,
@@ -1092,10 +1097,15 @@ function equipmentConnection(group, selection, filled) {
 }
 
 async function renderEquipment() {
-  const editable = can("configure");
   page("Equipment", "The devices QA lists choose from. When one is chosen on a QA form, its values fill their tests; they are not typed there.",
     [el("a", { class: "button", href: "#/setup" }, "Back")]);
   const [tests, queues] = await apiBatch(["/api/tests", "/api/queues"]);
+  equipmentCards(app, tests, queues);
+}
+// The cards of the Equipment page, also a section of Setup QA (Brook, 2026-11-30: "Equipment … should be its own section
+// and pretty high up"): one per kind of device, put into `into`.
+function equipmentCards(into, tests, queues) {
+  const editable = can("configure");
   const live = new Set(queues.filter((q) => q.active).map((q) => q.id));
   const listed = tests.filter((t) => t.active !== 0 && (t.owner_queue_id === null || t.owner_queue_id === undefined || live.has(t.owner_queue_id)));
   const listName = (t) => t.owner_name || (queues.find((q) => q.id === t.owner_queue_id) || {}).name || "";
@@ -1144,7 +1154,7 @@ async function renderEquipment() {
       group.selections.length && !devices.length ? el("p", { class: "muted" }, `No ${group.many.toLowerCase()} yet.`) : null,
       used.length ? el("p", { class: "muted small" }, `Chosen on: ${used.join(" · ")}`) : null,
       editable && group.selections.length ? el("div", { class: "row" }, save, status) : null);
-    app.append(card);
+    into.append(card);
   }
 }
 
@@ -3206,10 +3216,13 @@ async function renderPerform(assignmentId) {
     }
     // Fold away sections where everything passed so only what needs attention stays open.
     for (const s of sections) s.box.open = !s.settled();
+    // A list with a Sphinx section keeps the measurements it names and leaves the rest of the file, as the daily does (the
+    // server already leaves them out for it); another list may add what the file has and it lacks.
+    const missing = sections.some((s) => /\bsphinx\b/i.test(s.section)) ? [] : p.unmatched;
     sphinxInfo.replaceChildren(el("div", {},
       el('div',{class:'import-summary'},el('strong',{},'Measurements imported'),el('div',{},p.filename),el('div',{},`Report date: ${p.qa_date} · ${p.matched.length} values filled`),importRemaining),
       p.duplicate_run ? el("div", { class: "error" }, "This file is already recorded as ", el("a", { href: `#/runs/${p.duplicate_run}` }, `run #${p.duplicate_run}`), ".") : null,
-      p.unmatched.length ? el("div", { class: "row" }, `${p.unmatched.length} values in the file are not in this list.`,
+      missing.length ? el("div", { class: "row" }, `${missing.length} values in the file are not in this list.`,
         can("configure") ? el("button", { onclick: async () => {
           try {
             const r = await api("POST", `/api/assignments/${assignmentId}/sphinx/tests`, { file: state.sphinxFile });
@@ -3267,7 +3280,9 @@ async function renderPerform(assignmentId) {
   };
   const autoLine = t.assignment.import_folder && browserFolders() ? el("div") : null;
   if (window.QAExcel?.supported(t)) app.append(monthlyWorkbookTools(t, inputs, qaDate));
-  const sphinxSection=sections.find(section=>/sphinx measurements/i.test(section.section))||null;
+  // The section a Sphinx file fills: the daily's Sphinx Measurements, the monthly's Spot Characteristics / Sphinx (Brook,
+  // 2026-11-30: "For the sphinx, just assume its the same as the daily").
+  const sphinxSection=sections.find(section=>/\bsphinx\b/i.test(section.section))||null;
   // One row: what the import does, and how a Sphinx report is read, open from its ⓘ.
   const importHelp=infoPopup(el('div',{},
     el('p',{},QAHdrDaily.supported(t)?'Import the HDR Daily QA PDF and review its values.':'Choose a report to fill matching measurements. Any remaining tests can be completed below.'),
