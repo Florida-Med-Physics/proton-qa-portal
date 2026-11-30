@@ -242,20 +242,16 @@ const base = process.env.PORTAL_TEST_URL || 'http://127.0.0.1:8791/';
     // 11. The monthly form at four widths.
     await widths(p, 'proton monthly', 'Couch trueness (vertical sag) [mm]');
 
-    // 12. The Perform QA list: one short line per list, its schedule on the line of its name.
+    // 12. The Perform QA list: one short line per list, in few words (Brook, 2026-11-30: "This just looks too messy with too
+    // many words"): the list's name alone on its line; its full name and schedule on hover.
     await p.evaluate(() => { location.hash = '#/perform-qa'; }); await p.waitForSelector('td.list-cell'); await p.waitForTimeout(400);
     const toRun = await p.locator('td.list-cell').evaluateAll((listed) => listed.map((cell) => {
-      const name = cell.querySelector('.list-name'), schedule = name.querySelector('.muted.small'), words = document.createRange();
-      words.selectNode([...name.childNodes].find((n) => n.nodeType === 3));   // the name itself, without its schedule
-      const title = words.getBoundingClientRect(), s = schedule && schedule.getBoundingClientRect();
-      return { list: words.toString(), tall: Math.round(cell.parentElement.getBoundingClientRect().height * 10) / 10, schedule: schedule ? schedule.textContent : null,
-        sameLine: !s || (s.width > 0 && s.left >= title.right - 1 && Math.abs((s.top + s.bottom) - (title.top + title.bottom)) / 2 <= 4) };
+      const name = cell.querySelector('.list-name');
+      return { list: name.textContent, title: name.getAttribute('title') || '', tall: Math.round(cell.parentElement.getBoundingClientRect().height * 10) / 10, schedule: !!name.querySelector('.muted.small') };
     }));
-    assert.ok(toRun.length >= 10 && toRun.filter((r) => r.schedule).length >= 5, `${toRun.length} lists to run, ${toRun.filter((r) => r.schedule).length} with a schedule to say`);
-    for (const r of toRun) {
-      fits(r.tall <= 44, `Perform QA list, 1600 px: the row of ${r.list} is ${r.tall} px tall (44 px at most)`);
-      fits(r.sameLine, `Perform QA list, 1600 px: the schedule of ${r.list} (${r.schedule}) is not on the line of its name`);
-    }
+    assert.ok(toRun.length >= 10 && toRun.every((r) => !r.schedule), `${toRun.length} lists to run, none with its schedule on its line`);
+    assert.ok(toRun.filter((r) => / · /.test(r.title)).length >= 5, 'the full name and schedule on hover');
+    for (const r of toRun) fits(r.tall <= 44, `Perform QA list, 1600 px: the row of ${r.list} is ${r.tall} px tall (44 px at most)`);
     assert.equal(await sideways(p), 0);
 
     // 13. A tablet opens a form in a window 1000 px wide (not one narrowed to it): the limit columns have no room

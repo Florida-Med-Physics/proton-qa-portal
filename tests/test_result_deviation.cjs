@@ -67,7 +67,7 @@ assert.deepEqual(typeInto({ type: 'boolean', name: 'Interlock', unit: '', limits
 // (Baseline, Measured, Result in that order since 2026-11-19, the limits in columns of their own, Warning ± and Action ±,
 // since 2026-11-26; a person may reorder and hide them: tests/test_qa_columns.cjs).
 const columns = Array.from(vm.runInContext('QA_COLUMNS', context));   // a plain array of this realm, so it compares with the ones built here
-assert.deepEqual(Array.from(context.qaHeaders(), (th) => th.text), ['#', 'Test', 'Baseline', 'Measured', 'Unit', 'Warning ±', 'Action ±', 'Result', 'History', 'Note', 'Trend']);
+assert.deepEqual(Array.from(context.qaHeaders(), (th) => th.text), ['#', 'Test', 'Baseline', 'Measured', 'Unit', 'Warning ±', 'Action ±', 'Result', 'Directions', 'History', 'Note', 'Trend']);   // (Directions: off until chosen)
 assert.deepEqual(Array.from(context.qaHeaders('Energy'), (th) => [th.props['data-col'], th.props.title]).slice(0, 3), [['n', '#'], ['test', 'Energy'], ['baseline', 'Baseline']]);
 const perform = between('async function renderPerform(', 'function importSphinxDialog(');
 const review = between('async function renderReviewMeasurements(', 'async function renderRun(');
@@ -86,10 +86,10 @@ assert.deepEqual(datesRow.kids.filter((th) => th.props.class === 'history-cell')
 // A saved run: the chip, then the bracket; the chip also carries the Δ as its title (a line of tests shows PASS alone).
 assert.match(review, /const deviation=r\.type==='numeric'&&!missing\?deviationText\(r\.value_num,limits,unit\):null,verdict=chip\(r\.status\);\s*if\(deviation\)verdict\.title=deviation\.textContent;/);
 assert.match(review, /result:el\('div',\{class:'status-cell'\},verdict,deviation\)\}/);
-assert.deepEqual(columns.map((c) => c.cls), ['qa-n', 'qa-label', 'qa-baseline', 'qa-measured', 'qa-unit', 'qa-warn', 'qa-action', 'qa-result', 'history-cell', 'qa-comment', 'qa-trends']);
+assert.deepEqual(columns.map((c) => c.cls), ['qa-n', 'qa-label', 'qa-baseline', 'qa-measured', 'qa-unit', 'qa-warn', 'qa-action', 'qa-result', 'qa-directions', 'history-cell', 'qa-comment', 'qa-trends']);
 assert.match(between('function orderMeasurementRow(', '// Puts a QA table\'s cells'), /for\(const c of QA_COLUMNS\) \{\s*const cell=\[\.\.\.row\.children\]\.find\(x=>x\.classList\.contains\(c\.cls\)\);if\(cell\)row\.append\(cell\);/);
 const fit = between('function fitQaTable(', 'function orderMeasurementRow(');
-assert.equal(columns.length, 11);
+assert.equal(columns.length, 12);   // with Directions (off until chosen)
 const fixed = columns.filter((c) => c.key !== 'history').reduce((sum, c) => sum + c.width, 0);
 assert.match(fit, /const fixed=shown\.reduce\(\(sum,c\)=>sum\+\(c\.key==='history'\?0:c\.width\),0\);/, 'the history count uses the total of the columns shown');
 assert.match(fit, /Math\.floor\(\(wrap\.clientWidth-fixed-320\)\/144\)/);
@@ -103,7 +103,7 @@ assert.equal(result, 300);
 assert.ok(result >= 128 + 6 + 146 + 2 * 8 + 1, '"WARNING (Δ −12.35 mm)" must fit on one line');
 // #, Measured, Unit and Baseline gave up some width when the limits took columns of their own (Warning ± 140, Action ±
 // 124: each as wide as its heading needs); Result keeps its own, 32 px more than the old Deviation (140) + Result (128) pair.
-assert.equal(fixed, 64 + 148 + 70 + 124 + 140 + 124 + 72 + 80 + result);
+assert.equal(fixed, 64 + 148 + 70 + 124 + 140 + 124 + 72 + 80 + result + 280);   // and Directions, 280 (counted only while shown)
 assert.equal(result - (140 + 128), 32);
 assert.doesNotMatch(css, /qa-dev|\.delta\b/);
 assert.match(css, /\.result-dev \{[^}]*color: var\(--muted\)/);

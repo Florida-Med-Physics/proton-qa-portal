@@ -2247,3 +2247,8 @@ td, .measure-table td { font-size: 21px; }
 .sort-arrow { opacity:0; transition:opacity .12s; }
 th.sortable:hover .sort-arrow, th.sortable:focus-within .sort-arrow { opacity:.45; }
 th[data-sort] .sort-arrow { opacity:1; }
+
+/* The Directions column (off unless chosen in the Column Chooser): a test's directions in a quieter, smaller text, at
+   most three lines; the whole of it on hover. */
+#app .measure-table td.qa-directions { --qa-form-font-size:.8rem; font-size:.8rem; color:var(--muted); white-space:normal; line-height:1.35; text-align:left; }
+#app .measure-table td.qa-directions .qa-directions-text { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }

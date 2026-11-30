@@ -43,14 +43,14 @@ const base = process.env.PORTAL_TEST_URL || 'http://127.0.0.1:8791/';
     // fills start closed, one line each, so the first open table under them names the columns again.
     const named = () => p.evaluate(() => [...document.querySelectorAll('.card.section')].map((box) => [...box.querySelectorAll('tr.qa-col-names')].filter((row) => row.getClientRects().length && !row.classList.contains('repeat'))
       .map((row) => { const block = row.closest('.measure-block'); return (block.querySelector('.measure-n') || block.querySelector('td.qa-n')).textContent; })));
-    assert.deepEqual(await named(), [['1.01'], ['2.01'], ['3.01', '3.16'], ['4.01']], 'each section names its columns once, and again under its closed tables');
-    const intensity = p.locator('.measure-block', { has: p.locator('.measure-title strong', { hasText: /^Intensity$/ }) });   // 3.15, the last closed table
+    assert.deepEqual(await named(), [['1.01'], ['2.01'], ['3.01'], ['4.01', '4.15'], ['5.01']], 'each section names its columns once, and again under its closed tables');
+    const intensity = p.locator('.measure-block', { has: p.locator('.measure-title strong', { hasText: /^Intensity$/ }) });   // 4.14, the last closed table
     assert.equal(await intensity.locator('.measure-wrap').isVisible(), false, 'closed');
     await intensity.locator('button.measure-toggle').click();
     assert.equal(await intensity.locator('.measure-wrap').isVisible(), true);
-    assert.deepEqual(await named(), [['1.01'], ['2.01'], ['3.01', '3.15'], ['4.01']], 'opened: it names them, and the table under it no longer does');
+    assert.deepEqual(await named(), [['1.01'], ['2.01'], ['3.01'], ['4.01', '4.14'], ['5.01']], 'opened: it names them, and the table under it no longer does');
     await intensity.locator('button.measure-toggle').click();
-    assert.deepEqual(await named(), [['1.01'], ['2.01'], ['3.01', '3.16'], ['4.01']]);
+    assert.deepEqual(await named(), [['1.01'], ['2.01'], ['3.01'], ['4.01', '4.15'], ['5.01']]);
     assert.equal(await p.locator('.measure-table tr.hist-dates:visible').count(), 0);
     assert.equal(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false, 'nothing scrolls sideways');
 
@@ -151,7 +151,7 @@ const base = process.env.PORTAL_TEST_URL || 'http://127.0.0.1:8791/';
       assert.equal(await p.locator('dialog[open]').count(), 0, 'not a window over the page');
       assert.equal(await chooser.getAttribute('aria-expanded'), 'true');
       assert.equal(await box.locator('.qa-columns-title strong').textContent(), 'Column Chooser');
-      assert.deepEqual(await names(), ['#', 'Test', 'Baseline', 'Measured', 'Unit', 'Warning ±', 'Action ±', 'Result', 'History', 'Note', 'Trend'], 'left to right, as in the table');
+      assert.deepEqual(await names(), ['#', 'Test', 'Baseline', 'Measured', 'Unit', 'Warning ±', 'Action ±', 'Result', 'Directions', 'History', 'Note', 'Trend'], 'left to right, as in the table (Directions, off until chosen: Brook, 2026-11-30)');
       // Drawn like the table's own headings row: the same cells, the same type, the same ground.
       const look = (th) => { const cs = getComputedStyle(th); return [th.tagName, cs.fontSize, cs.fontWeight, cs.color, cs.backgroundColor, cs.textTransform, cs.borderBottomWidth, cs.borderRightWidth].join(' | '); };
       assert.equal(await box.locator('th[data-col="baseline"]').evaluate(look), await p.locator('.measure-table:not(.qa-columns-table) tr.qa-col-names th[data-col="baseline"]').first().evaluate(look), 'a heading here looks like a heading of the table');
@@ -166,11 +166,11 @@ const base = process.env.PORTAL_TEST_URL || 'http://127.0.0.1:8791/';
       // Moved from the keyboard: a heading with the keyboard on it goes left or right with the arrow keys, and keeps it.
       await box.locator('th[data-col="result"]').focus();
       await p.keyboard.press('ArrowLeft');
-      assert.deepEqual(await names(), ['#', 'Test', 'Baseline', 'Measured', 'Unit', 'Warning ±', 'Result', 'Action ±', 'History', 'Note', 'Trend']);
+      assert.deepEqual(await names(), ['#', 'Test', 'Baseline', 'Measured', 'Unit', 'Warning ±', 'Result', 'Action ±', 'Directions', 'History', 'Note', 'Trend']);
       assert.equal(await p.evaluate(() => document.activeElement?.closest('.qa-columns-table') && document.activeElement.dataset.col), 'result', 'the heading just moved keeps the keyboard');
       for (let more = 0; more < 3; more++) await p.keyboard.press('ArrowLeft');   // past Warning ±, Unit and Measured
       await p.keyboard.press('ArrowRight'); await p.keyboard.press('ArrowLeft');   // and → takes it back the other way
-      assert.deepEqual(await names(), ['#', 'Test', 'Baseline', 'Result', 'Measured', 'Unit', 'Warning ±', 'Action ±', 'History', 'Note', 'Trend']);
+      assert.deepEqual(await names(), ['#', 'Test', 'Baseline', 'Result', 'Measured', 'Unit', 'Warning ±', 'Action ±', 'Directions', 'History', 'Note', 'Trend']);
       await tick('Unit').uncheck();
       assert.equal(await box.locator('th[data-col="unit"]').evaluate((th) => th.classList.contains('qa-columns-hidden')), true, 'a hidden column keeps its place here, struck through');
       assert.equal(await tick('Measured').isDisabled(), true, 'Measured always shows');
@@ -249,17 +249,17 @@ const base = process.env.PORTAL_TEST_URL || 'http://127.0.0.1:8791/';
     assert.equal(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false);
     // Every table moved, a hidden column kept its place (History, between Result and Note), and the box shows the order.
     const orders = await p.locator('.measure-table').evaluateAll((tables) => [...new Set(tables.filter((t) => !t.querySelector('td.qa-shared-cell')).map((t) => [...t.querySelectorAll('tr.qa-col-names th')].map((th) => th.dataset.col).join(' ')))]);
-    assert.deepEqual(orders, ['n test trends baseline measured unit warn action result history comment'], 'one order on every table');
+    assert.deepEqual(orders, ['n test trends baseline measured unit warn action result directions history comment'], 'one order on every table');
     // Where the window is put so that it covers no heading: at the left, under the first table's names row.
     const clear = async () => { await p.evaluate(() => scrollTo(0, 0)); const [bar, row] = [await box.locator('.qa-columns-title').boundingBox(), await heading('test').boundingBox()];
       await p.mouse.move(bar.x + 40, bar.y + 10); await p.mouse.down(); await p.mouse.move(160, row.y + row.height + 40, { steps: 6 }); await p.mouse.up();
       const moved = await box.boundingBox(); assert.ok(moved.x < 200 && moved.y > row.y + row.height, `moved to the left, under the headings: ${JSON.stringify(moved)}`); };
     await columns(async () => {
-      assert.deepEqual(await names(), ['#', 'Test', 'Trend', 'Baseline', 'Measured', 'Unit', 'Warning ±', 'Action ±', 'Result', 'History', 'Note']);
+      assert.deepEqual(await names(), ['#', 'Test', 'Trend', 'Baseline', 'Measured', 'Unit', 'Warning ±', 'Action ±', 'Result', 'Directions', 'History', 'Note']);
       // A heading dragged while the window is open (moved off the headings): its headings follow.
       await clear();
       await drag('measured', 'baseline', 'left');
-      assert.deepEqual(await names(), ['#', 'Test', 'Trend', 'Measured', 'Baseline', 'Unit', 'Warning ±', 'Action ±', 'Result', 'History', 'Note']);
+      assert.deepEqual(await names(), ['#', 'Test', 'Trend', 'Measured', 'Baseline', 'Unit', 'Warning ±', 'Action ±', 'Result', 'Directions', 'History', 'Note']);
     });
     await p.reload(); await p.waitForSelector('.measure-table'); await p.waitForTimeout(300);
     assert.deepEqual(await headings(), ['#', 'Test', 'Trend', 'Measured', 'Baseline', 'Unit', 'Warning ±', 'Action ±', 'Result', 'Note'], 'kept for next time');
@@ -288,14 +288,14 @@ const base = process.env.PORTAL_TEST_URL || 'http://127.0.0.1:8791/';
     const listed = () => box.locator('tr.qa-columns-list th:not(.qa-columns-fixed)').evaluateAll((heads) => heads.map((th) => th.dataset.col));
     const onto = async (key, side) => { const target = await own(key).boundingBox(); return { targetPosition: { x: side === 'left' ? 4 : target.width - 4, y: target.height / 2 } }; };
     await own('unit').dragTo(own('baseline'), await onto('baseline', 'left')); await p.waitForTimeout(150);
-    assert.deepEqual(await listed(), ['unit', 'baseline', 'measured', 'warn', 'action', 'result', 'history', 'comment', 'trends'], 'a heading dragged left along the row: before the heading it is dropped on the left half of');
+    assert.deepEqual(await listed(), ['unit', 'baseline', 'measured', 'warn', 'action', 'result', 'directions', 'history', 'comment', 'trends'], 'a heading dragged left along the row: before the heading it is dropped on the left half of');
     assert.deepEqual(await headings(), ['#', 'Test', 'Unit', 'Baseline', 'Measured', 'Warning ±', 'Action ±', 'Result', 'Note', 'Trend']);
     await own('unit').dragTo(own('measured'), await onto('measured', 'right')); await p.waitForTimeout(150);
-    assert.deepEqual(await listed(), ['baseline', 'measured', 'unit', 'warn', 'action', 'result', 'history', 'comment', 'trends'], 'and right: after the heading it is dropped on the right half of');
+    assert.deepEqual(await listed(), ['baseline', 'measured', 'unit', 'warn', 'action', 'result', 'directions', 'history', 'comment', 'trends'], 'and right: after the heading it is dropped on the right half of');
     await own('unit').dragTo(own('baseline'), await onto('baseline', 'left')); await p.waitForTimeout(150);
     assert.deepEqual(await headings(), ['#', 'Test', 'Unit', 'Baseline', 'Measured', 'Warning ±', 'Action ±', 'Result', 'Note', 'Trend']);
     await own('unit').dragTo(own('test'), await onto('test', 'left')); await p.waitForTimeout(150);
-    assert.deepEqual(await listed(), ['unit', 'baseline', 'measured', 'warn', 'action', 'result', 'history', 'comment', 'trends'], 'nothing goes before # or Test');
+    assert.deepEqual(await listed(), ['unit', 'baseline', 'measured', 'warn', 'action', 'result', 'directions', 'history', 'comment', 'trends'], 'nothing goes before # or Test');
     const resultHeading = await heading('result').boundingBox();
     await own('history').dragTo(heading('result'), { targetPosition: { x: 4, y: resultHeading.height / 2 } }); await p.waitForTimeout(150);
     assert.deepEqual(await headings(), ['#', 'Test', 'Unit', 'Baseline', 'Measured', 'Warning ±', 'Action ±', 'History', 'Result', 'Note', 'Trend'], 'a heading of the window dropped on a heading of the table: its column is shown there');
