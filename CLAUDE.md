@@ -201,6 +201,8 @@ These were stated directly (2026-10-22) and override older notes. Check every ch
   the names (`.qa-line-head`), on a line of its own above them when there is no room beside them (`qa-line-stacked`,
   decided in `qaFitTestColumns`). A device's chooser is a cell beside its name; the one value it fills is on its line
   under Measured. The Sphinx acquisition date and time is a textarea that takes a second line in a narrow column.
+  Asked whether a wide window should put such a row back on one line, Brook chose (2026-11-29) "Yes, keep it": one
+  line per test at every width.
 - **Machine Trends (Brook, 2026-11-04):** one QA list at a time (the one with the most runs in the period unless a
   link names one); numbers to 2 decimal places; distal depth and spot position first under "Key checks"; spot
   position as X and Y panels in Δ from each result's baseline. Machine Trends and its CSV export load the period in
