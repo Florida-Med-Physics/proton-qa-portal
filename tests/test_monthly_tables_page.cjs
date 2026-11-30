@@ -4,9 +4,11 @@
 //  - range and XRV are a titled table with a row per energy or gantry angle, each row's limits in the Warning ± and
 //    Action ± columns (Brook, 2026-11-26: the title says them only while those columns are hidden); typed tables are
 //    not closable and stay open;
-//  - output and spot QA are a titled table with a row per gantry angle and energy and a column per value (charge and
-//    dose; position deviation, σx, σy, skewness), named once in a head row with the baseline and limits they share;
-//  - a block has one number, in the list's own sections (XRV 3.01, range 4.01, spot QA 5.01, output 6.01); a row's
+//  - output is a titled table with a row per gantry angle and energy and a column per value (charge and dose), named
+//    once in a head row with the baseline and limits they share;
+//  - the spot characteristics are the daily's (Brook, 2026-11-30: "For the sphinx, just assume its the same as the
+//    daily"): seven tables a Sphinx file fills, a row per spot, closed, with the import first in their section;
+//  - a block has one number, in the list's own sections (XRV 3.01, range 4.01, spots 5.01-5.07, output 6.01); a row's
 //    fields line up under their headings; typing judges each field; the dose follows the charge and the constants of
 //    the chamber chosen, which are look-ups from Setup QA's Equipment and never typed (synthetic values, given here to
 //    the first sample chamber through the app's own /api/tests);
@@ -50,8 +52,8 @@ const base = process.env.PORTAL_TEST_URL || 'http://127.0.0.1:8791/';
     // 1. Four blocks, one number each, in the list's order: each is the first of its own section.
     const titles = await p.locator('.measure-block .measure-title').evaluateAll((nodes) => nodes.map((n) => [n.querySelector('.measure-n')?.textContent, n.querySelector('strong').textContent]));
     const numbered = Object.fromEntries(titles.map(([n, t]) => [t, n]));
-    for (const title of ['XRV ISO difference [mm]', 'Output', 'Range R90 (Zebra) [mm]', 'Spot QA']) assert.match(numbered[title] || '', /^\d\.\d\d$/, `${title} is a numbered block`);
-    assert.deepEqual([numbered['XRV ISO difference [mm]'], numbered['Range R90 (Zebra) [mm]'], numbered['Spot QA'], numbered.Output], ['3.01', '4.01', '5.01', '6.01']);
+    for (const title of ['XRV ISO difference [mm]', 'Output', 'Range R90 (Zebra) [mm]', 'Position X']) assert.match(numbered[title] || '', /^\d\.\d\d$/, `${title} is a numbered block`);
+    assert.deepEqual([numbered['XRV ISO difference [mm]'], numbered['Range R90 (Zebra) [mm]'], numbered['Position X'], numbered.Intensity, numbered.Output], ['3.01', '4.01', '5.01', '5.07', '6.01']);
 
     // 2. Range and XRV: a row per energy or angle, each row's limits in the Warning ± and Action ± columns (the title
     // says them only while those columns are hidden), no ⓘ repeated on the rows. Typed, the tables are open and stay so.
@@ -63,7 +65,7 @@ const base = process.env.PORTAL_TEST_URL || 'http://127.0.0.1:8791/';
     assert.equal(await range.locator('tr[data-qa-entry] td.qa-warn').first().isVisible(), true, 'the limit columns show at this width');
     assert.equal(await range.locator('.measure-title .qa-limits.qa-limits-under').textContent(), 'Warning ±0.75 mm · Action ±1 mm', 'what the title says once the columns are hidden');
     assert.equal(await range.locator('.measure-title .qa-limits').isVisible(), false, 'the title does not repeat them');
-    assert.equal(await p.locator('.measure-closable, .measure-closed, .measure-toggle').count(), 0, 'a typed table is not closable');
+    for (const typed of [range, xrv]) assert.equal(await typed.evaluate((b) => b.classList.contains('measure-closable')), false, 'a typed table is not closable');
     assert.equal(await range.locator('tr[data-qa-entry]').first().isVisible(), true);
     assert.equal(await range.locator('tr[data-qa-entry] .qa-calculation-info').count(), 0, 'the block\'s ⓘ says it once');
     assert.equal(await range.locator('.measure-title .qa-calculation-info').count(), 1);
@@ -99,30 +101,26 @@ const base = process.env.PORTAL_TEST_URL || 'http://127.0.0.1:8791/';
     assert.equal(Number(await field('Output G0 – 70 MeV – dose [cGy]').inputValue()), 150);
     assert.equal(await field('Output G90 – 70 MeV – dose [cGy]').inputValue(), '', 'another row is untouched');
 
-    // 4. Spot QA: four values per row; each is judged where it is typed.
-    const spot = block('Spot QA'), spotRows = spot.locator('tr.qa-matrix-row:not(.qa-matrix-head)');
-    assert.equal(await spotRows.count(), 6);
-    assert.deepEqual(await spot.locator('tr.qa-matrix-head .qa-shared-name > span').allTextContents(), ['Position deviation [mm]', 'σx [%]', 'σy [%]', 'Skewness'], 'σ is not capitalised');
-    assert.deepEqual(await spot.locator('tr.qa-matrix-head .qa-shared-info').allTextContents(),
-      ['Baseline 0 mm · Warning ±1 mm · Action ±2 mm', 'Warning ±7.5 % · Action ±10 %', 'Warning ±7.5 % · Action ±10 %', 'Baseline 0 · Warning ±0.1 · Action ±0.15']);
-    assert.equal(await spotRows.first().locator('input:not(.note-input):not([type=hidden])').count(), 4);
-    const judged = async (name, value) => { await field(name).fill(value); await field(name).blur(); return (await spot.locator('.qa-shared-field', { has: field(name) }).locator('.chip').allTextContents()).join(' '); };
-    assert.match(await judged('Spot QA G0 – 100 MeV – position deviation [mm]', '0.4'), /PASS/i);
-    assert.match(await judged('Spot QA G0 – 100 MeV – skewness', '0.12'), /WARNING/i);
-    assert.match(await judged('Spot QA G90 – 220 MeV – skewness', '0.2'), /ACTION/i);
-    assert.equal(await spot.locator('.qa-shared-field', { has: field('Spot QA G0 – 160 MeV – σx [%]') }).locator('.chip').count(), 0, 'an empty field shows no verdict');
+    // 4. The spot characteristics, as on the daily: seven tables a Sphinx file fills (Position X … Intensity), a row per
+    // spot, each closed on one line; the Sphinx import is the first row of their section; nothing to type there.
+    const sphinx = p.locator('details.section', { has: p.locator('summary strong', { hasText: 'Spot Characteristics / Sphinx' }) });
+    assert.deepEqual(await sphinx.locator('.measure-block.measure-closable .measure-title strong').allTextContents(), ['Position X', 'Position Y', 'Sigma X', 'Sigma Y', 'Skewness X', 'Skewness Y', 'Intensity']);
+    assert.equal(await sphinx.locator('.measure-block.measure-closed').count(), 7, 'all closed');
+    assert.equal(await sphinx.locator('.qa-import strong').first().textContent(), 'Import Sphinx Measurements');
+    assert.equal(await sphinx.locator('tr[data-qa-entry]').count(), 42, 'six spots, seven readings each');
+    assert.ok((await sphinx.locator('tr[data-qa-entry] td.qa-measured input').evaluateAll((all) => all.map((i) => [i.readOnly, i.placeholder]))).every(([ro, ph]) => ro && ph === 'from file'), 'read from the file');
 
-    // 5. The + opens a note for every value of its row; the row's trend button is there.
-    await spotRows.first().locator('button.note-btn').click();
-    assert.equal(await spotRows.first().locator('.note-input:visible').count(), 4);
-    assert.equal(await spotRows.first().locator('td.qa-trends button').count(), 1);
+    // 5. The + opens a note for every value of an Output row; the row's trend button is there.
+    await rows.first().locator('button.note-btn').click();
+    assert.equal(await rows.first().locator('.note-input:visible').count(), 2);
+    assert.equal(await rows.first().locator('td.qa-trends button').count(), 1);
 
     // 6. Show unfinished only keeps the head row and the block's number with its rows; Next unanswered lands on a field.
     const widths = async () => p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     await p.getByLabel('Show unfinished only').check(); await p.waitForTimeout(300);
-    assert.equal(await spot.locator('tr.qa-matrix-head').isVisible(), true);
-    assert.equal(await spot.locator('td.qa-n-span').count(), 1);
-    assert.ok(Math.abs(await x(spot.locator('tr.qa-matrix-head .qa-shared-field').first()) - await x(spot.locator('tr.qa-matrix-row:not(.qa-matrix-head):visible .qa-shared-field').first())) <= 1, 'still lined up');
+    assert.equal(await output.locator('tr.qa-matrix-head').isVisible(), true);
+    assert.equal(await output.locator('td.qa-n-span').count(), 1);
+    assert.ok(Math.abs(await x(output.locator('tr.qa-matrix-head .qa-shared-field').first()) - await x(output.locator('tr.qa-matrix-row:not(.qa-matrix-head):visible .qa-shared-field').first())) <= 1, 'still lined up');
     await p.getByLabel('Show unfinished only').uncheck();
     await p.getByRole('button', { name: 'Next unanswered' }).click(); await p.waitForTimeout(400);
     assert.ok(await p.evaluate(() => !!document.activeElement && document.activeElement !== document.body), 'something has the focus');
@@ -134,9 +132,9 @@ const base = process.env.PORTAL_TEST_URL || 'http://127.0.0.1:8791/';
       await p.setViewportSize({ width, height: 900 }); await p.waitForTimeout(400);
       assert.equal(await widths(), 0, `no sideways scroll at ${width}`);
     }
-    assert.equal(await spot.locator('tr.qa-matrix-head').isVisible(), false);
-    assert.equal(await spotRows.first().locator('.qa-shared-name > span').first().isVisible(), true);
-    assert.equal(await spotRows.first().locator('.qa-shared-name > span').first().textContent(), 'Position deviation [mm]');
+    assert.equal(await output.locator('tr.qa-matrix-head').isVisible(), false);
+    assert.equal(await rows.first().locator('.qa-shared-name > span').first().isVisible(), true);
+    assert.equal(await rows.first().locator('.qa-shared-name > span').first().textContent(), 'Charge [nC]');
     await p.setViewportSize({ width: 1600, height: 900 });
 
     // 8. Another list has no such table: the PBS daily list's Sphinx tables are a row per energy or spot.
@@ -146,6 +144,6 @@ const base = process.env.PORTAL_TEST_URL || 'http://127.0.0.1:8791/';
     assert.equal(await p.locator('.matrix-table').count(), 0);
     assert.ok(await p.locator('.measure-table.energy-table').count() > 5, 'the Sphinx tables');
     assert.deepEqual(errors, []);
-    console.log('Monthly tables: range and XRV a row per energy or angle with their limits in the Warning ± and Action ± columns, open; output and spot QA a column per value under a head row; one number per block, in its own section; fields line up and are judged as typed; the dose follows the charge and the chosen chamber\'s constants; notes, unfinished-only and narrow windows work; the PBS daily form has no such table.');
+    console.log('Monthly tables: range and XRV a row per energy or angle with their limits in the Warning ± and Action ± columns, open; output a column per value under a head row; the spot characteristics the daily\'s, from a Sphinx file; one number per block, in its own section; fields line up and are judged as typed; the dose follows the charge and the chosen chamber\'s constants; notes, unfinished-only and narrow windows work; the PBS daily form has no such table.');
   } finally { await browser.close(); }
 })().catch((e) => { console.error(e); process.exit(1); });

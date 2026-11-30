@@ -204,7 +204,7 @@ const base = process.env.PORTAL_TEST_URL || 'http://127.0.0.1:8791/';
       ['2.01', 'Couch translational accuracy [mm]', ['X (lateral)', 'Y (longitudinal)', 'Z (vertical)']],
       ['2.03', 'Couch accuracy [deg]', ['Pitch', 'Roll', 'Yaw']],
       ['2.12', 'Couch isocentricity [mm]', ['Range of ΔX (max − min)', 'Range of ΔY (max − min)', 'Range of ΔZ (max − min)', 'Max radial displacement']]]);
-    assert.equal(await p.locator('.measure-closable, .measure-closed').count(), 0, 'typed tables are not closable');
+    assert.equal(await p.locator('.measure-closable').count(), 7, 'only the seven spot tables a Sphinx file fills are closable; typed tables are not');
 
     // 9. Rows are short: a plain one-test row (the Safety section's Pass / Fail rows, a typed number) is 48 px at most.
     // Measured at 1920 px, where every one of these names fits on one line in this build's large type.
@@ -215,29 +215,14 @@ const base = process.env.PORTAL_TEST_URL || 'http://127.0.0.1:8791/';
     for (const [n, name, tall] of plain) fits(tall <= 48, `proton monthly, 1920 px: row ${n} ${name} is ${tall} px tall (48 px at most)`);
     await p.setViewportSize({ width: 1600, height: 900 }); await p.waitForTimeout(500);
 
-    // 10. The grid of cells here too. In a matrix (several values per row) the table's general headings row is
-    // collapsed, its own head row names the columns, and a verdict follows its box on the same line: PASS alone, its Δ
-    // on the chip; a WARNING or an ACTION says its Δ. Synthetic values, from each test's own baseline and limits.
+    // 10. The grid of cells here too. In a matrix (several values per row: the output's charge and dose) the table's
+    // general headings row is collapsed and its own head row names the columns. (The spot cells, typed with limits until
+    // 2026-11-30, are now the daily's Sphinx readings, read from a file: tests/test_monthly_tables_page.cjs.)
     await cells(p, 'proton monthly');
-    const spot = block(p, 'Spot QA');
-    assert.equal(await spot.locator('thead tr.qa-col-names').count(), 1);
-    fits(await spot.locator('thead tr.qa-col-names').evaluate((tr) => tr.getBoundingClientRect().height) <= 1, 'proton monthly, 1600 px: the general headings row of the Spot QA matrix is not collapsed');
-    assert.equal(await spot.locator('tr.qa-matrix-head').isVisible(), true);
-    const emptyRow = await spot.locator('tr.qa-matrix-row:not(.qa-matrix-head)').last().evaluate((tr) => Math.round(tr.getBoundingClientRect().height));
-    const judged = async (name, offset) => {
-      const input = p.getByLabel(name, { exact: true }), l = monthly(name);
-      assert.ok([l.expected, l.warn, l.fail].every((v) => typeof v === 'number') && l.warn < l.fail && l.tol_mode !== 'percent', `${name} has a baseline and both limits`);
-      await input.fill(String(l.expected + offset(l))); await input.blur();
-      return spot.locator('.qa-shared-field', { has: input }).evaluate((field) => { const box = field.querySelector('input:not(.note-input):not([type=hidden])').getBoundingClientRect(), chip = field.querySelector('.chip'), c = chip.getBoundingClientRect(), delta = field.querySelector('.result-dev');
-        return { verdict: chip.textContent, title: chip.title, delta: delta && delta.getClientRects().length ? delta.textContent : null, beside: c.left >= box.right - 1 && (c.top + c.bottom) / 2 > box.top && (c.top + c.bottom) / 2 < box.bottom, row: Math.round(field.closest('tr').getBoundingClientRect().height) }; });
-    };
-    for (const [name, verdict, offset] of [['Spot QA G0 – 100 MeV – position deviation [mm]', 'PASS', (l) => l.warn / 2], ['Spot QA G0 – 160 MeV – skewness', 'WARNING', (l) => (l.warn + l.fail) / 2], ['Spot QA G90 – 220 MeV – skewness', 'ACTION', (l) => 2 * l.fail]]) {
-      const at = await judged(name, offset);
-      assert.equal(at.verdict, verdict, name);
-      assert.match(at.title, /^\(Δ \+\d+\.\d\d( \S+)?\)$/, `${name}: the Δ is on its chip`);
-      assert.equal(at.delta, verdict === 'PASS' ? null : at.title, `${name}: ${verdict === 'PASS' ? 'PASS alone' : `${verdict} says its Δ`}`);
-      fits(at.beside, `proton monthly, 1600 px: in the Spot QA matrix the ${verdict} of "${name}" is not beside its box on the same line (its row is ${at.row} px tall, an empty one ${emptyRow} px)`);
-    }
+    const output = block(p, 'Output');
+    assert.equal(await output.locator('thead tr.qa-col-names').count(), 1);
+    fits(await output.locator('thead tr.qa-col-names').evaluate((tr) => tr.getBoundingClientRect().height) <= 1, 'proton monthly, 1600 px: the general headings row of the Output matrix is not collapsed');
+    assert.equal(await output.locator('tr.qa-matrix-head').isVisible(), true);
 
     // 11. The monthly form at four widths.
     await widths(p, 'proton monthly', 'Couch trueness (vertical sag) [mm]');

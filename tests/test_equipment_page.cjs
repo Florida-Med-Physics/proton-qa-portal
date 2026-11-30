@@ -46,9 +46,12 @@ const shots = process.env.EQUIPMENT_SHOTS || '';
     // seeded lists that choose one (PBS daily, Eyeline daily, proton monthly), each list's filled tests columns of its
     // own, together. The monthly list's four constants are there from the start, connected in the seed with no value.
     // (A list that still types its chamber, as the synthetic one does, is not on the page.)
+    // (Equipment is Setup QA's first section, Brook, 2026-11-30: "its own section and pretty high up"; its page as before.)
     await open('#/setup', '.section-head');
-    await p.getByRole('link', { name: 'Equipment', exact: true }).click();
-    await p.waitForSelector('.equipment-card');
+    assert.equal(await p.locator('h2.section-head').first().textContent(), 'Equipment');
+    assert.equal(await p.locator('.setup-equipment .equipment-card').count(), 2, 'its chambers and electrometers, on Setup QA');
+    assert.equal(await p.getByRole('link', { name: 'Equipment', exact: true }).count(), 0, 'no Equipment button under More');
+    await open('#/equipment', '.equipment-card');
     assert.equal(await p.locator('h1').textContent(), 'Equipment');
     const chambers = card('Chambers'), electrometers = card('Electrometers');
     assert.deepEqual(await names(chambers), ['SAMPLE chamber A — placeholder', 'SAMPLE chamber B — placeholder']);

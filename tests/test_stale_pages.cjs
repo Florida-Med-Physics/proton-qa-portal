@@ -168,7 +168,7 @@ const settle = async () => { for (let i = 0; i < 20; i++) await new Promise((res
 const go = async (hash) => { context.location.hash = hash; context.route(); await settle(); };
 const trends = (days, part) => `GET /api/machines/7/trends?from=${context.rangeStart(String(days))}&page=${part}`;
 // Setup QA asks once: its lists, the machines and every machine's schedules, in one batch.
-const loadSetup = async () => { release('GET /api/queues'); release('GET /api/machines'); release('GET /api/assignments'); await settle(); };
+const loadSetup = async () => { release('GET /api/queues'); release('GET /api/machines'); release('GET /api/assignments'); release('GET /api/tests'); await settle(); };   // (the tests: its Equipment section)
 // Machine Trends asks one step at a time: the machines and every machine's lists (one batch), then the list's template
 // (a batch of one), and only then the period's history in parts (start, p2). loadTrendLists answers the first two steps;
 // each scenario answers the history itself.
