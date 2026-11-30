@@ -146,8 +146,10 @@ const cells = (row) => row.children.map((td) => td.textContent);
   await c.renderDashboard();
   const rows = c.app.find((n) => n.tagName === 'tr' && n.className !== 'machine-row');
   assert.deepEqual(rows.map((r) => r.children.slice(0, 3).map((td) => td.textContent)),
-    [['▶Synthetic Daily' + 'Daily (weekdays)', 'Overdue since C2026-11-03', 'No runs yet'],
-     ['▶Synthetic Source Exchange', 'As needed', 'RecordedC2026-10-13']], 'as needed once; the date once, under Last result; short dates keep a row on one line (Brook, 2026-11-30)');
+    [['▶Synthetic Daily', 'Overdue', '—'],
+     ['▶Synthetic Source Exchange', 'As needed', 'RecordedC2026-10-13']], 'few words (Brook, 2026-11-30: "too many words"): the status in a word or two, a short date once under Last result');
+  assert.deepEqual(rows.map((r) => [r.children[0].children.find((c) => c.className === 'list-name').getAttribute('title'), r.children[1].getAttribute('title')]),
+    [['Synthetic Daily · Daily (weekdays)', 'Overdue since D2026-11-03'], ['Synthetic Source Exchange', 'As needed']], 'the full name, schedule and status on hover');
   assert.match(source, /if \(a\.state === "ready"\) return a\.last_done \? `As needed · last run \$\{dateOf\(a\.last_done\)\}` : "As needed";/, 'Setup QA and the machine page keep the last-run date');
   assert.match(source, /function scheduleStatus\(a, dateOf = shortDate\)/, 'in full there');
   for (const rule of [' #app[data-page="perform-qa"] td[data-label]:not(:first-child)::before { content:attr(data-label); color:var(--muted); font-size:14px; flex:none; }',
