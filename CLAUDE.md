@@ -227,13 +227,25 @@ These were stated directly (2026-10-22) and override older notes. Check every ch
   off by default even for people with a kept column choice. The PBS daily list has Equipment as section 3 (the chamber
   row), Sphinx Measurements 4, Final safety checks 5, built in and on the live site (2026-11-30, on Brook's yes: 75 tests'
   text and the list's order only; backup `~/Documents/gatorqa-backups/2026-11-30-live-before-equipment-section.ddb-items.json`). Asked for, not built
-  yet: images dropped into directions; a PDF per test (both need file storage behind the API); XRV and Zebra Excel
-  readers (each needs a sample file and how its numbers map); a CT monthly list
-  (Brook is sending an Excel sheet for it; the CT 1&2 procedure and Brent's CT3 notes are in his Downloads). Equipment is
+  yet: images dropped into directions; a PDF per test (both need file storage behind the API); a CT monthly list
+  (Brook is sending an Excel sheet for it; the CT 1&2 procedure and Brent's CT3 notes are in Brook's Downloads folder). Equipment is
   Setup QA's first section (`equipmentCards`; "its own section and pretty high up"), folded shut to one line with its
   counts and + (Brook chose "Fold it shut at top" after "Meh maybe it was better where Equipment setup was before hand"). The proton monthly's spot
   characteristics are the daily's 42 Sphinx readings ("For the sphinx, just assume its the same as the daily"; "Yes, same
   as daily"), one Sphinx file per run, replacing the worksheet's 24 G0 / G90 spot cells.
+- **XRV and Zebra files (Brook, 2026-11-30: "we need to be able to load in the XRV excel files and Zebra csvs to import
+  in"; "just tell us pass fail and then allow expansion, just like the daily"):** read in the browser (`QABeamFiles`,
+  `beamFileRole`, `beamFileCard` in app.js; no API change), each import under its section's title on the proton monthly
+  form; the fields they fill are "from file" and their tables start closed. XRV: the BeamWorks Isocenter Macro workbook
+  (.xlsm; several, one per energy, as GTR5 makes them); a beam's value is its 3D distance from the target isocenter
+  (BeamWorks' Target Distance), an angle's the largest of its beams' (Brook: "Yes, 3D max per angle"; the worksheet: "Max
+  |ISO difference| over the full energy sweep at this gantry angle"), the max over all angles the largest beam in the
+  file(s), no longer calculated from the rows; G240 and G300 added (Brook: "Add G240 and G300"); angles a list lacks are
+  named. Zebra: the MLIC CSV export (one per energy, no energy in it); R90 is GatorQA's own reading of the "Curve gains"
+  curve (90 % of a parabola peak, linear between channels), to be compared with the Zebra software's; each curve's
+  energy is guessed (baseline, else last result, else Bragg–Kleeman 0.0022·E^1.77 cm, in order, each energy once) and
+  checked in a window before anything is filled (Brook: "Make assumptions and then let me verify on import"). Brook's
+  sample exports (GTR2, 2026-11-12) stay out of the repo; tests use synthetic files (`tests/test_beam_files.cjs`).
 - **Machine Trends (Brook, 2026-11-04):** one QA list at a time (the one with the most runs in the period unless a
   link names one); numbers to 2 decimal places; distal depth and spot position first under "Key checks"; spot
   position as X and Y panels in Δ from each result's baseline. Machine Trends and its CSV export load the period in
@@ -273,9 +285,9 @@ baselines, limits, history in mm) should be shown in cm like the imaging checks,
 converted silently); the sign of the 2.03 / 2.04 baselines (Brook gave X −5, Y −1, Z +4.5 cm; the department's TG-224
 daily list expects +5, +1, −4.5 cm); the 2.03 / 2.04 limits (±0.15 / ±0.2 cm) against that list's "couch translational
 motion < 1 mm"; references for the checks that have none; and checking the seeded references against TG-224 itself.
-Proton monthly list: a sample Sphinx export of the monthly spot check (one per gantry angle) and how each number of the
-spot table comes from it; a sample XRV-124 export; whether the spot tests' directions should say Sphinx (they say
-Lynx, from the worksheet); the real chambers and their N_Dw, k_Q, k_s, k_pol (typed under Equipment by a Physicist).
+Proton monthly list: whether the spot tests' directions should say Sphinx (they say Lynx, from the worksheet); the real
+chambers and their N_Dw, k_Q, k_s, k_pol (typed under Equipment by a Physicist); a check of GatorQA's Zebra R90 against
+the Zebra software's; the R90 baselines per energy and machine.
 
 ## Portal updates agreed with Brook (2026-10-22)
 

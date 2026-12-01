@@ -2,8 +2,9 @@
 // "Make it tabular"), on the browser build (docs/, the seeded proton monthly list on GTR1, synthetic values only, a
 // fresh isolated browser context):
 //  - range and XRV are a titled table with a row per energy or gantry angle, each row's limits in the Warning ± and
-//    Action ± columns (Brook, 2026-11-26: the title says them only while those columns are hidden); typed tables are
-//    not closable and stay open;
+//    Action ± columns (Brook, 2026-11-26: the title says them only while those columns are hidden); their files fill
+//    them (Brook, 2026-11-30: "load in the XRV excel files and Zebra csvs"), so they start closed; typed tables are not
+//    closable and stay open;
 //  - output is a titled table with a row per gantry angle and energy and a column per value (charge and dose), named
 //    once in a head row with the baseline and limits they share;
 //  - the spot characteristics are the daily's (Brook, 2026-11-30: "For the sphinx, just assume its the same as the
@@ -56,8 +57,11 @@ const base = process.env.PORTAL_TEST_URL || 'http://127.0.0.1:8791/';
     assert.deepEqual([numbered['XRV ISO difference [mm]'], numbered['Range R90 (Zebra) [mm]'], numbered['Position X'], numbered.Intensity, numbered.Output], ['3.01', '4.01', '5.01', '5.07', '6.01']);
 
     // 2. Range and XRV: a row per energy or angle, each row's limits in the Warning ± and Action ± columns (the title
-    // says them only while those columns are hidden), no ⓘ repeated on the rows. Typed, the tables are open and stay so.
+    // says them only while those columns are hidden), no ⓘ repeated on the rows. An XRV workbook and Zebra files fill
+    // them, so they start closed, as the daily's Sphinx tables do; + opens them.
     const range = block('Range R90 (Zebra) [mm]'), xrv = block('XRV ISO difference [mm]');
+    for (const filled of [range, xrv]) assert.equal(await filled.evaluate((b) => b.classList.contains('measure-closed')), true, 'a table its file fills starts closed');
+    await range.locator('.measure-toggle').click(); await p.waitForTimeout(200);
     assert.equal(await range.locator('tr[data-qa-entry]').count(), 17);
     assert.deepEqual((await range.locator('tr[data-qa-entry] td.qa-label strong').allTextContents()).slice(0, 3), ['70 MeV', '80 MeV', '90 MeV']);
     assert.deepEqual(await range.locator('tr[data-qa-entry] td.qa-warn').allTextContents(), Array(17).fill('±0.75'));
@@ -65,12 +69,11 @@ const base = process.env.PORTAL_TEST_URL || 'http://127.0.0.1:8791/';
     assert.equal(await range.locator('tr[data-qa-entry] td.qa-warn').first().isVisible(), true, 'the limit columns show at this width');
     assert.equal(await range.locator('.measure-title .qa-limits.qa-limits-under').textContent(), 'Warning ±0.75 mm · Action ±1 mm', 'what the title says once the columns are hidden');
     assert.equal(await range.locator('.measure-title .qa-limits').isVisible(), false, 'the title does not repeat them');
-    for (const typed of [range, xrv]) assert.equal(await typed.evaluate((b) => b.classList.contains('measure-closable')), false, 'a typed table is not closable');
     assert.equal(await range.locator('tr[data-qa-entry]').first().isVisible(), true);
     assert.equal(await range.locator('tr[data-qa-entry] .qa-calculation-info').count(), 0, 'the block\'s ⓘ says it once');
     assert.equal(await range.locator('.measure-title .qa-calculation-info').count(), 1);
     assert.equal(await range.locator('.matrix-table').count(), 0);
-    assert.deepEqual(await xrv.locator('tr[data-qa-entry] td.qa-label strong').allTextContents(), ['G000', 'G060', 'G120', 'G180']);
+    assert.deepEqual(await xrv.locator('tr[data-qa-entry] td.qa-label strong').allTextContents(), ['G000', 'G060', 'G120', 'G180', 'G240', 'G300']);
     assert.equal(await xrv.locator('th[data-col="test"]').first().textContent(), 'Gantry');
     assert.equal(await xrv.locator('tr[data-qa-entry] .qa-calculation-info').count(), 0);
 
@@ -144,6 +147,6 @@ const base = process.env.PORTAL_TEST_URL || 'http://127.0.0.1:8791/';
     assert.equal(await p.locator('.matrix-table').count(), 0);
     assert.ok(await p.locator('.measure-table.energy-table').count() > 5, 'the Sphinx tables');
     assert.deepEqual(errors, []);
-    console.log('Monthly tables: range and XRV a row per energy or angle with their limits in the Warning ± and Action ± columns, open; output a column per value under a head row; the spot characteristics the daily\'s, from a Sphinx file; one number per block, in its own section; fields line up and are judged as typed; the dose follows the charge and the chosen chamber\'s constants; notes, unfinished-only and narrow windows work; the PBS daily form has no such table.');
+    console.log('Monthly tables: range and XRV a row per energy or angle with their limits in the Warning ± and Action ± columns, closed until opened (their files fill them); output a column per value under a head row; the spot characteristics the daily\'s, from a Sphinx file; one number per block, in its own section; fields line up and are judged as typed; the dose follows the charge and the chosen chamber\'s constants; notes, unfinished-only and narrow windows work; the PBS daily form has no such table.');
   } finally { await browser.close(); }
 })().catch((e) => { console.error(e); process.exit(1); });

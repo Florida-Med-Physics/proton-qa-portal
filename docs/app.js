@@ -2652,6 +2652,178 @@ function wireCalculations(entries) {
   });
 }
 
+// XRV-124 and Zebra files, read on the proton monthly form (Brook, 2026-11-30: "we need to be able to load in the XRV excel
+// files and Zebra csvs to import in"; "just tell us pass fail and then allow expansion, just like the daily"). Pure: the
+// form fills its tests from what these return. Draft for physicist review.
+const QABeamFiles = (() => {
+  const finite = (v) => typeof v === "number" && Number.isFinite(v);
+  const norm = (a) => ((a % 360) + 360) % 360;
+  const gap = (a, b) => { const d = norm(a - b); return Math.min(d, 360 - d); };
+  // A BeamWorks "Isocenter Macro" workbook (its Excel Analysis, .xlsm): a row per captured beam on All Beams ("XRV Beam
+  // Data:", …, "XYZTP", x, y, z, θ, φ, …, "GantryAngle", angle) and the target isocenter on Summary, under "Target Isocenter
+  // Location". A beam's value is BeamWorks' Target Distance: the 3D distance from its isofocus point to the target. An
+  // angle's value is the largest of its beams' (the worksheet: "Max |ISO difference| over the full energy sweep at this
+  // gantry angle"; Brook, 2026-11-30: "Yes, 3D max per angle"). Beams within 3° of each other are one angle. Several
+  // workbooks (one per energy, as on GTR5) are read together, each against its own target.
+  function xrv(workbooks) {
+    const beams = [];
+    for (const wb of [].concat(workbooks)) {
+      const sheet = (...names) => { for (const name of names) { const n = wb.SheetNames.find((x) => x.trim().toLowerCase() === name); if (n) return wb.Sheets[n]; } return null; };
+      const rows = (ws) => (ws ? XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: "" }) : []);
+      const summary = rows(sheet("summary"));
+      let target = null;
+      summary.forEach((row, r) => row.forEach((v, c) => {
+        if (target || !/target isocenter location/i.test(String(v))) return;
+        const values = (summary[r + 2] || []).slice(c, c + 3);
+        if (values.length === 3 && values.every(finite)) target = values;
+      }));
+      if (!target) throw Error("This is not an XRV Isocenter Macro workbook: its Summary sheet has no Target Isocenter Location.");
+      for (const row of rows(sheet("all beams", "source"))) {
+        const cell = (label) => row.findIndex((v) => String(v).trim() === label);
+        const p = cell("XYZTP"), g = cell("GantryAngle");
+        if (p < 0 || g < 0) continue;
+        const [x, y, z] = row.slice(p + 1, p + 4), gantry = row[g + 1];
+        if ([x, y, z, gantry].every(finite)) beams.push({ gantry, distance: Math.hypot(x - target[0], y - target[1], z - target[2]) });
+      }
+    }
+    if (!beams.length) throw Error("No beams were found in the workbook's All Beams sheet.");
+    const groups = [];
+    for (const b of [...beams].sort((a, b2) => norm(a.gantry) - norm(b2.gantry))) {
+      const last = groups.at(-1);
+      if (last && gap(last.at(-1).gantry, b.gantry) <= 3) last.push(b); else groups.push([b]);
+    }
+    if (groups.length > 1 && gap(groups[0][0].gantry, groups.at(-1).at(-1).gantry) <= 3) groups[0].unshift(...groups.pop());
+    const angles = groups.map((list) => {
+      const [sin, cos] = list.reduce(([s, c], b) => [s + Math.sin(b.gantry * Math.PI / 180), c + Math.cos(b.gantry * Math.PI / 180)], [0, 0]);
+      const mean = norm(Math.atan2(sin, cos) * 180 / Math.PI);
+      return { angle: Math.round(mean) % 360, mean, beams: list.length, max: Math.max(...list.map((b) => b.distance)) };
+    }).sort((a, b) => a.angle - b.angle);
+    return { beams: beams.length, angles, max: Math.max(...beams.map((b) => b.distance)) };
+  }
+  // A Zebra (IBA multi-layer ionisation chamber) CSV export: a header ("Measurement: #3", "Date: 2026-11-12T19:15:33…"), then
+  // "Curve depth: [mm]" and "Curve gains: [counts]", each followed by a line of values separated by ";" (the curve after
+  // the background and uniformity corrections its header lists). R90: the depth beyond the peak where the curve falls to
+  // 90 % of the peak height (a parabola through the highest channel and its two neighbours), linear between channels. This
+  // is GatorQA's own reading of the curve, not the Zebra software's: compare the two before relying on it.
+  function zebra(text, name = "") {
+    const lines = String(text).replace(/^﻿/, "").split(/\r?\n/);
+    const head = {};
+    for (const line of lines.slice(0, 40)) { const m = /^([^:;]+):\s*(.*)$/.exec(line); if (m && !(m[1].trim() in head)) head[m[1].trim()] = m[2].trim(); }
+    const after = (label) => { const i = lines.findIndex((l) => l.trim().toLowerCase().startsWith(label)); return i < 0 || i + 1 >= lines.length ? [] : lines[i + 1].split(";").filter((v) => v.trim() !== "").map(Number); };
+    const depth = after("curve depth"), curve = after("curve gains");
+    if (depth.length < 10 || depth.length !== curve.length || ![...depth, ...curve].every(Number.isFinite))
+      throw Error(`${name || "This file"} is not a Zebra CSV export: it needs its Curve depth and Curve gains lines.`);
+    let k = 0;
+    curve.forEach((v, i) => { if (v > curve[k]) k = i; });
+    let peak = curve[k];
+    if (k > 0 && k < curve.length - 1) { const [a, b, c] = [curve[k - 1], curve[k], curve[k + 1]], d = a - 2 * b + c; if (d < 0) peak = b - (a - c) ** 2 / (8 * d); }
+    const level = 0.9 * peak;
+    let r90 = null;
+    for (let i = k; i < curve.length - 1 && r90 === null; i++)
+      if (curve[i] >= level && curve[i + 1] < level) r90 = depth[i] + (level - curve[i]) / (curve[i + 1] - curve[i]) * (depth[i + 1] - depth[i]);
+    if (r90 === null) throw Error(`${name || "This file"}: its curve does not fall to 90 % beyond the peak.`);
+    return { name, measurement: head.Measurement || "", date: /^(\d{4}-\d{2}-\d{2})/.exec(head.Date || "")?.[1] || null, r90 };
+  }
+  // Which of the list's energies each curve is, as a guess the person checks before anything is filled (Brook, 2026-11-30:
+  // "Make assumptions and then let me verify on import"): the deepest curve the highest energy, in order, each energy once,
+  // each as near as can be to the energy's expected R90: its baseline, else its last recorded R90, else a rough proton range
+  // in water from the energy (Bragg–Kleeman, R ≈ 0.0022 · E^1.77 cm; Bortfeld 1997, from memory: only ever a guess).
+  // curves: [{ r90 }]; energies: [{ energy, expected, last }]. Returns, per curve, { energy, from } or null.
+  function zebraEnergies(curves, energies) {
+    const ref = (e) => (finite(e.expected) ? [e.expected, "baseline"] : finite(e.last) ? [e.last, "last"] : [10 * 0.0022 * e.energy ** 1.77, "estimate"]);
+    const E = [...energies].sort((a, b) => b.energy - a.energy).map((e) => ({ ...e, ref: ref(e) }));
+    const C = curves.map((c, i) => ({ r90: c.r90, i })).sort((a, b) => b.r90 - a.r90);
+    const out = curves.map(() => null);
+    if (!C.length || C.length > E.length) return out;
+    const cost = (ci, ej) => Math.abs(C[ci].r90 - E[ej].ref[0]);
+    const best = C.map(() => E.map(() => Infinity)), from = C.map(() => E.map(() => -1));
+    E.forEach((_, j) => { best[0][j] = cost(0, j); });
+    for (let i = 1; i < C.length; i++) {
+      let low = Infinity, at = -1;
+      for (let j = 0; j < E.length; j++) {
+        if (j > 0 && best[i - 1][j - 1] < low) { low = best[i - 1][j - 1]; at = j - 1; }
+        if (at >= 0) { best[i][j] = low + cost(i, j); from[i][j] = at; }
+      }
+    }
+    let j = best[C.length - 1].indexOf(Math.min(...best[C.length - 1]));
+    for (let i = C.length - 1; i >= 0; i--) { out[C[i].i] = { energy: E[j].energy, from: E[j].ref[1] }; j = from[i][j]; }
+    return out;
+  }
+  return { xrv, zebra, zebraEnergies, gap };
+})();
+// end of QABeamFiles
+// A test an XRV workbook or Zebra files fill: an XRV angle ("XRV ISO difference — G120 [mm]"), the XRV largest over all
+// angles (when it is not calculated from the rows above, as it was before 2026-11-30), a Zebra R90 per energy.
+function beamFileRole(item) {
+  if (!item || item.type !== "numeric") return null;
+  const name = String(item.name || "").trim(), lp = listMeasureParts(name);
+  if (lp && /\bXRV\b/i.test(lp.block) && lp.rowHeader === "Gantry") return { kind: "xrv", angle: Number(lp.rowLabel.slice(1)) };
+  if (/\bXRV\b/i.test(name) && /\bmax\b/i.test(name)) return /\[(?:calc|derived): /.test(item.description || "") ? null : { kind: "xrv", max: true };
+  const e = LIST_ENERGY.exec(name);
+  if (e && /\bzebra\b/i.test(e[1]) && /\bR90\b/i.test(e[1]) && !e[3]) return { kind: "zebra", energy: Number(e[2]) };
+  return null;
+}
+// The import of an XRV or Zebra section: its files fill the section's tests (`filled`, form entries). Zebra files say no
+// energy, so each curve's energy is guessed (QABeamFiles.zebraEnergies) and checked by the person before anything is filled.
+function beamFileCard(kind, filled, history) {
+  const xrv = kind === "xrv", status = el("div", { class: "small", role: "status", "aria-live": "polite" });
+  const put = (entry, value, title) => {
+    entry.input.value = String(Math.round(value * 100) / 100); entry.input.title = title;
+    entry.input.dispatchEvent(new Event("input"));
+  };
+  const summary = (head, files, ...lines) => status.replaceChildren(el("div", { class: "import-summary" }, el("strong", {}, head),
+    el("div", {}, files.map((f) => f.name).join(", ")), ...lines.filter(Boolean).map((line) => el("div", {}, line))));
+  const readXrv = async (files) => {
+    const books = await Promise.all(files.map(async (f) => XLSX.read(new Uint8Array(await f.arrayBuffer()), { type: "array" })));
+    const r = QABeamFiles.xrv(books), used = new Set();
+    let n = 0;
+    for (const e of filled) {
+      const role = beamFileRole(e.item);
+      if (role.max) { put(e, r.max, `The largest of all ${r.beams} beams, at every angle in the file`); n++; continue; }
+      const a = r.angles.find((x) => QABeamFiles.gap(x.mean, role.angle) <= 3);
+      const g = a && `G${String(a.angle).padStart(3, "0")}`;
+      if (a) { put(e, a.max, a.beams === 1 ? `One beam at ${g}` : `The largest of ${a.beams} beams at ${g}`); used.add(a); n++; }
+    }
+    const extra = r.angles.filter((a) => !used.has(a)).map((a) => `G${String(a.angle).padStart(3, "0")}`);
+    summary("XRV imported", files, `${r.beams} beams · ${r.angles.length} angles · ${n} values filled`, extra.length ? `Not on this list: ${extra.join(", ")}` : null);
+  };
+  const readZebra = async (files) => {
+    const curves = (await Promise.all(files.map(async (f) => QABeamFiles.zebra(await f.text(), f.name))))
+      .sort((a, b) => (Number(a.measurement.replace(/\D/g, "")) || 0) - (Number(b.measurement.replace(/\D/g, "")) || 0) || a.name.localeCompare(b.name));
+    const last = (e) => { const h = (history[e.item.test_id] || []).filter((p) => Number.isFinite(Number(p.value))); return h.length ? Number(h.at(-1).value) : null; };
+    const energies = filled.map((e) => ({ entry: e, energy: beamFileRole(e.item).energy, expected: e.item.limits?.expected ?? null, last: last(e) }));
+    const guess = QABeamFiles.zebraEnergies(curves, energies);
+    const from = new Set(guess.filter(Boolean).map((g) => g.from));
+    const basis = from.size !== 1 ? "each curve's R90" : from.has("baseline") ? "the baselines" : from.has("last") ? "the last results" : "each curve's R90 (a rough estimate)";
+    const options = [["", "—"], ...energies.map((x) => [String(x.energy), `${x.energy} MeV`])];
+    const rows = curves.map((c, i) => el("tr", {}, el("td", {}, c.measurement), el("td", {}, c.name), el("td", { class: "num" }, `${c.r90.toFixed(2)} mm`),
+      el("td", {}, select(`energy-${i}`, options, guess[i]?.energy ?? "", { "aria-label": `${c.name}: energy` }))));
+    modal("Check the Zebra Energies", el("div", {}, el("p", { class: "muted" }, `Energies guessed from ${basis}. Check each one.`), table(["#", "File", "R90", "Energy"], rows)), async (data) => {
+      const chosen = curves.map((_, i) => data[`energy-${i}`]), seen = new Set();
+      for (const v of chosen.filter(Boolean)) { if (seen.has(v)) throw Error(`Two files are set to ${v} MeV.`); seen.add(v); }
+      chosen.forEach((v, i) => { const x = v && energies.find((y) => String(y.energy) === v); if (x) put(x.entry, curves[i].r90, `R90 from ${curves[i].name}${curves[i].measurement ? ` (${curves[i].measurement})` : ""}`); });
+      summary("Zebra imported", files, `${curves.length} curves · ${seen.size} energies filled`);
+    }, "Fill");
+    status.textContent = "";
+  };
+  const file = el("input", { type: "file", multiple: true, accept: xrv ? ".xlsm,.xlsx" : ".csv", "aria-label": xrv ? "XRV workbook" : "Zebra CSV files" });
+  file.addEventListener("change", async () => {
+    const files = [...file.files];
+    file.value = "";
+    if (!files.length) return;
+    status.textContent = `Reading ${files.length === 1 ? files[0].name : `${files.length} files`}…`;
+    try { await (xrv ? readXrv : readZebra)(files); } catch (err) { status.replaceChildren(el("span", { class: "error" }, err.message)); }
+  });
+  const help = infoPopup(el("div", {}, xrv
+    ? [el("p", {}, "Choose the XRV Isocenter Macro workbook (.xlsm) BeamWorks made, or one per energy."),
+      el("p", {}, "Each gantry angle's value is the largest Target Distance of its beams: the 3D distance from a beam's isofocus point to the target isocenter. The last value is the largest of all the beams.")]
+    : [el("p", {}, "Choose the Zebra CSV files, one per energy."),
+      el("p", {}, "R90 is read from each curve: the depth beyond the peak where it falls to 90 % of the peak. The files do not say their energy: check each one before the values are filled."),
+      el("p", {}, "GatorQA's own reading of the curve, not the Zebra software's: compare the two before relying on it.")]),
+    xrv ? "How XRV imports work" : "How Zebra imports work");
+  return el("div", { class: "card step qa-import" }, el("div", { class: "row" }, el("strong", {}, xrv ? "Import XRV Workbook" : "Import Zebra Files"), help, file), status);
+}
+
 async function renderPerform(assignmentId) {
   // "Add them" asks its own list's redraw to apply the file again (by list, so another list's form never does); taken
   // now, so a redraw the person leaves cannot pass it on.
@@ -2750,9 +2922,12 @@ async function renderPerform(assignmentId) {
         // Sphinx measurements are read from the export file, never typed in.
         // A list filled from a Sphinx export takes its one-off Sphinx results from the file too (field homogeneity, the
         // isocenter coincidence offsets): the import already reads them, so they are not typed (Brook, 2026-11-20).
-        const fromFile = !!measureParts(item.name) || (sphinxList && sphinxResult(item)) || /^Measured by Sphinx/.test(item.description || "");
+        // So are the XRV and Zebra values of the proton monthly list, from their own files (beamFileRole; Brook, 2026-11-30).
+        const beam = beamFileRole(item);
+        const fromFile = !!beam || !!measureParts(item.name) || (sphinxList && sphinxResult(item)) || /^Measured by Sphinx/.test(item.description || "");
         control = input = el("input", { type: "number", step: "any", class: `result-input${fromFile ? " from-file" : ""}`, "aria-label": item.name,
-          readonly: fromFile ? "" : null, placeholder: fromFile ? "from file" : null, title: fromFile ? "Filled from the Sphinx export file" : null });
+          readonly: fromFile ? "" : null, placeholder: fromFile ? "from file" : null,
+          title: !fromFile ? null : !beam ? "Filled from the Sphinx export file" : beam.kind === "xrv" ? "Filled from the XRV workbook" : "Filled from the Zebra files" });
       }
       else if (item.type==='choice') control=input=select('', [['',choiceOptions(item.description).length?'Choose…':'Configure devices in Setup QA'],...choiceOptions(item.description).map(c=>[c,c])], '', {'aria-label':item.name,class:'result-input'});
       // The Sphinx export's acquisition date and time ("2025-07-28 10:31:05") is longer than a narrow Measured column:
@@ -3317,6 +3492,14 @@ async function renderPerform(assignmentId) {
   // The Sphinx import is part of the Sphinx Measurements section: under its title (and its directions), above its
   // tables (Brook, 2026-11-20: the section first, then "Import Sphinx Measurements").
   if (sphinxSection) { const title = sphinxSection.box.firstElementChild; if (title && title.after) title.after(fileCard); else sphinxSection.box.append(fileCard); }
+  // The XRV and Zebra imports, each under the title of the section whose tests it fills, as the Sphinx one is.
+  for (const kind of ["xrv", "zebra"]) {
+    const filled = inputs.filter((e) => beamFileRole(e.item)?.kind === kind && e.input.readOnly);
+    if (!filled.length) continue;
+    const card = beamFileCard(kind, filled, history), section = sections.find((s) => s.entries.includes(filled[0]));
+    const title = section?.box.firstElementChild;
+    if (title?.after) title.after(card); else (section?.box || app).append(card);
+  }
   const error = el("p", { class: "error" });
   const submit = el("button", { class: "primary", onclick: async () => {
     error.textContent = "";
