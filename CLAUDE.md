@@ -270,6 +270,16 @@ These were stated directly (2026-10-22) and override older notes. Check every ch
   list was rebuilt the same way on Brook's yes (tests 768–886; the 11 old imaging rows left the list, their tests and
   GTR5's 11 recorded values untouched; backup `~/Documents/gatorqa-backups/2026-11-30-live-before-imaging.ddb-items.json`),
   after the API deploy that judges the rule.
+- **Overnight polish (Brook, 2026-11-30: "keep working on cleaning it up through the night to make it as professional
+  and sleak as you can"; display only):** list tables say dates "Nov 27" (`tableDate`, `compactDate`; the whole on hover)
+  and review chips "Awaiting therapy" (`reviewChip(run, true)`), so a row is one line; chips in `.fixed-table` do not
+  wrap, so keep their text short; "Due in 1 hour" (`dueIn`); empty lists are one quiet line (`.empty`); an overdue row's
+  mark is an inset shadow; History chips show the number alone (the unit is in its column and on hover); a pass-rate
+  ring's % is a small span (`.trend-pass-pct`); a chart's date ticks print each date once; a device's box says "from
+  device"; the Dashboard's frequently used lists are one line each; import file choosers are styled buttons; page lines
+  in few words (Setup QA, the list editor, Equipment, Tests, Data Administration); Machine Trends keeps the chosen list's
+  name for a screen reader only. The site: "NOTE" / "TREND" headings fit (site-overrides.css), roles said once on Data
+  Administration (site-backend.js).
 - **Machine Trends (Brook, 2026-11-04):** one QA list at a time (the one with the most runs in the period unless a
   link names one); numbers to 2 decimal places; distal depth and spot position first under "Key checks"; spot
   position as X and Y panels in Δ from each result's baseline. Machine Trends and its CSV export load the period in
