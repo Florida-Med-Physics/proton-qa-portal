@@ -52,7 +52,16 @@ Share with `--host 0.0.0.0`.
   existing install renames and switches them in Setup QA. GTR5's exports carry nine spots; only six are on the list (open question).
 - Eyeline GTR4 — Proton eyeline. One `Eyeline Daily QA` list (PDD / Output (partial) / Imaging / Safety).
 - TrueBeam — Linac (daily per Penn list + `SRS QA – TrueBeam` as needed). Linac 1 (Elekta Synergy), Ethos.
-- Big Bore CT (7064) — CT simulator. MRI Sim — MRI simulator (placeholder).
+- Big Bore CT (7064) — CT simulator: `Bigbore CT Daily template – Big Bore CT` and `Monthly QA – Big Bore CT (TG-66)` (Brook,
+  2026-12-01: "Heres the monthly ct excel which I HATE and we need to completely redo"; from `CT Monthly QA_November 2026.xlsx`,
+  sheets P1–P3BB). Sections Lasers (LAP: Console / MIM / Rotation per slice), Table (level readings (i)/(ii) at H4, H1, F2 → the
+  largest |mean| roll and pitch; tabletop on CT; travel readings → | |ruler| − |display| |, Action ±1 mm longitudinal, ±3 mm
+  vertical, the workbook's working value and its note, though its cover sheet says 1 mm), Catphan (spatial integrity, CT number per
+  insert with the 2019-10-07 Big Bore baselines, high-contrast resolution ≥ 4, slice thickness = shift × tan 23° / slices against
+  1 mm), Philips QA phantom (Quick IQ check; the workbook's min–max ranges as centre ± half-width, the centres those of the
+  RadMachine daily list; its units too) and Safety. Only Action limits (the workbook has one tolerance per test). Never copy
+  the workbook's login cell (P2 Geometry). The PET CT #40082 parts of the workbook were broken (#REF!) and are not carried.
+  MRI Sim — MRI simulator (placeholder).
 
 ## Brook's preferences — how it must look and behave
 

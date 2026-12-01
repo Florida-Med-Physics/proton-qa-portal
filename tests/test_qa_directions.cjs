@@ -43,12 +43,15 @@ assert.ok(samples.length > 20);
 // seventeen instructions of the next section are for the test below them (the room lasers check; the kV/kV isocenter
 // block; the CBCT correction vector block; the gantry-90 kV/kV correction vector block; the BB alignment check); three
 // steps, up to delivering the beam, are the Sphinx Measurements section's. Each is a Text item with its tag and no unit.
+// The Big Bore CT monthly list (2026-12-01) has the workbook's instructions as directions too: each section's setup, then the
+// steps of the test below them.
 const seeded = seed.templates.flatMap((t) => t.checks.filter((c) => (c.description || '').includes('[direction:')).map((c) => ({ ...c, list: t.name })));
-assert.deepEqual(seeded.map((c) => directionKind(c)), [...Array(7).fill('section'), ...Array(17).fill('next'), 'section', 'section', 'section']);
+assert.deepEqual([...new Set(seeded.map((c) => c.list))], ['PBS DailyQA Template - Sphinx', 'Monthly QA – Big Bore CT (TG-66)']);
+assert.deepEqual(seeded.filter((c) => c.list === 'PBS DailyQA Template - Sphinx').map((c) => directionKind(c)), [...Array(7).fill('section'), ...Array(17).fill('next'), 'section', 'section', 'section']);
 for (const c of seeded) {
-  assert.equal(c.list, 'PBS DailyQA Template - Sphinx');
   assert.equal(c.unit, undefined);
-  assert.match(c.description, /^Template \d\.\d+[a-z]?\. \[Section: (Setup and Safety|Mechanical and Imaging|Sphinx Measurements)\] \[direction: (section|next)\]$/);
+  assert.match(c.description, c.list === 'PBS DailyQA Template - Sphinx' ? /^Template \d\.\d+[a-z]?\. \[Section: (Setup and Safety|Mechanical and Imaging|Sphinx Measurements)\] \[direction: (section|next)\]$/
+    : /^Template \d\.\d+\. \[Section: (Lasers|Table|Catphan|Philips QA phantom)\] \[direction: (section|next)\]$/);
 }
 const pbs = seed.templates.find((t) => t.name === 'PBS DailyQA Template - Sphinx').checks.map((c, i) => ({ ...c, test_id: i + 1 }));
 const setup = pbs.filter((c) => /\[Section: Setup and Safety\]/.test(c.description || ''));

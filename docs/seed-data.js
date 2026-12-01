@@ -8819,6 +8819,961 @@ window.PORTAL_SEED = {
      "tol_mode": "absolute"
     }
    ]
+  },
+  {
+   "name": "Monthly QA – Big Bore CT (TG-66)",
+   "kind": "CT simulator",
+   "list": "Monthly QA",
+   "frequency": "monthly",
+   "departmental_id": "bigbore-ct-monthly-2026-v1",
+   "install_machine": "Big Bore CT (7064)",
+   "setup": "Big Bore CT monthly QA from the department's CT Monthly QA workbook (November 2026). Tests, baselines and limits are the workbook's; the Philips phantom's ranges are entered as centre ± half-width. Draft for physicist review.",
+   "checks": [
+    {
+     "category": "Lasers",
+     "name": "Align the notches of the LAP phantom with the external LAP lasers.",
+     "type": "text",
+     "description": "Template 1.01. [Section: Lasers] [direction: section]"
+    },
+    {
+     "category": "Lasers",
+     "name": "Set table zero. Move to −500. Re-zero.",
+     "type": "text",
+     "description": "Template 1.02. [Section: Lasers] [direction: section]"
+    },
+    {
+     "category": "Lasers",
+     "name": "New patient: ID = QA_BB_MONTHLY, Last = QA, First = BB_MONTHLY.",
+     "type": "text",
+     "description": "Template 1.03. [Section: Lasers] [direction: section]"
+    },
+    {
+     "category": "Lasers",
+     "name": "Position = HFS. Age group = Adult. Weight = 41–60 kg. Protocols → SRS Brain.",
+     "type": "text",
+     "description": "Template 1.04. [Section: Lasers] [direction: section]"
+    },
+    {
+     "category": "Lasers",
+     "name": "Slice thickness = 1, overlap = 0.5. Scan −40 to +40.",
+     "type": "text",
+     "description": "Template 1.05. [Section: Lasers] [direction: section]"
+    },
+    {
+     "category": "Lasers",
+     "name": "Sagittal (x): the slice that contains the center of the anterior notch. Coronal (y): the slice that contains the center of the lateral notches. Transverse (z): the slice that contains the center of the transverse notch.",
+     "type": "text",
+     "description": "Template 1.06. [Section: Lasers] [direction: next]"
+    },
+    {
+     "category": "Lasers",
+     "name": "At the console, check the alignment along x and y against the CT grid; evaluate z by the slice that contains the center of the transverse notch.",
+     "type": "text",
+     "description": "Template 1.07. [Section: Lasers] [direction: next]"
+    },
+    {
+     "category": "Lasers",
+     "name": "Export the series to MIM.",
+     "type": "text",
+     "description": "Template 1.08. [Section: Lasers] [direction: next]"
+    },
+    {
+     "category": "Lasers",
+     "name": "LAP lasers · Sagittal (x) · Console [mm]",
+     "type": "numeric",
+     "unit": "mm",
+     "description": "Template 1.09. [Section: Lasers] Use the angle tool to evaluate the rotation of the LAP phantom (and thus the lasers) about each axis; record the angles.",
+     "expected": 0,
+     "warn": null,
+     "fail": 2,
+     "tol_mode": "absolute"
+    },
+    {
+     "category": "Lasers",
+     "name": "LAP lasers · Sagittal (x) · MIM [mm]",
+     "type": "numeric",
+     "unit": "mm",
+     "description": "Template 1.10. [Section: Lasers]",
+     "expected": 0,
+     "warn": null,
+     "fail": 2,
+     "tol_mode": "absolute"
+    },
+    {
+     "category": "Lasers",
+     "name": "LAP lasers · Sagittal (x) · Rotation [°]",
+     "type": "numeric",
+     "unit": "°",
+     "description": "Template 1.11. [Section: Lasers]",
+     "expected": 0,
+     "warn": null,
+     "fail": 1,
+     "tol_mode": "absolute"
+    },
+    {
+     "category": "Lasers",
+     "name": "LAP lasers · Coronal (y) · Console [mm]",
+     "type": "numeric",
+     "unit": "mm",
+     "description": "Template 1.12. [Section: Lasers]",
+     "expected": 0,
+     "warn": null,
+     "fail": 2,
+     "tol_mode": "absolute"
+    },
+    {
+     "category": "Lasers",
+     "name": "LAP lasers · Coronal (y) · Rotation [°]",
+     "type": "numeric",
+     "unit": "°",
+     "description": "Template 1.13. [Section: Lasers]",
+     "expected": 0,
+     "warn": null,
+     "fail": 1,
+     "tol_mode": "absolute"
+    },
+    {
+     "category": "Lasers",
+     "name": "LAP lasers · Transverse (z) · Console [mm]",
+     "type": "numeric",
+     "unit": "mm",
+     "description": "Template 1.14. [Section: Lasers]",
+     "expected": 0,
+     "warn": null,
+     "fail": 2,
+     "tol_mode": "absolute"
+    },
+    {
+     "category": "Lasers",
+     "name": "LAP lasers · Transverse (z) · MIM [mm]",
+     "type": "numeric",
+     "unit": "mm",
+     "description": "Template 1.15. [Section: Lasers]",
+     "expected": 0,
+     "warn": null,
+     "fail": 2,
+     "tol_mode": "absolute"
+    },
+    {
+     "category": "Lasers",
+     "name": "LAP lasers · Transverse (z) · Rotation [°]",
+     "type": "numeric",
+     "unit": "°",
+     "description": "Template 1.16. [Section: Lasers]",
+     "expected": 0,
+     "warn": null,
+     "fail": 1,
+     "tol_mode": "absolute"
+    },
+    {
+     "category": "Table",
+     "name": "Measure roll and pitch with a digital level: H1 on the table at CT0, table height 140, no weight on the table.",
+     "type": "text",
+     "description": "Template 2.01. [Section: Table] [direction: next]"
+    },
+    {
+     "category": "Table",
+     "name": "Rotate the level 180° for each reading: (i) and (ii).",
+     "type": "text",
+     "description": "Template 2.02. [Section: Table] [direction: next]"
+    },
+    {
+     "category": "Table",
+     "name": "Roll is rotation about the head/foot axis: left higher (−), right higher (+), patient left/right when HFS.",
+     "type": "text",
+     "description": "Template 2.03. [Section: Table] [direction: next]"
+    },
+    {
+     "category": "Table",
+     "name": "Level readings · H4 · Roll (i) [°]",
+     "type": "numeric",
+     "unit": "°",
+     "description": "Template 2.04. [Section: Table] Pitch is rotation about the left/right axis: inferior higher (−), superior higher (+).",
+     "expected": null,
+     "warn": null,
+     "fail": null,
+     "tol_mode": "absolute"
+    },
+    {
+     "category": "Table",
+     "name": "Level readings · H4 · Roll (ii) [°]",
+     "type": "numeric",
+     "unit": "°",
+     "description": "Template 2.05. [Section: Table]",
+     "expected": null,
+     "warn": null,
+     "fail": null,
+     "tol_mode": "absolute"
+    },
+    {
+     "category": "Table",
+     "name": "Level readings · H4 · Pitch (i) [°]",
+     "type": "numeric",
+     "unit": "°",
+     "description": "Template 2.06. [Section: Table]",
+     "expected": null,
+     "warn": null,
+     "fail": null,
+     "tol_mode": "absolute"
+    },
+    {
+     "category": "Table",
+     "name": "Level readings · H4 · Pitch (ii) [°]",
+     "type": "numeric",
+     "unit": "°",
+     "description": "Template 2.07. [Section: Table]",
+     "expected": null,
+     "warn": null,
+     "fail": null,
+     "tol_mode": "absolute"
+    },
+    {
+     "category": "Table",
+     "name": "Level readings · H1 · Roll (i) [°]",
+     "type": "numeric",
+     "unit": "°",
+     "description": "Template 2.08. [Section: Table]",
+     "expected": null,
+     "warn": null,
+     "fail": null,
+     "tol_mode": "absolute"
+    },
+    {
+     "category": "Table",
+     "name": "Level readings · H1 · Roll (ii) [°]",
+     "type": "numeric",
+     "unit": "°",
+     "description": "Template 2.09. [Section: Table]",
+     "expected": null,
+     "warn": null,
+     "fail": null,
+     "tol_mode": "absolute"
+    },
+    {
+     "category": "Table",
+     "name": "Level readings · H1 · Pitch (i) [°]",
+     "type": "numeric",
+     "unit": "°",
+     "description": "Template 2.10. [Section: Table]",
+     "expected": null,
+     "warn": null,
+     "fail": null,
+     "tol_mode": "absolute"
+    },
+    {
+     "category": "Table",
+     "name": "Level readings · H1 · Pitch (ii) [°]",
+     "type": "numeric",
+     "unit": "°",
+     "description": "Template 2.11. [Section: Table]",
+     "expected": null,
+     "warn": null,
+     "fail": null,
+     "tol_mode": "absolute"
+    },
+    {
+     "category": "Table",
+     "name": "Level readings · F2 · Roll (i) [°]",
+     "type": "numeric",
+     "unit": "°",
+     "description": "Template 2.12. [Section: Table]",
+     "expected": null,
+     "warn": null,
+     "fail": null,
+     "tol_mode": "absolute"
+    },
+    {
+     "category": "Table",
+     "name": "Level readings · F2 · Roll (ii) [°]",
+     "type": "numeric",
+     "unit": "°",
+     "description": "Template 2.13. [Section: Table]",
+     "expected": null,
+     "warn": null,
+     "fail": null,
+     "tol_mode": "absolute"
+    },
+    {
+     "category": "Table",
+     "name": "Level readings · F2 · Pitch (i) [°]",
+     "type": "numeric",
+     "unit": "°",
+     "description": "Template 2.14. [Section: Table]",
+     "expected": null,
+     "warn": null,
+     "fail": null,
+     "tol_mode": "absolute"
+    },
+    {
+     "category": "Table",
+     "name": "Level readings · F2 · Pitch (ii) [°]",
+     "type": "numeric",
+     "unit": "°",
+     "description": "Template 2.15. [Section: Table]",
+     "expected": null,
+     "warn": null,
+     "fail": null,
+     "tol_mode": "absolute"
+    },
+    {
+     "category": "Table",
+     "name": "Tabletop level: Roll [°]",
+     "type": "numeric",
+     "unit": "°",
+     "description": "Template 2.16. [Section: Table] The largest mean of (i) and (ii) over H4, H1 and F2. [derived: %7B%22inputs%22%3A%20%5B%7B%22name%22%3A%20%22Level%20readings%20%5Cu00b7%20H4%20%5Cu00b7%20Roll%20%28i%29%20%5B%5Cu00b0%5D%22%2C%20%22category%22%3A%20%22Table%22%7D%2C%20%7B%22name%22%3A%20%22Level%20readings%20%5Cu00b7%20H4%20%5Cu00b7%20Roll%20%28ii%29%20%5B%5Cu00b0%5D%22%2C%20%22category%22%3A%20%22Table%22%7D%2C%20%7B%22name%22%3A%20%22Level%20readings%20%5Cu00b7%20H1%20%5Cu00b7%20Roll%20%28i%29%20%5B%5Cu00b0%5D%22%2C%20%22category%22%3A%20%22Table%22%7D%2C%20%7B%22name%22%3A%20%22Level%20readings%20%5Cu00b7%20H1%20%5Cu00b7%20Roll%20%28ii%29%20%5B%5Cu00b0%5D%22%2C%20%22category%22%3A%20%22Table%22%7D%2C%20%7B%22name%22%3A%20%22Level%20readings%20%5Cu00b7%20F2%20%5Cu00b7%20Roll%20%28i%29%20%5B%5Cu00b0%5D%22%2C%20%22category%22%3A%20%22Table%22%7D%2C%20%7B%22name%22%3A%20%22Level%20readings%20%5Cu00b7%20F2%20%5Cu00b7%20Roll%20%28ii%29%20%5B%5Cu00b0%5D%22%2C%20%22category%22%3A%20%22Table%22%7D%5D%2C%20%22formula%22%3A%20%22max%28abs%28mean%28A%2CB%29%29%2Cabs%28mean%28C%2CD%29%29%2Cabs%28mean%28E%2CF%29%29%29%22%7D]",
+     "expected": 0,
+     "warn": null,
+     "fail": 1,
+     "tol_mode": "absolute"
+    },
+    {
+     "category": "Table",
+     "name": "Tabletop level: Pitch [°]",
+     "type": "numeric",
+     "unit": "°",
+     "description": "Template 2.17. [Section: Table] [derived: %7B%22inputs%22%3A%20%5B%7B%22name%22%3A%20%22Level%20readings%20%5Cu00b7%20H4%20%5Cu00b7%20Pitch%20%28i%29%20%5B%5Cu00b0%5D%22%2C%20%22category%22%3A%20%22Table%22%7D%2C%20%7B%22name%22%3A%20%22Level%20readings%20%5Cu00b7%20H4%20%5Cu00b7%20Pitch%20%28ii%29%20%5B%5Cu00b0%5D%22%2C%20%22category%22%3A%20%22Table%22%7D%2C%20%7B%22name%22%3A%20%22Level%20readings%20%5Cu00b7%20H1%20%5Cu00b7%20Pitch%20%28i%29%20%5B%5Cu00b0%5D%22%2C%20%22category%22%3A%20%22Table%22%7D%2C%20%7B%22name%22%3A%20%22Level%20readings%20%5Cu00b7%20H1%20%5Cu00b7%20Pitch%20%28ii%29%20%5B%5Cu00b0%5D%22%2C%20%22category%22%3A%20%22Table%22%7D%2C%20%7B%22name%22%3A%20%22Level%20readings%20%5Cu00b7%20F2%20%5Cu00b7%20Pitch%20%28i%29%20%5B%5Cu00b0%5D%22%2C%20%22category%22%3A%20%22Table%22%7D%2C%20%7B%22name%22%3A%20%22Level%20readings%20%5Cu00b7%20F2%20%5Cu00b7%20Pitch%20%28ii%29%20%5B%5Cu00b0%5D%22%2C%20%22category%22%3A%20%22Table%22%7D%5D%2C%20%22formula%22%3A%20%22max%28abs%28mean%28A%2CB%29%29%2Cabs%28mean%28C%2CD%29%29%2Cabs%28mean%28E%2CF%29%29%29%22%7D] [row: with above]",
+     "expected": 0,
+     "warn": null,
+     "fail": 1,
+     "tol_mode": "absolute"
+    },
+    {
+     "category": "Table",
+     "name": "Table height 10. Table (H1) at CT0. Zero couch. Move the table top (0) to CT0 for the surview. No weight on the table.",
+     "type": "text",
+     "description": "Template 2.18. [Section: Table] [direction: next]"
+    },
+    {
+     "category": "Table",
+     "name": "New patient: ID = QA_BB_MONTHLY, Last = QA, First = BB_MONTHLY.",
+     "type": "text",
+     "description": "Template 2.19. [Section: Table] [direction: next]"
+    },
+    {
+     "category": "Table",
+     "name": "Position = HFS. Age group = Adult. Weight = 41–60 kg. Protocols → Prostate.",
+     "type": "text",
+     "description": "Template 2.20. [Section: Table] [direction: next]"
+    },
+    {
+     "category": "Table",
+     "name": "Collimator 16 × 1.5. Pitch 0.813. Slice thickness 5 mm. Increment −5. Scan.",
+     "type": "text",
+     "description": "Template 2.21. [Section: Table] [direction: next]"
+    },
+    {
+     "category": "Table",
+     "name": "Surview standard (−155 mm) runs through the table (F1): 90 × 5 mm slices = 450 mm length.",
+     "type": "text",
+     "description": "Template 2.22. [Section: Table] [direction: next]"
+    },
+    {
+     "category": "Table",
+     "name": "Tabletop on CT: Roll [°]",
+     "type": "numeric",
+     "unit": "°",
+     "description": "Template 2.23. [Section: Table] Scan the table length; measure the angular deviation of the table from the MIM grid.",
+     "expected": 0,
+     "warn": null,
+     "fail": 1,
+     "tol_mode": "absolute"
+    },
+    {
+     "category": "Table",
+     "name": "Tabletop on CT: Pitch [°]",
+     "type": "numeric",
+     "unit": "°",
+     "description": "Template 2.24. [Section: Table] [row: with above]",
+     "expected": 0,
+     "warn": null,
+     "fail": 1,
+     "tol_mode": "absolute"
+    },
+    {
+     "category": "Table",
+     "name": "Move the table in the longitudinal (range 440 mm) and vertical (range 140 mm) directions.",
+     "type": "text",
+     "description": "Template 2.25. [Section: Table] [direction: next]"
+    },
+    {
+     "category": "Table",
+     "name": "Check the digital indicators against the ruler: record the position on the ruler and on the digital display.",
+     "type": "text",
+     "description": "Template 2.26. [Section: Table] [direction: next]"
+    },
+    {
+     "category": "Table",
+     "name": "Travel readings · Longitudinal · Ruler (i) [mm]",
+     "type": "numeric",
+     "unit": "mm",
+     "description": "Template 2.27. [Section: Table] Note the larger tolerance for vertical measurement due to setup uncertainty.",
+     "expected": null,
+     "warn": null,
+     "fail": null,
+     "tol_mode": "absolute"
+    },
+    {
+     "category": "Table",
+     "name": "Travel readings · Longitudinal · Ruler (ii) [mm]",
+     "type": "numeric",
+     "unit": "mm",
+     "description": "Template 2.28. [Section: Table]",
+     "expected": null,
+     "warn": null,
+     "fail": null,
+     "tol_mode": "absolute"
+    },
+    {
+     "category": "Table",
+     "name": "Travel readings · Longitudinal · Display (i) [mm]",
+     "type": "numeric",
+     "unit": "mm",
+     "description": "Template 2.29. [Section: Table]",
+     "expected": null,
+     "warn": null,
+     "fail": null,
+     "tol_mode": "absolute"
+    },
+    {
+     "category": "Table",
+     "name": "Travel readings · Longitudinal · Display (ii) [mm]",
+     "type": "numeric",
+     "unit": "mm",
+     "description": "Template 2.30. [Section: Table]",
+     "expected": null,
+     "warn": null,
+     "fail": null,
+     "tol_mode": "absolute"
+    },
+    {
+     "category": "Table",
+     "name": "Travel readings · Vertical · Ruler (i) [mm]",
+     "type": "numeric",
+     "unit": "mm",
+     "description": "Template 2.31. [Section: Table]",
+     "expected": null,
+     "warn": null,
+     "fail": null,
+     "tol_mode": "absolute"
+    },
+    {
+     "category": "Table",
+     "name": "Travel readings · Vertical · Ruler (ii) [mm]",
+     "type": "numeric",
+     "unit": "mm",
+     "description": "Template 2.32. [Section: Table]",
+     "expected": null,
+     "warn": null,
+     "fail": null,
+     "tol_mode": "absolute"
+    },
+    {
+     "category": "Table",
+     "name": "Travel readings · Vertical · Display (i) [mm]",
+     "type": "numeric",
+     "unit": "mm",
+     "description": "Template 2.33. [Section: Table]",
+     "expected": null,
+     "warn": null,
+     "fail": null,
+     "tol_mode": "absolute"
+    },
+    {
+     "category": "Table",
+     "name": "Travel readings · Vertical · Display (ii) [mm]",
+     "type": "numeric",
+     "unit": "mm",
+     "description": "Template 2.34. [Section: Table]",
+     "expected": null,
+     "warn": null,
+     "fail": null,
+     "tol_mode": "absolute"
+    },
+    {
+     "category": "Table",
+     "name": "Table travel: Longitudinal [mm]",
+     "type": "numeric",
+     "unit": "mm",
+     "description": "Template 2.35. [Section: Table] The difference between the travel on the ruler and on the display. [derived: %7B%22inputs%22%3A%20%5B%7B%22name%22%3A%20%22Travel%20readings%20%5Cu00b7%20Longitudinal%20%5Cu00b7%20Ruler%20%28i%29%20%5Bmm%5D%22%2C%20%22category%22%3A%20%22Table%22%7D%2C%20%7B%22name%22%3A%20%22Travel%20readings%20%5Cu00b7%20Longitudinal%20%5Cu00b7%20Ruler%20%28ii%29%20%5Bmm%5D%22%2C%20%22category%22%3A%20%22Table%22%7D%2C%20%7B%22name%22%3A%20%22Travel%20readings%20%5Cu00b7%20Longitudinal%20%5Cu00b7%20Display%20%28i%29%20%5Bmm%5D%22%2C%20%22category%22%3A%20%22Table%22%7D%2C%20%7B%22name%22%3A%20%22Travel%20readings%20%5Cu00b7%20Longitudinal%20%5Cu00b7%20Display%20%28ii%29%20%5Bmm%5D%22%2C%20%22category%22%3A%20%22Table%22%7D%5D%2C%20%22formula%22%3A%20%22abs%28abs%28B-A%29-abs%28D-C%29%29%22%7D]",
+     "expected": 0,
+     "warn": null,
+     "fail": 1,
+     "tol_mode": "absolute"
+    },
+    {
+     "category": "Table",
+     "name": "Table travel: Vertical [mm]",
+     "type": "numeric",
+     "unit": "mm",
+     "description": "Template 2.36. [Section: Table] [derived: %7B%22inputs%22%3A%20%5B%7B%22name%22%3A%20%22Travel%20readings%20%5Cu00b7%20Vertical%20%5Cu00b7%20Ruler%20%28i%29%20%5Bmm%5D%22%2C%20%22category%22%3A%20%22Table%22%7D%2C%20%7B%22name%22%3A%20%22Travel%20readings%20%5Cu00b7%20Vertical%20%5Cu00b7%20Ruler%20%28ii%29%20%5Bmm%5D%22%2C%20%22category%22%3A%20%22Table%22%7D%2C%20%7B%22name%22%3A%20%22Travel%20readings%20%5Cu00b7%20Vertical%20%5Cu00b7%20Display%20%28i%29%20%5Bmm%5D%22%2C%20%22category%22%3A%20%22Table%22%7D%2C%20%7B%22name%22%3A%20%22Travel%20readings%20%5Cu00b7%20Vertical%20%5Cu00b7%20Display%20%28ii%29%20%5Bmm%5D%22%2C%20%22category%22%3A%20%22Table%22%7D%5D%2C%20%22formula%22%3A%20%22abs%28abs%28B-A%29-abs%28D-C%29%29%22%7D] [row: with above]",
+     "expected": 0,
+     "warn": null,
+     "fail": 3,
+     "tol_mode": "absolute"
+    },
+    {
+     "category": "Catphan",
+     "name": "Catphan: align the third row of markers with the laser. Set table to zero.",
+     "type": "text",
+     "description": "Template 3.01. [Section: Catphan] [direction: section]"
+    },
+    {
+     "category": "Catphan",
+     "name": "New patient: ID = QA_BB_MONTHLY, Last = QA, First = BB_MONTHLY.",
+     "type": "text",
+     "description": "Template 3.02. [Section: Catphan] [direction: section]"
+    },
+    {
+     "category": "Catphan",
+     "name": "Position = HFS. Age group = Adult. Weight = 41–60 kg. Protocols → Prostate.",
+     "type": "text",
+     "description": "Template 3.03. [Section: Catphan] [direction: section]"
+    },
+    {
+     "category": "Catphan",
+     "name": "Slice thickness = 1 mm, increment −1 mm. Start −250, end *.",
+     "type": "text",
+     "description": "Template 3.04. [Section: Catphan] [direction: section]"
+    },
+    {
+     "category": "Catphan",
+     "name": "CT console: measure the BB separation in 3 directions; use the slice spacing for the longitudinal separation.",
+     "type": "text",
+     "description": "Template 3.05. [Section: Catphan] [direction: next]"
+    },
+    {
+     "category": "Catphan",
+     "name": "Spatial integrity · Lateral (x) · Console [mm]",
+     "type": "numeric",
+     "unit": "mm",
+     "description": "Template 3.06. [Section: Catphan] MIM: measure the BB separation in 3 directions with the software ruler.",
+     "expected": 50,
+     "warn": null,
+     "fail": 1,
+     "tol_mode": "absolute"
+    },
+    {
+     "category": "Catphan",
+     "name": "Spatial integrity · Lateral (x) · MIM [mm]",
+     "type": "numeric",
+     "unit": "mm",
+     "description": "Template 3.07. [Section: Catphan]",
+     "expected": 50,
+     "warn": null,
+     "fail": 1,
+     "tol_mode": "absolute"
+    },
+    {
+     "category": "Catphan",
+     "name": "Spatial integrity · Vertical (y) · Console [mm]",
+     "type": "numeric",
+     "unit": "mm",
+     "description": "Template 3.08. [Section: Catphan]",
+     "expected": 50,
+     "warn": null,
+     "fail": 1,
+     "tol_mode": "absolute"
+    },
+    {
+     "category": "Catphan",
+     "name": "Spatial integrity · Vertical (y) · MIM [mm]",
+     "type": "numeric",
+     "unit": "mm",
+     "description": "Template 3.09. [Section: Catphan]",
+     "expected": 50,
+     "warn": null,
+     "fail": 1,
+     "tol_mode": "absolute"
+    },
+    {
+     "category": "Catphan",
+     "name": "Spatial integrity · Longitudinal (z) · Console [mm]",
+     "type": "numeric",
+     "unit": "mm",
+     "description": "Template 3.10. [Section: Catphan]",
+     "expected": 110,
+     "warn": null,
+     "fail": 1,
+     "tol_mode": "absolute"
+    },
+    {
+     "category": "Catphan",
+     "name": "Spatial integrity · Longitudinal (z) · MIM [mm]",
+     "type": "numeric",
+     "unit": "mm",
+     "description": "Template 3.11. [Section: Catphan]",
+     "expected": 110,
+     "warn": null,
+     "fail": 1,
+     "tol_mode": "absolute"
+    },
+    {
+     "category": "Catphan",
+     "name": "Use the scan from above; analyze HU at the CT console and in MIM.",
+     "type": "text",
+     "description": "Template 3.12. [Section: Catphan] [direction: next]"
+    },
+    {
+     "category": "Catphan",
+     "name": "CT number · Air (6 o'clock) · Console [HU]",
+     "type": "numeric",
+     "unit": "HU",
+     "description": "Template 3.13. [Section: Catphan] Baselines: Big Bore #7064, 2019-10-07. Phantom spec: Air −1000, Teflon 990, Delrin 340, Acrylic 120, Polystyrene −35, LDPE −100, PMP −200 HU.",
+     "expected": -966,
+     "warn": null,
+     "fail": 40,
+     "tol_mode": "absolute"
+    },
+    {
+     "category": "Catphan",
+     "name": "CT number · Air (6 o'clock) · MIM [HU]",
+     "type": "numeric",
+     "unit": "HU",
+     "description": "Template 3.14. [Section: Catphan]",
+     "expected": -966,
+     "warn": null,
+     "fail": 40,
+     "tol_mode": "absolute"
+    },
+    {
+     "category": "Catphan",
+     "name": "CT number · Teflon (7 o'clock) · Console [HU]",
+     "type": "numeric",
+     "unit": "HU",
+     "description": "Template 3.15. [Section: Catphan]",
+     "expected": 910,
+     "warn": null,
+     "fail": 40,
+     "tol_mode": "absolute"
+    },
+    {
+     "category": "Catphan",
+     "name": "CT number · Teflon (7 o'clock) · MIM [HU]",
+     "type": "numeric",
+     "unit": "HU",
+     "description": "Template 3.16. [Section: Catphan]",
+     "expected": 910,
+     "warn": null,
+     "fail": 40,
+     "tol_mode": "absolute"
+    },
+    {
+     "category": "Catphan",
+     "name": "CT number · Delrin (9 o'clock) · Console [HU]",
+     "type": "numeric",
+     "unit": "HU",
+     "description": "Template 3.17. [Section: Catphan]",
+     "expected": 348,
+     "warn": null,
+     "fail": 40,
+     "tol_mode": "absolute"
+    },
+    {
+     "category": "Catphan",
+     "name": "CT number · Delrin (9 o'clock) · MIM [HU]",
+     "type": "numeric",
+     "unit": "HU",
+     "description": "Template 3.18. [Section: Catphan]",
+     "expected": 348,
+     "warn": null,
+     "fail": 40,
+     "tol_mode": "absolute"
+    },
+    {
+     "category": "Catphan",
+     "name": "CT number · Acrylic (11 o'clock) · Console [HU]",
+     "type": "numeric",
+     "unit": "HU",
+     "description": "Template 3.19. [Section: Catphan]",
+     "expected": 133,
+     "warn": null,
+     "fail": 40,
+     "tol_mode": "absolute"
+    },
+    {
+     "category": "Catphan",
+     "name": "CT number · Acrylic (11 o'clock) · MIM [HU]",
+     "type": "numeric",
+     "unit": "HU",
+     "description": "Template 3.20. [Section: Catphan]",
+     "expected": 133,
+     "warn": null,
+     "fail": 40,
+     "tol_mode": "absolute"
+    },
+    {
+     "category": "Catphan",
+     "name": "CT number · Air (12 o'clock) · Console [HU]",
+     "type": "numeric",
+     "unit": "HU",
+     "description": "Template 3.21. [Section: Catphan]",
+     "expected": -946,
+     "warn": null,
+     "fail": 40,
+     "tol_mode": "absolute"
+    },
+    {
+     "category": "Catphan",
+     "name": "CT number · Air (12 o'clock) · MIM [HU]",
+     "type": "numeric",
+     "unit": "HU",
+     "description": "Template 3.22. [Section: Catphan]",
+     "expected": -946,
+     "warn": null,
+     "fail": 40,
+     "tol_mode": "absolute"
+    },
+    {
+     "category": "Catphan",
+     "name": "CT number · Polystyrene (1 o'clock) · Console [HU]",
+     "type": "numeric",
+     "unit": "HU",
+     "description": "Template 3.23. [Section: Catphan]",
+     "expected": -21,
+     "warn": null,
+     "fail": 40,
+     "tol_mode": "absolute"
+    },
+    {
+     "category": "Catphan",
+     "name": "CT number · Polystyrene (1 o'clock) · MIM [HU]",
+     "type": "numeric",
+     "unit": "HU",
+     "description": "Template 3.24. [Section: Catphan]",
+     "expected": -21,
+     "warn": null,
+     "fail": 40,
+     "tol_mode": "absolute"
+    },
+    {
+     "category": "Catphan",
+     "name": "CT number · LDPE (3 o'clock) · Console [HU]",
+     "type": "numeric",
+     "unit": "HU",
+     "description": "Template 3.25. [Section: Catphan]",
+     "expected": -78,
+     "warn": null,
+     "fail": 40,
+     "tol_mode": "absolute"
+    },
+    {
+     "category": "Catphan",
+     "name": "CT number · LDPE (3 o'clock) · MIM [HU]",
+     "type": "numeric",
+     "unit": "HU",
+     "description": "Template 3.26. [Section: Catphan]",
+     "expected": -78,
+     "warn": null,
+     "fail": 40,
+     "tol_mode": "absolute"
+    },
+    {
+     "category": "Catphan",
+     "name": "CT number · PMP (5 o'clock) · Console [HU]",
+     "type": "numeric",
+     "unit": "HU",
+     "description": "Template 3.27. [Section: Catphan]",
+     "expected": -166,
+     "warn": null,
+     "fail": 40,
+     "tol_mode": "absolute"
+    },
+    {
+     "category": "Catphan",
+     "name": "CT number · PMP (5 o'clock) · MIM [HU]",
+     "type": "numeric",
+     "unit": "HU",
+     "description": "Template 3.28. [Section: Catphan]",
+     "expected": -166,
+     "warn": null,
+     "fail": 40,
+     "tol_mode": "absolute"
+    },
+    {
+     "category": "Catphan",
+     "name": "High-contrast resolution",
+     "type": "numeric",
+     "unit": "",
+     "description": "Template 3.29. [Section: Catphan] Use the scan from above; record the number of high-resolution bar patterns visible. [rule: at-least]",
+     "expected": null,
+     "warn": null,
+     "fail": 4,
+     "tol_mode": "absolute"
+    },
+    {
+     "category": "Catphan",
+     "name": "Use the Catphan scan; find the slice with the ramp marker.",
+     "type": "text",
+     "description": "Template 3.30. [Section: Catphan] [direction: next]"
+    },
+    {
+     "category": "Catphan",
+     "name": "Count the slices where the ramp is visible on the transverse image.",
+     "type": "text",
+     "description": "Template 3.31. [Section: Catphan] [direction: next]"
+    },
+    {
+     "category": "Catphan",
+     "name": "Slice thickness: Slices with the ramp visible",
+     "type": "numeric",
+     "unit": "",
+     "description": "Template 3.32. [Section: Catphan] Record the lateral distance shifted by the markers on the transverse image.",
+     "expected": null,
+     "warn": null,
+     "fail": null,
+     "tol_mode": "absolute"
+    },
+    {
+     "category": "Catphan",
+     "name": "Slice thickness: Ramp marker shift [mm]",
+     "type": "numeric",
+     "unit": "mm",
+     "description": "Template 3.33. [Section: Catphan] [row: with above]",
+     "expected": null,
+     "warn": null,
+     "fail": null,
+     "tol_mode": "absolute"
+    },
+    {
+     "category": "Catphan",
+     "name": "Slice thickness: Measured [mm]",
+     "type": "numeric",
+     "unit": "mm",
+     "description": "Template 3.34. [Section: Catphan] Shift × tan(23°) / slices (tan(23°) = scan length / lateral distance); baseline: the set slice thickness, 1 mm. [derived: %7B%22inputs%22%3A%20%5B%7B%22name%22%3A%20%22Slice%20thickness%3A%20Slices%20with%20the%20ramp%20visible%22%2C%20%22category%22%3A%20%22Catphan%22%7D%2C%20%7B%22name%22%3A%20%22Slice%20thickness%3A%20Ramp%20marker%20shift%20%5Bmm%5D%22%2C%20%22category%22%3A%20%22Catphan%22%7D%5D%2C%20%22formula%22%3A%20%22B%2A0.42447481620960476%2FA%22%7D] [row: with above]",
+     "expected": 1,
+     "warn": null,
+     "fail": 0.5,
+     "tol_mode": "absolute"
+    },
+    {
+     "category": "Philips QA phantom",
+     "name": "Attach the Philips QA phantom to the phantom holder.",
+     "type": "text",
+     "description": "Template 4.01. [Section: Philips QA phantom] [direction: section]"
+    },
+    {
+     "category": "Philips QA phantom",
+     "name": "Center the phantom vertically on the lasers (table height = 190).",
+     "type": "text",
+     "description": "Template 4.02. [Section: Philips QA phantom] [direction: section]"
+    },
+    {
+     "category": "Philips QA phantom",
+     "name": "Longitudinally, align the midline of the foot edge of the metal plate of the phantom holder to the laser.",
+     "type": "text",
+     "description": "Template 4.03. [Section: Philips QA phantom] [direction: section]"
+    },
+    {
+     "category": "Philips QA phantom",
+     "name": "Zero gantry, advance 500 mm, and re-zero gantry. The foot edge of the metal plate should now be at the gantry center.",
+     "type": "text",
+     "description": "Template 4.04. [Section: Philips QA phantom] [direction: section]"
+    },
+    {
+     "category": "Philips QA phantom",
+     "name": "Home → Quick IQ Check → Automatic Test Record.",
+     "type": "text",
+     "description": "Template 4.05. [Section: Philips QA phantom] [direction: next]"
+    },
+    {
+     "category": "Philips QA phantom",
+     "name": "Quick IQ check · Head CT number",
+     "type": "numeric",
+     "unit": "HU",
+     "description": "Template 4.06. [Section: Philips QA phantom] Record the max, average, and min values for CT number, CT uniformity, noise, and low contrast.",
+     "expected": 0,
+     "warn": null,
+     "fail": 4,
+     "tol_mode": "absolute"
+    },
+    {
+     "category": "Philips QA phantom",
+     "name": "Quick IQ check · Head uniformity",
+     "type": "numeric",
+     "unit": "HU",
+     "description": "Template 4.07. [Section: Philips QA phantom]",
+     "expected": 0,
+     "warn": null,
+     "fail": 4,
+     "tol_mode": "absolute"
+    },
+    {
+     "category": "Philips QA phantom",
+     "name": "Quick IQ check · Head noise",
+     "type": "numeric",
+     "unit": "HU",
+     "description": "Template 4.08. [Section: Philips QA phantom]",
+     "expected": 2.7,
+     "warn": null,
+     "fail": 0.4,
+     "tol_mode": "absolute"
+    },
+    {
+     "category": "Philips QA phantom",
+     "name": "Quick IQ check · Head low contrast",
+     "type": "numeric",
+     "unit": "mm",
+     "description": "Template 4.09. [Section: Philips QA phantom]",
+     "expected": 4,
+     "warn": null,
+     "fail": 1,
+     "tol_mode": "absolute"
+    },
+    {
+     "category": "Philips QA phantom",
+     "name": "Quick IQ check · Body CT number",
+     "type": "numeric",
+     "unit": "HU",
+     "description": "Template 4.10. [Section: Philips QA phantom]",
+     "expected": 0,
+     "warn": null,
+     "fail": 6,
+     "tol_mode": "absolute"
+    },
+    {
+     "category": "Philips QA phantom",
+     "name": "Quick IQ check · Body uniformity",
+     "type": "numeric",
+     "unit": "HU",
+     "description": "Template 4.11. [Section: Philips QA phantom]",
+     "expected": 0,
+     "warn": null,
+     "fail": 6,
+     "tol_mode": "absolute"
+    },
+    {
+     "category": "Philips QA phantom",
+     "name": "Quick IQ check · Body noise",
+     "type": "numeric",
+     "unit": "HU",
+     "description": "Template 4.12. [Section: Philips QA phantom]",
+     "expected": 7.65,
+     "warn": null,
+     "fail": 1.15,
+     "tol_mode": "absolute"
+    },
+    {
+     "category": "Safety",
+     "name": "“Interrupt” button works",
+     "type": "boolean",
+     "unit": "Pass/Fail",
+     "description": "Template 5.01. [Section: Safety]"
+    },
+    {
+     "category": "Safety",
+     "name": "Beam-on warning lights",
+     "type": "boolean",
+     "unit": "Pass/Fail",
+     "description": "Template 5.02. [Section: Safety] Radiation warning lights “ON” when the beam is ON."
+    },
+    {
+     "category": "Safety",
+     "name": "Emergency off (service engineer)",
+     "type": "boolean",
+     "unit": "Yes/No",
+     "description": "Template 5.03. [Section: Safety] Emergency off button checked by the service engineer."
+    }
+   ]
   }
  ],
  "machines": [

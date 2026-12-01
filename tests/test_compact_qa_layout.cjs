@@ -2,8 +2,9 @@ const assert=require('node:assert/strict');const {chromium}=require('playwright'
 (async()=>{const browser=await chromium.launch({channel:'chrome',headless:true});try{
  const p=await browser.newPage({viewport:{width:1366,height:900}}),errors=[];p.on('pageerror',e=>errors.push(e.message));
  await p.goto(process.env.PORTAL_TEST_URL||'http://127.0.0.1:8791/');await p.locator('[name=username]').fill('Admin');await p.locator('[name=password]').fill('Admin');await p.locator('button[type=submit]').click();await p.waitForSelector('.dashboard-count');
- const run=await p.evaluate(async()=>(await api('POST','/api/assignments/13/runs',{results:[]})).id);
- for(const path of ['perform/13',`runs/${run}`,'perform/1']){
+ const hdr=await p.evaluate(async()=>(await api('GET','/api/assignments')).find(a=>a.queue_name==='Daily QA – HDR Flexitron').id);   // (by name: a list added to the built-in data moves the ids)
+ const run=await p.evaluate(async(hdr)=>(await api('POST',`/api/assignments/${hdr}/runs`,{results:[]})).id,hdr);
+ for(const path of [`perform/${hdr}`,`runs/${run}`,'perform/1']){
   await p.evaluate(path=>location.hash='#/'+path,path);await p.waitForSelector('.measure-table');
   for(const width of [1280,1366,1600,1920]){
    await p.setViewportSize({width,height:900});await p.waitForTimeout(100);
@@ -12,7 +13,7 @@ const assert=require('node:assert/strict');const {chromium}=require('playwright'
    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
    assert.equal(await p.locator('.submit-bar').evaluate(e=>getComputedStyle(e).position),'static');
   }
-  if(path==='perform/13'){
+  if(path===`perform/${hdr}`){
    const first=p.locator('.hdr-qa-table tbody tr:not(.quick-trend)').first();
    assert((await first.textContent()).includes('Safety setup & TCS self-test'));
    assert.equal(await first.locator('.qa-sub').count(),0);

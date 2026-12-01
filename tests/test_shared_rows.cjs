@@ -40,7 +40,7 @@ const hdr = seed.templates.find((t) => t.name === 'Daily QA – HDR Flexitron').
 // monthly list on its chamber with the four factors it fills and on three rows of its Mechanical section. The HDR
 // list, used here, has none.)
 assert.ok(!JSON.stringify(hdr).includes('[row:'), 'the seeded HDR list carries no row tag');
-assert.deepEqual(seed.templates.filter((t) => JSON.stringify(t).includes('[row:')).map((t) => t.name), ['PBS DailyQA Template - Sphinx', 'Monthly QA template – Proton gantry (TG-224)']);
+assert.deepEqual(seed.templates.filter((t) => JSON.stringify(t).includes('[row:')).map((t) => t.name), ['PBS DailyQA Template - Sphinx', 'Monthly QA template – Proton gantry (TG-224)', 'Monthly QA – Big Bore CT (TG-66)']);
 // Their rows of several tests, as numbered: every tagged test joins the test above it (none is ignored).
 const isDirection = vm.runInContext('isDirection', context);
 const seedRows = (name) => {
@@ -156,5 +156,5 @@ const asResults = (list) => list.map((i) => ({ ...i, value_num: i.type === 'nume
     [['status-cell:(Δ +0.20)', 'qa-shared-info:Baseline 12.000', 'note-input:'], ['note-input:'], ['status-cell:PASS', 'qa-shared-info:Baseline 0.000 · Action ±1 %', 'note-input:']]);
   assert.deepEqual([fields[2].kids[0].kids[1].props.title, fields[2].kids[0].kids[1].props['aria-label']], Array(2).fill('Calculation details: Source strength difference'));
   assert.ok(!/null|undefined|\[object/.test(cell.text));
-  console.log('Row tag: round trip, hidden in directions; the two seed lists that carry it and their rows; numbering with joined rows and edge cases; where the box is offered; equation letters; PDF numbers; shared cell layout over the shared columns.');
+  console.log('Row tag: round trip, hidden in directions; the seed lists that carry it and their rows; numbering with joined rows and edge cases; where the box is offered; equation letters; PDF numbers; shared cell layout over the shared columns.');
 })().catch((e) => { console.error(e); process.exit(1); });
