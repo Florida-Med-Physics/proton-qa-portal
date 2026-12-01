@@ -9,6 +9,7 @@ Entries marked **[Physics review]** change QA tests, tolerances, templates, or h
 
 ## [Unreleased]
 
+- Notes: GTR1 and GTR2 use the same monthly imaging rows as GTR5 (Brook, 2026-11-30); no list change.
 - Notes: the monthly CBCT table's units are confirmed, HU for the inserts and mm for slice thickness and D1–D7 (Brook, 2026-11-30: "Keep HU and mm").
 - Notes: the monthly CBCT table's uniformity rows are the uniformity module's ROIs, and its rows without a unit stay blank for now (Brook, 2026-11-30: "Uniformity rows are ROIs, leave units blank for now").
 - The live proton monthly list's Imaging section is the G5 sheet's (Brook's yes, 2026-11-30): 119 tests added, the 11 old rows off the list with their results kept; backup `2026-11-30-live-before-imaging`.
