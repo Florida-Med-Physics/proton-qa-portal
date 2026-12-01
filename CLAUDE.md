@@ -259,7 +259,8 @@ These were stated directly (2026-10-22) and override older notes. Check every ch
   "<table> · <row>[ · <column>] [unit]" (`LIST_ROWS`; rows in the list's order). Section 7 Imaging is the G5 imaging
   monthly sheet: 7.01 Low contrast (OB1 / OB2 / Nozzle: visible disks, last visible disk contrast [%] Action ≤ 2.8),
   7.02 High contrast resolution [lp/mm] Action ≥ 2.5, 7.03 CBCT (22 rows × Default, Head ND, Thorax ND, Ped ND, Pelvis ND,
-  the sheet's baselines, no limits); a matrix cell's own baseline is greyed in its empty box. Units are the sheet's or
+  the sheet's baselines, no limits: blank for now, recorded, not judged; Brook, 2026-11-30: "Leave the CBCT limits blank
+  for now"); a matrix cell's own baseline is greyed in its empty box. Units are the sheet's or
   confirmed (HU inserts; mm slice thickness and D1–D7; Brook, 2026-11-30: "Keep HU and mm"); high / low contrast and the
   uniformity rows have none, and stay
   blank for now; the sheet's unlabelled "center", "12 oclock"… rows are the uniformity module's ROIs, named "Uniformity,
@@ -310,7 +311,7 @@ daily list expects +5, +1, −4.5 cm); the 2.03 / 2.04 limits (±0.15 / ±0.2 cm
 motion < 1 mm"; references for the checks that have none; and checking the seeded references against TG-224 itself.
 Proton monthly list: whether the spot tests' directions should say Sphinx (they say Lynx, from the worksheet); the real
 chambers and their N_Dw, k_Q, k_s, k_pol (typed under Equipment by a Physicist); a check of GatorQA's Zebra R90 against
-the Zebra software's; the R90 baselines per energy and machine; the monthly Imaging section's CBCT limits.
+the Zebra software's; the R90 baselines per energy and machine.
 
 ## Portal updates agreed with Brook (2026-10-22)
 
