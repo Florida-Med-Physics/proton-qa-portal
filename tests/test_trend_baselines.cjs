@@ -1,6 +1,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const source=fs.readFileSync('portal/static/app.js','utf8');
 const ctx={evaluate:(_,value,limits)=>Math.abs(value-limits.expected)>limits.fail?'fail':'pass'};vm.createContext(ctx);
+vm.runInContext(source.slice(source.indexOf("// A test's judging rule from its description"),source.indexOf('function limitsText(')),ctx);   // criterionOf, withCriterion (2026-11-30)
 vm.runInContext(source.slice(source.indexOf('function judgedByList('),source.indexOf('function trendDisplayName(')),ctx);
 vm.runInContext(source.slice(source.indexOf('function trendRunHref('),source.indexOf('function pointTooltip(')),ctx);
 vm.runInContext(source.slice(source.indexOf('function fmt('),source.indexOf('function today(')),ctx);

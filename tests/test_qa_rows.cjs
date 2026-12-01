@@ -28,7 +28,7 @@ const opened = [];
 const context = { el, infoPopup: (content, label, words, heading) => { opened.push({ content, label, heading }); return el('button', { 'aria-label': label }, 'ⓘ'); },
   QADerived: { read: (d) => (/\[derived: /.test(d || '') ? {} : null), encode: (d) => d }, derivedExplanation: () => null, qaStepLabel: () => null, qaDisplayName: (item) => item.name };
 vm.createContext(context);
-for (const part of [between('const TYPE_LABELS', '\n'), between('// Directions are shown with the test', 'function infoDisclosure('), between('function testDetailsButton(', 'function qaColgroup('),
+for (const part of [between("// A test's judging rule from its description", 'function limitsText('), between('const TYPE_LABELS', '\n'), between('// Directions are shown with the test', 'function infoDisclosure('), between('function testDetailsButton(', 'function qaColgroup('),
   between("// A group's directions (an X / Y / Z or per-energy table)", 'function helpText('), between('function helpText(', 'function fitTextarea('),
   between('// What tests on one row are called together', '// A shared row is one cell over the Test')])
   vm.runInContext(part, context);
@@ -98,7 +98,7 @@ assert.deepEqual(J(testFormData({ name: 'Output', type: 'numeric', description: 
 assert.equal('reference' in testFormData({ name: 'x', type: 'numeric', description: '', reference: 'TG-224' }), false, 'not a field of its own in what is saved');
 assert.deepEqual(J(testFormData({ name: 'Step', type: 'direction_next', description: 'Template 2.01.', reference: 'TG-224' })), { name: 'Step', type: 'text', description: 'Template 2.01. [direction: next]\nReference: TG-224' });
 const form = between('function testForm(', 'async function renderTests(');
-assert.match(form, /field\("Instructions", el\("textarea", \{ name: "description" \}, withReference\(t\.description, ""\)\), "wide"\)/);
+assert.match(form, /field\("Instructions", el\("textarea", \{ name: "description" \}, withReference\(withLimitRule\(t\.description, null\), ""\)\), "wide"\)/);
 assert.match(form, /field\("Reference", el\("input", \{ name: "reference", value: referenceOf\(t\.description\)/);
 
 // 4. The QA form: the reference is the last thing behind a test's ⓘ; a test with nothing else still gets the ⓘ; a block

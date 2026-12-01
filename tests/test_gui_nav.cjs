@@ -31,6 +31,7 @@ assert.match(review, /fmt\(h\.value,dp\)/, 'the saved run History uses one decim
 // sign-off, and the way back fits the role.
 context.el = (tag, props, ...kids) => ({ tag, props: props || {}, textContent: kids.flat(Infinity).join('') });
 run(between('function fmt(', '// A Pass / Fail or Yes / No answer'));
+run(between("// A test's judging rule from its description", 'function limitsText('));   // ONE_SIDED, criterionOf, limitCellText (2026-11-30)
 run(between('function qaLimitsLine(', 'const TYPE_LABELS'));
 const line = (limits, unit) => context.qaLimitsLine(limits, unit)?.textContent ?? null;
 assert.equal(line({ expected: 100, warn: 0.5, fail: 1, tol_mode: 'absolute' }, 'mm'), 'Warning ±0.5 mm · Action ±1 mm');
@@ -50,9 +51,10 @@ assert.match(fs.readFileSync('portal/static/app.css', 'utf8'), /\.measure-table:
 // sign, Winston-Lutz as "≥ 1 mm" under Action ± only, and nothing where the test has no such limit or is not measured.
 assert.match(between('      const lineRow = (parts) => {', '        const row = el("tr", {'), /const limitCell = \(key\) => qaLimitCell\(it, key\);/, 'a row of its own and a row of several tests say a limit the same way');
 const formCells = run(`(it) => { ${between('function qaLimitCell(', '\n}\n')}\n} return [qaLimitCell(it, "warn"), qaLimitCell(it, "fail")]; }`);
-const runCells = run(`(r, limits) => { ${/const limitCell=key=>.*?:null;/.exec(review)[0]} return [limitCell('warn'), limitCell('fail')]; }`);
+assert.match(review, /const limitCell=key=>limitCellText\(r\.type,limits,key\);/, 'the saved run says a limit as the QA form does (limitCellText)');
+const runCells = run(`(r, limits) => { const limitCell=key=>limitCellText(r.type,limits,key); return [limitCell('warn'), limitCell('fail')]; }`);
 for (const [type, limits, cells] of [['numeric', { expected: 100, warn: 0.5, fail: 1, tol_mode: 'absolute' }, ['±0.5', '±1']], ['numeric', { expected: 100, warn: 1.5, fail: null, tol_mode: 'percent' }, ['±1.5 %', null]],
-  ['numeric', { criterion: 'wl-max-delta' }, [null, '≥ 1 mm']], ['numeric', { expected: 12, warn: null, fail: null }, [null, null]], ['boolean', { warn: 0.5, fail: 1 }, [null, null]]]) {
+  ['numeric', { criterion: 'wl-max-delta' }, [null, '≥ 1 mm']], ['numeric', { criterion: 'at-least', fail: 2.5, warn: 2 }, [null, '≥ 2.5']], ['numeric', { criterion: 'at-most', fail: 2.8 }, [null, '≤ 2.8']], ['numeric', { expected: 12, warn: null, fail: null }, [null, null]], ['boolean', { warn: 0.5, fail: 1 }, [null, null]]]) {
   assert.deepEqual(Array.from(formCells({ type, limits })), cells, `QA form: ${JSON.stringify(limits)}`);
   assert.deepEqual(Array.from(runCells({ type, ...limits }, limits)), cells, `saved run: ${JSON.stringify(limits)}`);
 }

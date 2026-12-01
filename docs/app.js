@@ -332,8 +332,33 @@ function filterBox(wrap, placeholder) {
   return el("div", { class: "filter-row" }, input);
 }
 
+// A test's judging rule from its description: the Winston-Lutz rule, or a one-sided limit (Brook, 2026-11-30: "Add ≥ / ≤
+// limits"): "[rule: at-least]", the Action value a threshold to reach (a resolution of at least 2.5 lp/mm), or "[rule:
+// at-most]", one not to pass. Judged PASS or ACTION from the number alone: no baseline, no Δ (portal/qa.py, local-backend).
+const ONE_SIDED = { "at-least": "≥", "at-most": "≤" };
+function criterionOf(description) {
+  const d = description || "";
+  if (d.includes("[rule: wl-max-delta]")) return "wl-max-delta";
+  return Object.keys(ONE_SIDED).find((rule) => d.includes(`[rule: ${rule}]`)) || null;
+}
+// An item whose limits do not say its rule takes it from its description (a server from before the rule says none).
+function withCriterion(item) {
+  const rule = item && item.limits && !item.limits.criterion ? criterionOf(item.description) : null;
+  if (rule) item.limits = { ...item.limits, criterion: rule };
+  return item;
+}
+// What a Warning ± or Action ± cell says: "±0.5", "±2 %", "≥ 2.5" (a one-sided limit), "≥ 1 mm" (the Winston-Lutz rule).
+function limitCellText(type, limits, key) {
+  const l = limits || {};
+  if (type !== "numeric") return null;
+  if (l.criterion === "wl-max-delta") return key === "fail" ? "≥ 1 mm" : null;
+  if (ONE_SIDED[l.criterion]) return key === "fail" && l.fail != null ? `${ONE_SIDED[l.criterion]} ${fmt(l.fail)}` : null;
+  return l[key] != null ? `±${fmt(l[key])}${l.tol_mode === "percent" ? " %" : ""}` : null;
+}
+
 function limitsText(limits, unit) {
   if (limits?.criterion === "wl-max-delta") return "Pass: Maximum delta < 1 mm";
+  if (ONE_SIDED[limits?.criterion]) return limits.fail != null ? `Action ${ONE_SIDED[limits.criterion]} ${fmt(limits.fail)}${unit ? ` ${unit}` : ""}` : "No limits";
   if (!limits || limits.expected === null || limits.expected === undefined) {
     return limits && (limits.warn !== null || limits.fail !== null) ? "Limits need an expected value" : "No limits";
   }
@@ -350,6 +375,7 @@ function limitsText(limits, unit) {
 function qaLimitsLine(limits, unit) {
   const l = limits || {};
   if (l.criterion === "wl-max-delta") return el("div", {class:"small"}, "Pass < 1 mm · Action ≥ 1 mm");
+  if (ONE_SIDED[l.criterion]) return l.fail != null ? el("span", { class: "qa-limits" }, `Action ${ONE_SIDED[l.criterion]} ${fmt(l.fail)} ${unit || ""}`.trim()) : null;
   const suf = l.tol_mode === "percent" ? "%" : unit || "";
   const parts = [];
   if (l.warn !== null && l.warn !== undefined) parts.push(`Warning ±${fmt(l.warn)} ${suf}`.trim());
@@ -363,7 +389,7 @@ const TYPE_LABELS = { numeric: "Numeric", boolean: "Pass / fail", status: "Pass 
 // sign always shown, unit after the number. Nothing when there is no reference or no value.
 // One number only (Brook, 2026-11-04): a percent limit shows the percent, "(Δ +1.20 %)", the number it is judged on.
 function deviationText(value, limits, unit) {
-  if (!Number.isFinite(value) || !limits || limits.expected === null || limits.expected === undefined) return null;
+  if (!Number.isFinite(value) || !limits || limits.expected === null || limits.expected === undefined || ONE_SIDED[limits.criterion]) return null;
   const d = value - limits.expected;
   // (The unit is a part of its own: a narrow X / Y / Z slot leaves it to the block's name, app.css. A percent stays.)
   const text = limits.tol_mode === "percent" && limits.expected
@@ -378,6 +404,10 @@ function evaluate(type, value, limits) {
   if (type === "boolean") return value === "pass" ? "pass" : "fail";
   if (type === "status") return ["pass", "warn", "fail"].includes(value) ? value : "fail";
   if (type === "text") return "recorded";
+  if (ONE_SIDED[limits.criterion]) {
+    if (limits.fail === null || limits.fail === undefined) return "recorded";
+    return (limits.criterion === "at-least" ? Number(value) < limits.fail - 1e-9 : Number(value) > limits.fail + 1e-9) ? "fail" : "pass";
+  }
   if (limits.expected === null || limits.expected === undefined) return "recorded";
   let dev = value - limits.expected;
   if (limits.tol_mode === "percent") {
@@ -2232,8 +2262,15 @@ function referenceLine(descriptions) {
 function testFormData(data) {
   const kind = { direction: "section", direction_next: "next" }[data.type] || null;
   const { reference, ...rest } = data;
-  const description = withDirectionMark(data.description, kind);
-  return { ...rest, type: kind ? "text" : data.type, description: reference === undefined ? description : withReference(description, reference || referenceOf(description)) };
+  const rule = ONE_SIDED[data.tol_mode] ? data.tol_mode : null;   // "At least / At most the Action value": a rule of the test
+  const description = withLimitRule(withDirectionMark(data.description, kind), rule);
+  return { ...rest, ...(data.tol_mode !== undefined ? { tol_mode: rule ? "absolute" : data.tol_mode } : {}), type: kind ? "text" : data.type,
+    description: reference === undefined ? description : withReference(description, reference || referenceOf(description)) };
+}
+// A description with its one-sided limit rule ("[rule: at-least]" / "[rule: at-most]") set to `rule`, or taken out.
+function withLimitRule(description, rule) {
+  const plain = String(description || "").replace(/\s*\[rule: at-(?:least|most)\]/g, "");
+  return rule ? `${plain}${plain ? " " : ""}[rule: ${rule}]` : plain;
 }
 // Directions as a numbered list, word for word, in the list's order. A direction's own Directions text, when it has
 // any, follows it in smaller print. `own`: what the test itself says (its instruction, its Directions text), as the
@@ -2330,8 +2367,14 @@ function measureParts(name) {
 // "G0 · 70 MeV", a column per <which>. Not measureParts: that one also says what a Sphinx export fills.
 const LIST_ENERGY = /^(.+?) [–—-] (\d+(?:\.\d+)?) MeV(?: [–—-] (.+?))?(\s*\[[^\]]+\])?$/;
 const LIST_GANTRY = /^(.+?) [–—-] (G\d{1,3})(\s*\[[^\]]+\])?$/;
+// "<table> · <row>[ · <column>] [unit]": any rows (the monthly imaging sheet's: "Low contrast · OB1 · Visible disks",
+// "CBCT · Water (12 o'clock) [HU] · Head ND"; Brook, 2026-11-30: "Rebuild imaging like it"), in the list's order.
+const LIST_ROWS = /^(.+?) · (.+?)(?: · (.+?))?(\s*\[[^\]]+\])?$/;
 function listMeasureParts(name) {
   const text = String(name || "").trim();
+  const d = LIST_ROWS.exec(text);
+  if (d) return { block: d[1], column: d[3] || "", unitTag: (d[4] || "").trim(), rowLabel: d[2], sortKey: 0,
+    rowHeader: /^(?:OB\s?\d+|Nozzle)$/i.test(d[2]) ? "Flat panel" : "" };   // (the sheet's own heading over OB1, OB2, Nozzle)
   const e = LIST_ENERGY.exec(text), g = e ? null : LIST_GANTRY.exec(text);
   if (g) return { block: g[1], column: "", unitTag: (g[3] || "").trim(), rowLabel: g[2], rowHeader: "Gantry", sortKey: Number(g[2].slice(1)) };
   if (!e) return null;
@@ -2502,10 +2545,7 @@ function lineGrid(rows, line, cellsOf, head = null) {
 }
 // What a test's Warning ± or Action ± cell says ("±0.5"; "≥ 1 mm" for the Winston-Lutz rule).
 function qaLimitCell(it, key) {
-  const l = it.limits || {};
-  if (it.type !== "numeric") return null;
-  if (l.criterion === "wl-max-delta") return key === "fail" ? "≥ 1 mm" : null;
-  return l[key] != null ? `±${fmt(l[key])}${l.tol_mode === "percent" ? " %" : ""}` : null;
+  return limitCellText(it.type, it.limits, key);
 }
 // A shared row is one cell over the Test, Measured, Unit, Result and Baseline columns, its tests side by side as in a
 // row of their own: each one's name and unit ("TCS Sk (mGy·m²·h⁻¹)") with its details button (named for it), its input
@@ -2817,6 +2857,7 @@ async function renderPerform(assignmentId) {
   const applySphinxOnLoad = state.applySphinxOnLoad === assignmentId;
   state.applySphinxOnLoad = false;
   const t = await api("GET", `/api/assignments/${assignmentId}/template`);
+  for (const item of t.items) withCriterion(item);   // a one-sided limit is judged here even where the server is older
   if (t.queue.active === 0) {
     page(t.queue.name, "This template is archived.", [el("a", { class: "button", href: "#/setup" }, "Back to Setup QA")]);
     return;
@@ -3032,8 +3073,16 @@ async function renderPerform(assignmentId) {
           const line = limitsLine(p.it, p.unit);
           if (matrix) {   // only what its column's heading does not already say
             const col = matrix.columns.find((c) => c.tests.some((x) => x.test_id === p.it.test_id));
-            const own = [has(p, "expected") && !col.baseline ? `Baseline ${refCell(p.it, "")}` : null, line && line.textContent !== col.limits ? line.textContent : null].filter(Boolean);
-            return own.length ? el("span", { class: "qa-limits" }, own.join(" · ")) : null;
+            // A cell's own baseline is greyed in its empty box ("Baseline" on hover): the CBCT table has a baseline per
+            // protocol and row, and five columns stay one line each.
+            const base = has(p, "expected") && !col.baseline ? refCell(p.it, "") : null;
+            const own = [line && line.textContent !== col.limits ? line.textContent : null].filter(Boolean);
+            const box = p.entry?.input;
+            if (base && !own.length && box && !box.readOnly) {   // (as written, "−100", "49.9": a narrow box has no room for "−100.0")
+              const hint = fmt(p.it.limits.expected).replace(/^-/, "−");
+              box.placeholder = hint; box.title = `Baseline ${hint}`; return null;
+            }
+            return base || own.length ? el("span", { class: "qa-limits" }, [base ? `Baseline ${base}` : null, ...own].filter(Boolean).join(" · ")) : null;
           }
           if (axisRow) {   // only what the title does not already say
             const own = [has(p, "expected") && !baselineInTitle(p.it) ? `Baseline ${refCell(p.it, "")}` : null, line && line.textContent !== titleLimits ? line.textContent : null].filter(Boolean);
@@ -3135,7 +3184,7 @@ async function renderPerform(assignmentId) {
         // The quick trend: this test's; on an X / Y / Z row, every axis (and the 3D), one under another.
         const trended = axisTrend ? parts.filter((p) => p.it.type === "numeric") : [main];
         const trend = el("button", { type: "button", class: "icon-btn", title: "Show the trend here", onclick: () => {
-          const series = trended.map((p) => ({ label: axisTrend ? p.it.axisLabel : p.it.name, points: (history[p.it.test_id] || []).slice(-60) })).filter((x) => x.points.length);
+          const series = trended.map((p) => ({ label: axisTrend ? p.it.axisLabel : p.it.name, points: (history[p.it.test_id] || []).slice(-60).map((pt) => (p.it.limits?.criterion ? { ...pt, criterion: p.it.limits.criterion } : pt)) })).filter((x) => x.points.length);
           if (!series.length) return toast("No results yet for this test.", true);
           if (chart.hidden) chart.firstChild.replaceChildren(
             el("div", { class: "row" }, el("strong", {}, matrix ? `${groupName} · ${group.matrixRow.label}` : axisTrend ? groupName : label(main.it)), el("span", { class: "spacer" }),
@@ -3200,6 +3249,9 @@ async function renderPerform(assignmentId) {
           el("thead", {}, el("tr", { class: "qa-col-names" }, qaHeaders(axisRow || matrix ? "Test" : firstHeader)),   // collapsed under a table with the same columns (qaHeadings)
             dates.length ? qaDatesRow(dates.map(dateSlot)) : null),
           el("tbody", {}, matrixHead, trRows.flat()));
+      // A matrix's row names take the room their longest needs, the same in every row ("Polystyrene (1 o'clock) [HU]"),
+      // up to a limit past which they wrap; 8.5em at least, as before.
+      if (matrix) tableEl.style.setProperty("--qa-rowlabel", `${Math.min(16, Math.max(8.5, 0.62 * Math.max(...matrix.rows.map((r) => r.label.length))))}em`);
       // Axis and energy tables carry the shared limits in their title rather than on every row; an X / Y / Z row's
       // title also carries the baseline its axes share.
       if (title && firstHeader !== "Test" && !axisOwnRow) {
@@ -3335,7 +3387,7 @@ async function renderPerform(assignmentId) {
         continue;
       }
       rows.push(measureTable(family.map((f) => f.item), {
-        firstHeader: mp0.rowHeader || "Energy",
+        firstHeader: mp0.rowHeader ?? "Energy",
         title: el("div", { class: "measure-title" }, el("strong", {}, mp0.metricLabel), performDirections(item, mp0.metricLabel, family.map((f) => f.item), numbers.get(family[0].item.test_id))),
         directions: null, groupDirections: directionsText(item),
         firstCell: (it) => el("strong", {}, tableParts(it.name).rowLabel),
@@ -4521,7 +4573,9 @@ function testForm(test,prior=[]) {
     field("Expected value", el("input", { name: "expected", type: "number", step: "any", value: t.expected ?? "" })),
     field("Default Warning ±", el("input", { name: "warn", type: "number", step: "any", min: 0, value: t.warn ?? "" })),
     field("Default Action ±", el("input", { name: "fail", type: "number", step: "any", min: 0, value: t.fail ?? "" })),
-    field("Limits are", select("tol_mode", [["absolute", "Absolute (same units)"], ["percent", "Percent of expected"]], t.tol_mode)));
+    // A one-sided limit is a rule of the test, kept in its description ("[rule: at-least]"), chosen here (Brook, 2026-11-30).
+    field("Limits are", select("tol_mode", [["absolute", "Absolute (same units)"], ["percent", "Percent of expected"], ["at-least", "At least the Action value (≥)"],
+      ["at-most", "At most the Action value (≤)"]], ONE_SIDED[criterionOf(t.description)] ? criterionOf(t.description) : t.tol_mode)));
   const choices=field('Answer options (one per line)',el('textarea',{name:'choices',rows:5},choiceOptions(t.description).join('\n')),'wide');
   const derivedBox=derivedEditor(QADerived.read(t.description),prior,null,true);
   const sync = () => {limits.hidden=!['numeric','derived'].includes(type.value);choices.hidden=type.value!=='choice';derivedBox.hidden=type.value!=='derived';};
@@ -4533,7 +4587,7 @@ function testForm(test,prior=[]) {
     field("Test name", el("input", { name: "name", value: t.name || "", required: true })),
     field("Type", type),
     choices, derivedBox, limits,
-    field("Instructions", el("textarea", { name: "description" }, withReference(t.description, "")), "wide"),
+    field("Instructions", el("textarea", { name: "description" }, withReference(withLimitRule(t.description, null), "")), "wide"),
     field("Reference", el("input", { name: "reference", value: referenceOf(t.description), placeholder: "The report this check comes from" }), "wide"),
     el("label", { class: "check" }, el("input", { type: "checkbox", name: "active", checked: !!t.active }), "Active"));
 }
@@ -4556,8 +4610,8 @@ async function renderTests() {
   const limitCells = (t) => [
     el("td", { class: "muted" }, t.type === "numeric" ? "Measured" : typeLabel(t)),
     el("td", { class: "num" }, t.type === "numeric" ? `${fmt(t.expected)} ${t.unit}`.trim() : ""),
-    el("td", { class: "num" }, t.type === "numeric" ? `${fmt(t.warn)}${t.tol_mode === "percent" ? " %" : ""}` : ""),
-    el("td", { class: "num" }, t.type === "numeric" ? `${fmt(t.fail)}${t.tol_mode === "percent" ? " %" : ""}` : ""),
+    el("td", { class: "num" }, t.type !== "numeric" ? "" : ONE_SIDED[criterionOf(t.description)] ? "" : `${fmt(t.warn)}${t.tol_mode === "percent" ? " %" : ""}`),
+    el("td", { class: "num" }, t.type !== "numeric" ? "" : ONE_SIDED[criterionOf(t.description)] ? limitCellText("numeric", { criterion: criterionOf(t.description), fail: t.fail }, "fail") || "" : `${fmt(t.fail)}${t.tol_mode === "percent" ? " %" : ""}`),
     el("td", {}, t.active ? "" : chip("", "Inactive"))];
   const draw = () => {
     const needle = search.value.trim().toLowerCase();
@@ -4843,7 +4897,7 @@ async function renderReviewMeasurements(run) {
   const lineRun=parts=>{
     const rows=parts.map(p=>({test:p.r,unit:p.unit,limits:p.limits,p})),line=lineLayout(rows,qaDisplayName);
     const naming=(button,text)=>{if(button)for(const key of ['title','aria-label'])button.setAttribute(key,`${button.getAttribute(key)}: ${text}`);return button;};
-    const limitCell=(p,key)=>p.r.type!=='numeric'?null:p.limits.criterion==='wl-max-delta'?(key==='fail'?'≥ 1 mm':null):p.r[key]!=null?`±${fmt(p.r[key])}${p.r.tol_mode==='percent'?' %':''}`:null;
+    const limitCell=(p,key)=>limitCellText(p.r.type,p.limits,key);
     const {grid}=lineGrid(rows,line,(x,i)=>{
       const p=x.p,r=p.r,label=line.labels[i],own=line.ownLimits(x);
       return {name:label?el('span',{class:'qa-line-name'},label):null,info:line.fromDevice(i)?null:naming(testDetailsButton(r,run.results,numbers),label||r.name),
@@ -4888,7 +4942,7 @@ async function renderReviewMeasurements(run) {
           });
           measured.replaceChildren(control);
         }
-        const limits={expected:r.expected,warn:r.warn,fail:r.fail,tol_mode:r.tol_mode,...((r.description||'').includes('[rule: wl-max-delta]')?{criterion:'wl-max-delta'}:{})};
+        const limits={expected:r.expected,warn:r.warn,fail:r.fail,tol_mode:r.tol_mode,...(criterionOf(r.description)?{criterion:criterionOf(r.description)}:{})};
         const deviation=r.type==='numeric'&&!missing?deviationText(r.value_num,limits,unit):null,verdict=chip(r.status);
         if(deviation)verdict.title=deviation.textContent;   // where a line of tests shows PASS alone, its Δ is on the chip
         return {r,unit,missing,amount:amount??value,measured,limits,result:el('div',{class:'status-cell'},verdict,deviation)};
@@ -4916,7 +4970,7 @@ async function renderReviewMeasurements(run) {
       // while both columns are hidden (app.css, .qa-no-limit-cols).
       const under=inline||r.type!=='numeric'?null:qaLimitsLine(limits,unit);
       if(under)under.classList.add('qa-limits-under');
-      const limitCell=key=>r.type!=='numeric'?null:limits.criterion==='wl-max-delta'?(key==='fail'?'≥ 1 mm':null):r[key]!=null?`±${fmt(r[key])}${r.tol_mode==='percent'?' %':''}`:null;
+      const limitCell=key=>limitCellText(r.type,limits,key);
       const row=el('tr',{'data-test-id':lead.test_id,class:inline?'qa-line-row':null},
         el('td',{class:'qa-n'},numberFor(lead)),
         inline&&inline.label?inline.label:null,
@@ -5293,7 +5347,9 @@ function trendSummary(series, delta = false) {
     const values = points.map((p) => (delta ? asDeviation(p).dev : p.value));
     // Warning ± and Action ± as Perform QA shows them ("±0.5", "±2 %"; Brook, 2026-11-30), from the latest result.
     const last = item.points.at(-1) || {}, limit = (v) => (v === null || v === undefined || v === "" || !Number.isFinite(Number(v)) ? "—" : `±${fmt(v)}${last.tol_mode === "percent" ? " %" : ""}`);
-    const row = { label: item.label, color, n: values.length, baseline: fmt2(last.expected), warn: limit(last.warn), action: limit(last.fail), mean: "—", sd: "—", farthest: "—", date: "—", qa_date: null };
+    const one = ONE_SIDED[last.criterion];   // a one-sided limit: "≥ 2.5" under Action ±, nothing under Warning ±
+    const row = { label: item.label, color, n: values.length, baseline: fmt2(last.expected), warn: one ? "—" : limit(last.warn),
+      action: one ? (Number.isFinite(Number(last.fail)) && last.fail !== null && last.fail !== "" ? `${one} ${fmt(last.fail)}` : "—") : limit(last.fail), mean: "—", sd: "—", farthest: "—", date: "—", qa_date: null };
     if (!values.length) return row;
     const st = seriesStats(values), far = points[st.outlier];
     return { ...row, mean: fmt2(st.mean, delta), sd: st.n > 1 ? fmt2(st.sd) : "—", farthest: fmt2(values[st.outlier], delta), date: day(far.qa_date), qa_date: far.qa_date };
@@ -5414,8 +5470,10 @@ function seriesChart(series, unit, { small = false, delta = null, yLabel = null,
     // A Δ chart of several series draws limit bands only when they carry the same limits on each date.
     const bands = !(multi && delta) || trendSharedLimits(series);
     const drawRef = hasRef && !(multi && !delta);
+    const lastOne = !multi && !delta ? series[0].points.at(-1) : null;
     const key = el("div", { class: "chart-key" },
       drawRef ? keyItem('ref', delta ? "Reference (0)" : "Reference") : null,
+      lastOne && ONE_SIDED[lastOne.criterion] && lastOne.fail != null ? keyItem('band-fail', `Action: ${lastOne.criterion === "at-least" ? "under" : "over"} ${fmt(lastOne.fail)}${unit ? ` ${unit}` : ""}`) : null,
       drawRef && bands && pts.some((pt) => pt.warn !== null && pt.warn !== undefined) ? keyItem('band-warn', bandWords(series).warn) : null,
       drawRef && bands && pts.some((pt) => pt.fail !== null && pt.fail !== undefined) ? keyItem('band-fail', bandWords(series).fail) : null,
       ...trendKey(series.some((x) => x.points.length >= 3), series.length > 1, prediction));
@@ -5492,6 +5550,10 @@ function drawSeries(series, unit, { small = false, compact = false, delta = fals
   // without limits takes in its results, with a tenth of their span beyond.
   const values = series.flatMap((s) => s.points.map(val));
   for (const f of fits) if (f && prediction) values.push(f.end);
+  // A one-sided limit (Brook, 2026-11-30: "Add ≥ / ≤ limits"): its threshold is in view, a line, the side beyond it shaded.
+  const lastPoint = !multi && !delta ? series[0].points.at(-1) : null;
+  const threshold = lastPoint && ONE_SIDED[lastPoint.criterion] && lastPoint.fail !== null && lastPoint.fail !== "" && Number.isFinite(Number(lastPoint.fail)) ? Number(lastPoint.fail) : null;
+  if (threshold !== null) values.push(threshold);
   const edges = [];
   for (const b of ref) { const k = b.f ?? b.w; if (k !== null && k !== undefined && Number.isFinite(k)) edges.push(b.c - 2 * Math.abs(k), b.c + 2 * Math.abs(k)); }
   let lo, hi;
@@ -5524,6 +5586,11 @@ function drawSeries(series, unit, { small = false, compact = false, delta = fals
     return outer.length ? outer.concat(inner).join(" ") : null;
   };
   const plot = [];
+  if (threshold !== null) {
+    const yt = y(threshold), below = lastPoint.criterion === "at-least";
+    plot.push(svg("rect", { class: "band-fail", x: L, y: below ? yt : T, width: W - L - R, height: Math.max(0, below ? plotBottom - yt : yt - T) }));
+    plot.push(svg("polyline", { class: "threshold", points: `${L},${yt} ${W - R},${yt}` }));
+  }
   const fail = band("f"), warn = band("w");
   if (fail && warn) { for (const sign of [1, -1]) { const pts = strip(sign); if (pts) plot.push(svg("polygon", { class: "band-fail", points: pts })); } }
   else if (fail) plot.push(svg("polygon", { class: "band-fail", points: fail }));
@@ -5612,8 +5679,8 @@ function trendSourceNumberer(templates) {
   return point=>({...point,source_test_number:maps.get(String(point.assignment_id))?.get(point.source_test_id)||point.source_test_number});
 }
 function judgedByList(item, points, current = false) {
-  const L=item.limits||{};
-  return points.map(p=>({...p,current_expected:L.expected,
+  const L=withCriterion({...item,limits:item.limits||{}}).limits;
+  return points.map(p=>({...p,...(L.criterion?{criterion:L.criterion}:{}),current_expected:L.expected,
     recorded_expected:p.recorded_expected??p.expected,recorded_status:p.recorded_status??p.status,
     ...(current&&L.expected!=null?{expected:L.expected,warn:L.warn??null,fail:L.fail??null,tol_mode:L.tol_mode||'absolute',status:evaluate('numeric',p.value,L)}:{})}));
 }

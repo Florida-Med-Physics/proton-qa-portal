@@ -248,6 +248,8 @@
     }
     out.tol_mode = out.tol_mode || "absolute";
     if ((test.description || "").includes("[rule: wl-max-delta]")) out.criterion = "wl-max-delta";
+    // One-sided limits (as portal/qa.py): the Action value is a threshold to reach ("at-least") or not to pass ("at-most").
+    for (const rule of ["at-least", "at-most"]) if ((test.description || "").includes(`[rule: ${rule}]`)) out.criterion = rule;
     return out;
   }
   function evaluate(type, value, limits) {
@@ -255,6 +257,10 @@
     if (type === "boolean") return value ? "pass" : "fail";
     if (type === "status") return ["pass", "warn", "fail"].includes(value) ? value : "fail";
     if (type === "text" || type === "choice") return "recorded";
+    if (limits.criterion === "at-least" || limits.criterion === "at-most") {
+      if (limits.fail === null || limits.fail === undefined) return "recorded";
+      return (limits.criterion === "at-least" ? value < limits.fail - EPS : value > limits.fail + EPS) ? "fail" : "pass";
+    }
     if (limits.expected === null || limits.expected === undefined) return "recorded";
     let dev = value - limits.expected;
     if (limits.tol_mode === "percent") {

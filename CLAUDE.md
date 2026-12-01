@@ -250,6 +250,18 @@ These were stated directly (2026-10-22) and override older notes. Check every ch
   list has G240 / G300 (tests 766, 767) and the max from the file, on Brook's yes (backup
   `~/Documents/gatorqa-backups/2026-11-30-live-before-xrv-angles.ddb-items.json`). Chart keys name their bands with numbers
   when the series share them ("This should have numbers?").
+- **≥ / ≤ limits and the monthly Imaging section (Brook, 2026-11-30: "Add ≥ / ≤ limits", "Rebuild imaging like it", CBCT
+  "All five" protocols, its limits "Leave blank for now", the low-contrast unit "Yes, %"):** a one-sided limit is a rule
+  in the test's description, `[rule: at-least]` / `[rule: at-most]` (chosen in Setup QA's test form, "Limits are");
+  the Action value is the threshold, no Warning, no baseline needed, no Δ; shown "≥ 2.5" under Action ±, judged PASS /
+  ACTION in `portal/qa.py` (`ONE_SIDED`), `docs/local-backend.js` and app.js (`criterionOf`, `limitCellText`,
+  `withCriterion`); a chart draws the threshold and shades the side beyond it. List tables may be named
+  "<table> · <row>[ · <column>] [unit]" (`LIST_ROWS`; rows in the list's order). Section 7 Imaging is the G5 imaging
+  monthly sheet: 7.01 Low contrast (OB1 / OB2 / Nozzle: visible disks, last visible disk contrast [%] Action ≤ 2.8),
+  7.02 High contrast resolution [lp/mm] Action ≥ 2.5, 7.03 CBCT (22 rows × Default, Head ND, Thorax ND, Ped ND, Pelvis ND,
+  the sheet's baselines, no limits); a matrix cell's own baseline is greyed in its empty box. Units are the sheet's or
+  inferred and to be confirmed (HU inserts; mm slice thickness and D1–D7; high / low contrast and the uniformity rows
+  have none); the sheet's unlabelled "center", "12 oclock"… rows are named "Uniformity, centre" and so on.
 - **Machine Trends (Brook, 2026-11-04):** one QA list at a time (the one with the most runs in the period unless a
   link names one); numbers to 2 decimal places; distal depth and spot position first under "Key checks"; spot
   position as X and Y panels in Δ from each result's baseline. Machine Trends and its CSV export load the period in
@@ -291,7 +303,9 @@ daily list expects +5, +1, −4.5 cm); the 2.03 / 2.04 limits (±0.15 / ±0.2 cm
 motion < 1 mm"; references for the checks that have none; and checking the seeded references against TG-224 itself.
 Proton monthly list: whether the spot tests' directions should say Sphinx (they say Lynx, from the worksheet); the real
 chambers and their N_Dw, k_Q, k_s, k_pol (typed under Equipment by a Physicist); a check of GatorQA's Zebra R90 against
-the Zebra software's; the R90 baselines per energy and machine.
+the Zebra software's; the R90 baselines per energy and machine; the monthly Imaging section's open points (units of
+high / low contrast and the uniformity rows, whether those rows are the uniformity module's ROIs, CBCT limits, and
+GTR1 / GTR2's imaging, the sheet being G5's OB1 / OB2 / Nozzle).
 
 ## Portal updates agreed with Brook (2026-10-22)
 

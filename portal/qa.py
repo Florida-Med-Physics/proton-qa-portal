@@ -19,6 +19,9 @@ WEEKDAY_NAMES = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 _EPS = 1e-9
 
 
+ONE_SIDED = ("at-least", "at-most")
+
+
 def resolve_limits(test, queue_item=None, override=None):
     """Most specific setting wins: machine override, then queue item, then test default."""
     limits = {}
@@ -29,8 +32,14 @@ def resolve_limits(test, queue_item=None, override=None):
                 value = layer[key]
         limits[key] = value
     limits["tol_mode"] = limits["tol_mode"] or "absolute"
-    if "[rule: wl-max-delta]" in (test.get("description") or ""):
+    description = test.get("description") or ""
+    if "[rule: wl-max-delta]" in description:
         limits["criterion"] = "wl-max-delta"
+    # One-sided limits (Brook, 2026-11-30: "Add ≥ / ≤ limits"): the Action value is a threshold the result must reach
+    # ("[rule: at-least]", e.g. a resolution of at least 2.5 lp/mm) or not pass ("[rule: at-most]"); no baseline, no Δ.
+    for rule in ONE_SIDED:
+        if f"[rule: {rule}]" in description:
+            limits["criterion"] = rule
     return limits
 
 
@@ -56,6 +65,12 @@ def evaluate(test_type, value, limits):
         return value if value in ("pass", "warn", "fail") else "fail"
     if test_type in ("text", "choice"):
         return "recorded"
+    if limits.get("criterion") in ONE_SIDED:
+        fail = limits.get("fail")
+        if fail is None:
+            return "recorded"
+        beyond = value < fail - _EPS if limits["criterion"] == "at-least" else value > fail + _EPS
+        return "fail" if beyond else "pass"
     dev = deviation(value, limits.get("expected"), limits.get("tol_mode"))
     if dev is None:
         return "recorded"

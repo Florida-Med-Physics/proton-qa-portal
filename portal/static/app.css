@@ -1970,11 +1970,12 @@ td, .measure-table td { font-size: 21px; }
    tabular"). A field is its box with its verdict under it; the row's label sits on the boxes' line. Where rows are
    cards (a narrow window, a phone) there is no head row and every field says its own name, as on an X / Y / Z row. */
 @media (min-width: 1201px) {
-  .qa-matrix-row .qa-shared { grid-template-columns:8.5em repeat(var(--qa-fields, 2), minmax(0, 11em)); align-items:baseline; }
+  .qa-matrix-row .qa-shared { grid-template-columns:var(--qa-rowlabel, 8.5em) repeat(var(--qa-fields, 2), minmax(0, 11em)); align-items:baseline; }
   .qa-matrix-row .qa-shared-field { display:block; }
   .qa-matrix-row .qa-shared-name > span::after { content:none; }
   .qa-matrix-row:not(.qa-matrix-head) .qa-shared-name { display:none; }   /* named in the head row */
   .qa-matrix-rowlabel { white-space:nowrap; }
+  .matrix-table[style*="--qa-rowlabel: 16em"] .qa-matrix-rowlabel { white-space:normal; }   /* past the limit a name wraps */
   .qa-matrix-head .qa-shared { align-items:end; }
   .qa-matrix-head .qa-matrix-rowlabel { color:var(--muted); }
   .qa-matrix-head .qa-shared-more { padding-bottom:2px; }
@@ -2252,3 +2253,13 @@ th[data-sort] .sort-arrow { opacity:1; }
    most three lines; the whole of it on hover. */
 #app .measure-table td.qa-directions { --qa-form-font-size:.8rem; font-size:.8rem; color:var(--muted); white-space:normal; line-height:1.35; text-align:left; }
 #app .measure-table td.qa-directions .qa-directions-text { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+
+/* A one-sided limit's threshold on a trend chart (Brook, 2026-11-30: "Add ≥ / ≤ limits"); the side beyond it is band-fail. */
+.chart .threshold, .spark .threshold { stroke: var(--fail); stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; }
+/* A unit stays whole in its column ("lp/mm"); a matrix cell's own baseline is a muted number on the box's line. */
+#app .measure-table td.qa-unit { white-space:nowrap; overflow-wrap:normal; padding-left:4px; padding-right:4px; }
+/* A matrix cell's own baseline, greyed in its empty box, reads as a hint, not a value typed. */
+#app .qa-matrix-row input.result-input::placeholder { color:var(--muted); opacity:.75; }
+/* Matrix boxes are narrow: no stepping arrows, which would cut a value short (as on an X / Y / Z row). */
+#app .qa-matrix-row input[type=number] { appearance:textfield; -moz-appearance:textfield; }
+#app .qa-matrix-row input[type=number]::-webkit-inner-spin-button, #app .qa-matrix-row input[type=number]::-webkit-outer-spin-button { -webkit-appearance:none; margin:0; }
