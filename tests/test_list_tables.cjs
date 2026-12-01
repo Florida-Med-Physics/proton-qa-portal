@@ -56,5 +56,13 @@ const monthly = seed.templates.find((t) => t.name === withTables[0]).checks.filt
 const blocks = {};
 for (const c of monthly) { const p = listMeasureParts(c.name); (blocks[p.block] = blocks[p.block] || { rows: new Set(), columns: new Set() }).rows.add(p.rowLabel); blocks[p.block].columns.add(p.column); }
 assert.deepEqual(Object.fromEntries(Object.entries(blocks).map(([name, b]) => [name, [b.rows.size, [...b.columns]]])), {
-  'XRV ISO difference': [6, ['']], Output: [8, ['charge', 'dose']], 'Range R90 (Zebra)': [17, ['']] });   // (the spots are the daily's Sphinx readings since 2026-11-30)
+  'XRV ISO difference': [6, ['']], Output: [8, ['charge', 'dose']], 'Range R90 (Zebra)': [17, ['']],   // (the spots are the daily's Sphinx readings since 2026-11-30)
+  // The Imaging section, the G5 imaging monthly sheet (2026-11-30): a matrix per flat panel, a table per panel, CBCT rows by protocol.
+  'Low contrast': [3, ['Visible disks', 'Last visible disk contrast']], 'High contrast resolution': [3, ['']],
+  CBCT: [22, ['Default', 'Head ND', 'Thorax ND', 'Ped ND', 'Pelvis ND']] });
+// "<table> · <row>[ · <column>] [unit]": any rows, in the list's order; the sheet's own heading over OB1, OB2, Nozzle.
+assert.deepEqual(plain(listMeasureParts('Low contrast · OB1 · Last visible disk contrast [%]')), { block: 'Low contrast', column: 'Last visible disk contrast', unitTag: '[%]', rowLabel: 'OB1', sortKey: 0, rowHeader: 'Flat panel' });
+assert.deepEqual(plain(listMeasureParts('High contrast resolution · Nozzle [lp/mm]')), { block: 'High contrast resolution', column: '', unitTag: '[lp/mm]', rowLabel: 'Nozzle', sortKey: 0, rowHeader: 'Flat panel' });
+assert.deepEqual(plain(listMeasureParts("CBCT · Water (12 o'clock) [HU] · Head ND")), { block: 'CBCT', column: 'Head ND', unitTag: '', rowLabel: "Water (12 o'clock) [HU]", sortKey: 0, rowHeader: '' });
+assert.equal(measureParts("CBCT · Water (12 o'clock) [HU] · Head ND"), null, 'never a Sphinx field');
 console.log('A list\'s own repeated measurements parse into tables: range and XRV a value per row, output a column per value, both gantry angles in one table; Sphinx fields untouched.');

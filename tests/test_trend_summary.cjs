@@ -5,7 +5,7 @@ const fs = require('node:fs'), vm = require('node:vm'), assert = require('node:a
 const source = fs.readFileSync('portal/static/app.js', 'utf8');
 const between = (from, to) => { const a = source.indexOf(from), b = source.indexOf(to, a); assert(a >= 0 && b > a, `${from} … ${to}`); return source.slice(a, b); };
 const context = {}; vm.createContext(context);
-for (const [from, to] of [['function fmt(', 'function today('], ['const MEASURE_RULES', 'function blockNumbers('],
+for (const [from, to] of [['function fmt(', 'function today('], ["// A test's judging rule from its description", 'function limitsText('], ['const MEASURE_RULES', 'function blockNumbers('],
   ['const AXIS_NAME =', '// Deviation from expected'], ['function asDeviation(', 'const latest ='], ['function seriesStats(', '// One chart for one or more series'],
   ['function trendSummary(', 'function trendSummaryTable('], ['function trendSharedLimits(', '// Machine Trends passes'],
   ['function trendDisplayName(', 'function trendGroupChart(']])

@@ -18,7 +18,7 @@ function el(tag, props, ...kids) {
 }
 const context = { el, QADerived: { value: (input) => input.value, setInput() {} }, refresh() {} };
 vm.createContext(context);
-for (const part of [between('const present =', 'for (const method of'), between('const STATUS_LABEL', 'const REVIEW_LABEL'),
+for (const part of [between("// A test's judging rule from its description", 'function limitsText('), between('const present =', 'for (const method of'), between('const STATUS_LABEL', 'const REVIEW_LABEL'),
   between('function capitalize(', 'function decimalsOf('), between('function fmt(', 'function today('), between('const signed =', '\n'),
   between('function deviationText(', '// Shell, login, routing'), between('const QA_COLUMNS = [', 'const QA_COLUMNS_HIDDEN'), between('function qaHeaders(', 'function testDetailsButton(')])
   vm.runInContext(part, context);

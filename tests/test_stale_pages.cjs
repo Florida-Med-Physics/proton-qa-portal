@@ -138,6 +138,7 @@ const newTest = between('const newCheck = el("button"', 'const error = el("p", {
 vm.runInContext([
   between('// route() numbers each page it draws', '// A site that hosts these pages'),
   between('function withDirectionMark(', 'function directionsList('),   // what the test form saves through (testFormData)
+  between("// A test's judging rule from its description", 'function limitsText('),   // ONE_SIDED, which testFormData reads (2026-11-30)
   between('const qaTableObservers = new Set();', 'function table('),
   between('async function logout()', 'function queryParams()'),
   between('function queryParams()', '// Proton gantries, then Photon'),

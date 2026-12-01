@@ -27,7 +27,7 @@ const opened = [];
 const context = { el, infoPopup: (content, label, words, heading) => { opened.push({ content, label, heading }); return el('button', { 'aria-label': label }, 'ⓘ'); },
   QADerived: { read: () => null, encode: (d) => d }, derivedExplanation: () => null, qaStepLabel: () => null, qaDisplayName: (item) => item.name };
 vm.createContext(context);
-for (const part of [between('const TYPE_LABELS', '\n'), between('// Directions are shown with the test', 'function infoDisclosure('), between('function testDetailsButton(', 'function qaColgroup('),
+for (const part of [between("// A test's judging rule from its description", 'function limitsText('), between('const TYPE_LABELS', '\n'), between('// Directions are shown with the test', 'function infoDisclosure('), between('function testDetailsButton(', 'function qaColgroup('),
   between("// A group's directions (an X / Y / Z or per-energy table)", 'function helpText('), between('function helpText(', 'function fitTextarea('),
   between('function sectionNumber(', 'function checkNumber('), between('const AXIS_NAME', '// Rotations of one thing')])
   vm.runInContext(part, context);
