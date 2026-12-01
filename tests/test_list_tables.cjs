@@ -45,7 +45,7 @@ for (const name of ['XRV — max over all angles [mm]', 'Couch rotational accura
 for (const name of ['Range R90 (Zebra) – 70 MeV [mm]', 'Output G0 – 70 MeV – charge [nC]', 'Spot QA G0 – 100 MeV – σx [%]', 'Spot QA G0 – 100 MeV – skewness', 'XRV ISO difference — G000 [mm]'])
   assert.equal(measureParts(name), null, name);
 assert.match(source, /const sphinxList = t\.items\.some\(\(i\) => i\.type === "numeric" && measureParts\(i\.name\)\);/);
-assert.match(source, /const fromFile = !!measureParts\(item\.name\) \|\|/);
+assert.match(source, /const fromFile = !!beam \|\| !!measureParts\(item\.name\) \|\|/);   // (XRV and Zebra rows: their own files, beamFileRole, 2026-11-30)
 assert.doesNotMatch(between('const sphinxList =', 'const numbers = blockNumbers'), /tableParts/);
 
 // Only the proton monthly list has such names among the built-in lists, so no other list's form changes.
@@ -56,5 +56,5 @@ const monthly = seed.templates.find((t) => t.name === withTables[0]).checks.filt
 const blocks = {};
 for (const c of monthly) { const p = listMeasureParts(c.name); (blocks[p.block] = blocks[p.block] || { rows: new Set(), columns: new Set() }).rows.add(p.rowLabel); blocks[p.block].columns.add(p.column); }
 assert.deepEqual(Object.fromEntries(Object.entries(blocks).map(([name, b]) => [name, [b.rows.size, [...b.columns]]])), {
-  'XRV ISO difference': [4, ['']], Output: [8, ['charge', 'dose']], 'Range R90 (Zebra)': [17, ['']] });   // (the spots are the daily's Sphinx readings since 2026-11-30)
+  'XRV ISO difference': [6, ['']], Output: [8, ['charge', 'dose']], 'Range R90 (Zebra)': [17, ['']] });   // (the spots are the daily's Sphinx readings since 2026-11-30)
 console.log('A list\'s own repeated measurements parse into tables: range and XRV a value per row, output a column per value, both gantry angles in one table; Sphinx fields untouched.');

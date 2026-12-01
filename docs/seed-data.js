@@ -3886,6 +3886,28 @@ window.PORTAL_SEED = {
     },
     {
      "category": "XRV-124 coincidence",
+     "name": "XRV ISO difference — G240 [mm]",
+     "type": "numeric",
+     "unit": "mm",
+     "expected": 0,
+     "warn": 1.5,
+     "fail": 2,
+     "tol_mode": "absolute",
+     "description": "Template 3.05. [Section: Isocentricity / XRV] Max |ISO difference| over the full energy sweep at this gantry angle"
+    },
+    {
+     "category": "XRV-124 coincidence",
+     "name": "XRV ISO difference — G300 [mm]",
+     "type": "numeric",
+     "unit": "mm",
+     "expected": 0,
+     "warn": 1.5,
+     "fail": 2,
+     "tol_mode": "absolute",
+     "description": "Template 3.06. [Section: Isocentricity / XRV] Max |ISO difference| over the full energy sweep at this gantry angle"
+    },
+    {
+     "category": "XRV-124 coincidence",
      "name": "XRV — max over all angles [mm]",
      "type": "numeric",
      "unit": "mm",
@@ -3893,7 +3915,7 @@ window.PORTAL_SEED = {
      "warn": 1.5,
      "fail": 2,
      "tol_mode": "absolute",
-     "description": "Template 3.05. [Section: Isocentricity / XRV] Worst case of the four gantry angles above [calc: max:XRV ISO difference:4] [derived: %7B%22inputs%22%3A%20%5B%7B%22name%22%3A%20%22XRV%20ISO%20difference%20%5Cu2014%20G000%20%5Bmm%5D%22%2C%20%22category%22%3A%20%22XRV-124%20coincidence%22%7D%2C%20%7B%22name%22%3A%20%22XRV%20ISO%20difference%20%5Cu2014%20G060%20%5Bmm%5D%22%2C%20%22category%22%3A%20%22XRV-124%20coincidence%22%7D%2C%20%7B%22name%22%3A%20%22XRV%20ISO%20difference%20%5Cu2014%20G120%20%5Bmm%5D%22%2C%20%22category%22%3A%20%22XRV-124%20coincidence%22%7D%2C%20%7B%22name%22%3A%20%22XRV%20ISO%20difference%20%5Cu2014%20G180%20%5Bmm%5D%22%2C%20%22category%22%3A%20%22XRV-124%20coincidence%22%7D%5D%2C%20%22formula%22%3A%20%22max%28abs%28A%29%2Cabs%28B%29%2Cabs%28C%29%2Cabs%28D%29%29%22%7D]"
+     "description": "Template 3.07. [Section: Isocentricity / XRV] Worst case of all gantry angles measured"
     },
     {
      "category": "Range verification (Zebra)",

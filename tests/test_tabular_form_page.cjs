@@ -204,7 +204,7 @@ const base = process.env.PORTAL_TEST_URL || 'http://127.0.0.1:8791/';
       ['2.01', 'Couch translational accuracy [mm]', ['X (lateral)', 'Y (longitudinal)', 'Z (vertical)']],
       ['2.03', 'Couch accuracy [deg]', ['Pitch', 'Roll', 'Yaw']],
       ['2.12', 'Couch isocentricity [mm]', ['Range of ΔX (max − min)', 'Range of ΔY (max − min)', 'Range of ΔZ (max − min)', 'Max radial displacement']]]);
-    assert.equal(await p.locator('.measure-closable').count(), 7, 'only the seven spot tables a Sphinx file fills are closable; typed tables are not');
+    assert.equal(await p.locator('.measure-closable').count(), 9, 'only the tables a file fills are closable (the seven Sphinx spot tables, XRV and Zebra range); typed tables are not');
 
     // 9. Rows are short: a plain one-test row (the Safety section's Pass / Fail rows, a typed number) is 48 px at most.
     // Measured at 1920 px, where every one of these names fits on one line in this build's large type.
@@ -218,6 +218,10 @@ const base = process.env.PORTAL_TEST_URL || 'http://127.0.0.1:8791/';
     // 10. The grid of cells here too. In a matrix (several values per row: the output's charge and dose) the table's
     // general headings row is collapsed and its own head row names the columns. (The spot cells, typed with limits until
     // 2026-11-30, are now the daily's Sphinx readings, read from a file: tests/test_monthly_tables_page.cjs.)
+    // (The XRV and Zebra range tables are filled from their files since 2026-11-30 and start closed: they are opened here so
+    // their rows are part of the grid looked at.)
+    for (const title of ['XRV ISO difference [mm]', 'Range R90 (Zebra) [mm]']) await block(p, title).locator('.measure-toggle').click();
+    await p.waitForTimeout(300);
     await cells(p, 'proton monthly');
     const output = block(p, 'Output');
     assert.equal(await output.locator('thead tr.qa-col-names').count(), 1);

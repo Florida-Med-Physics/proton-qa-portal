@@ -51,5 +51,6 @@ class DerivedTests(unittest.TestCase):
                     derived.resolve(rule,prior);count+=1
                 prior.append(item)
         # 35, the 3D of the PBS daily list's kV/kV correction vector block (2026-11-20), and N_Dw, k_Q, k_s and k_pol of the
-        # proton monthly list, which come from the chamber chosen (2026-11-26)
-        self.assertEqual(count,40)
+        # proton monthly list, which come from the chamber chosen (2026-11-26); less the proton monthly list's XRV max over all
+        # angles, which its XRV file fills since 2026-11-30
+        self.assertEqual(count,39)
