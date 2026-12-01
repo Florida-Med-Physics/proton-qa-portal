@@ -48,10 +48,14 @@ assert.match(source, /const sphinxList = t\.items\.some\(\(i\) => i\.type === "n
 assert.match(source, /const fromFile = !!beam \|\| !!measureParts\(item\.name\) \|\|/);   // (XRV and Zebra rows: their own files, beamFileRole, 2026-11-30)
 assert.doesNotMatch(between('const sphinxList =', 'const numbers = blockNumbers'), /tableParts/);
 
-// Only the proton monthly list has such names among the built-in lists, so no other list's form changes.
+// Only the proton monthly list and the Big Bore CT monthly list (2026-12-01) have such names among the built-in lists, so no other
+// list's form changes. The CT list's: a matrix (a column per Console / MIM / Rotation), and rows with a unit column (Quick IQ check).
 const seed = JSON.parse(fs.readFileSync('portal/seed.json', 'utf8'));
 const withTables = seed.templates.filter((t) => t.checks.some((c) => c.type === 'numeric' && !measureParts(c.name) && listMeasureParts(c.name))).map((t) => t.name);
-assert.deepEqual(withTables, ['Monthly QA template – Proton gantry (TG-224)']);
+assert.deepEqual(withTables, ['Monthly QA template – Proton gantry (TG-224)', 'Monthly QA – Big Bore CT (TG-66)']);
+assert.deepEqual(['block', 'rowLabel', 'column', 'unitTag'].map((k) => listMeasureParts('LAP lasers · Transverse (z) · Rotation [°]')[k]), ['LAP lasers', 'Transverse (z)', 'Rotation', '[°]']);
+assert.deepEqual(['block', 'rowLabel', 'column', 'unitTag'].map((k) => listMeasureParts("CT number · Air (6 o'clock) · MIM [HU]")[k]), ['CT number', "Air (6 o'clock)", 'MIM', '[HU]']);
+assert.deepEqual(['block', 'rowLabel', 'column', 'unitTag'].map((k) => listMeasureParts('Quick IQ check · Body noise')[k]), ['Quick IQ check', 'Body noise', '', '']);
 const monthly = seed.templates.find((t) => t.name === withTables[0]).checks.filter((c) => c.type === 'numeric' && listMeasureParts(c.name));
 const blocks = {};
 for (const c of monthly) { const p = listMeasureParts(c.name); (blocks[p.block] = blocks[p.block] || { rows: new Set(), columns: new Set() }).rows.add(p.rowLabel); blocks[p.block].columns.add(p.column); }
