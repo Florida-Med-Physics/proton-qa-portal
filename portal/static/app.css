@@ -2270,3 +2270,12 @@ th[data-sort] .sort-arrow { opacity:1; }
 .card.frequent-qa > h2 { margin:0 0 6px; }
 .frequent-qa-grid { gap:4px 24px; }
 .frequent-qa-item.home-qa-line { flex-direction:row; align-items:center; padding:6px 0; background:none; border-radius:0; }
+/* A pass-rate ring's % is small, so "100%" sits inside its ring; a list's name has the width it needs. */
+.trend-pass-pct { font-size:.68em; font-weight:600; margin-left:1px; }
+#app input.list-name-input { width:100%; max-width:40rem; }
+#app .card.import-blocks-setup { margin:16px 0; }   /* set apart from the list's card above and its tests below */
+.fixed-table td.num { white-space:nowrap; overflow-wrap:normal; }   /* a count is never broken across lines ("25 / 4") */
+/* Tests: a list's groups in plain words and close together, not a column of tall capitalised bars. */
+#app[data-page="tests"] details.card.section { margin-bottom:6px; }
+#app[data-page="tests"] details.card.section > summary { padding:8px 14px; }
+#app[data-page="tests"] details.card.section > summary strong { text-transform:none; letter-spacing:0; font-size:15px; color:var(--text); }

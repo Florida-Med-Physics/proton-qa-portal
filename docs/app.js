@@ -1392,7 +1392,7 @@ async function renderMachines() {
         return el("tr", { class: a.active ? "" : "muted" },
           el("td", { class: "indent" }, a.queue_name),
           el("td", {}, a.schedule),
-          el("td", {}, chip(a.active ? a.state : "", scheduleStatus(a))),
+          el("td", { title: scheduleStatus(a) }, chip(a.active ? a.state : "", a.active ? statusWords(a) : "Paused")),   // a word or two; the whole on hover
           el("td", { class: "num" }, q.item_count ?? ""),
           el("td", { class: "right" }, el("div", { class: "row nowrap end" },
             el("a", { class: "button small", href: `#/queues/${a.queue_id}` }, editable ? "Edit tests" : "Tests"),
@@ -2613,7 +2613,7 @@ function wireCalculations(entries) {
       try{sources=QADerived.resolve(derivedRule,entries.slice(0,i).map(x=>x.item)).map(item=>entries.find(x=>x.item===item));}
       catch(err){lock(e,err.message);e.input.value='';e.input.setCustomValidity(err.message);return;}
       lock(e,derivedRule.kind==='lookup'?'From selected device':derivedRule.inputs.map((x,n)=>`${String.fromCharCode(65+n)} = ${x.name}`).join('; ')+'; '+derivedRule.formula);
-      if(derivedRule.kind==='lookup')e.input.dataset.derivedExact='1';   // a device's value reads as typed under Equipment (setDerived)
+      if(derivedRule.kind==='lookup'){e.input.dataset.derivedExact='1';e.input.placeholder='from device';}   // a device's value reads as typed under Equipment (setDerived); it is not calculated
       const update=()=>{try{const value=QADerived.calculate(derivedRule,entries.slice(0,i).map(x=>x.item),item=>QADerived.value(entries.find(x=>x.item===item).input));setDerived(e.input,value);e.input.setCustomValidity('');e.input.dispatchEvent(new Event('input'));}catch(err){setDerived(e.input,null);e.input.setCustomValidity(err.message);}};
       sources.forEach(src=>src.input.addEventListener('input',update));update();return;
     }
@@ -3977,7 +3977,7 @@ async function renderQueueEditor(id) {
     !isNew && editable ? [el("button", { onclick: () => scheduleDialog(q, machines, null) }, "Schedule on machines"), el("button", { onclick: () => copyDialog(q) }, "Duplicate")] : []);
   stickyHead();
   const info = el("form", { class: "card" }, el("div", { class: "form-grid" },
-    field("Name", el("input", { name: "name", value: q.name, required: true, disabled: !editable, placeholder: "e.g. Daily QA template" })),
+    field("Name", el("input", { name: "name", value: q.name, required: true, disabled: !editable, placeholder: "e.g. Daily QA template", class: "list-name-input" }), "wide"),
     field("Setup instructions (shown when performing)", el("textarea", { name: "description", disabled: !editable }, q.description), "wide"),
     el("input", { type: "hidden", name: "active", value: q.active ? "1" : "0" })));
   app.append(info);
@@ -5326,7 +5326,7 @@ function trendPassRing(points, label = 'Selected period') {
   const description = `${label}: ${c.percent}% passed. ${c.pass} pass, ${c.warn} warning, ${c.fail} action${c.other ? `, ${c.other} unclassified` : ''}; ${c.total} measurements in selected period. Uses the baseline and verdict saved with each result; includes extreme values.`;
   return el('span', { class: 'trend-pass-rate', title: description, role: 'img', 'aria-label': description },
     el('span', { class: 'trend-pass-donut', style: `background: conic-gradient(var(--pass) 0% ${passEnd}%, var(--warn) ${passEnd}% ${warningEnd}%, var(--fail) ${warningEnd}% ${actionEnd}%, var(--border) ${actionEnd}% 100%)` },
-      el('span', { class: 'trend-pass-value' }, `${c.percent}%`)),
+      el('span', { class: 'trend-pass-value' }, el('span', {}, `${c.percent}`, el('span', { class: 'trend-pass-pct' }, '%')))),   // (a small %, on the number's line: "100%" fits its ring)
     el('span', { class: 'trend-pass-label' }, 'passed'));
 }
 
@@ -5626,9 +5626,12 @@ function drawSeries(series, unit, { small = false, compact = false, delta = fals
   kids.push(svg("line", { class: "axis-base", x1: L, x2: W - R, y1: plotBottom, y2: plotBottom }));
   // Label the whole displayed date range, even when all measurements are within one month.
   const tickCount = compact ? 4 : small ? 5 : 7;
+  let lastTick = null;
   for (let i = 0; i < tickCount; i++) {
     const time = t0 + (tEnd - t0) * i / (tickCount - 1);
     const label = new Date(time).toLocaleDateString(undefined, { month: 'short', day: 'numeric', ...((tEnd-t0)>365*86400000 ? { year: '2-digit' } : {}) });
+    if (label === lastTick) continue;   // a span of a day or two prints each date once, not "Nov 26" three times
+    lastTick = label;
     const tx = xt(time);
     kids.push(svg('line', { class: 'month-line', x1: tx, x2: tx, y1: T, y2: plotBottom }),
       svg('text', { class: 'date-tick', x: tx, y: plotBottom + 19, 'text-anchor': i === 0 ? 'start' : i === tickCount-1 ? 'end' : 'middle' }, label));
