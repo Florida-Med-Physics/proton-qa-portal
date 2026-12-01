@@ -217,7 +217,7 @@ async function decisions() {
   assert.equal(ring.ring([{ status: 'recorded' }, { status: 'recorded' }], 'Air Pressure [kPa]'), null);
   assert.equal(ring.ring([], 'Nothing'), null);
   const mixed = ring.ring([{ status: 'pass' }, { status: 'recorded' }], 'Mixed');
-  assert.equal(words(mixed), '50% passed', 'mixed cases are unchanged');
+  assert.equal(words(mixed).replace(/\s+%/, '%'), '50% passed', 'mixed cases are unchanged');   // (the % is a small span of its own since 2026-11-30)
   assert.equal(ring.breakdown([{ label: 'X', points: [{ status: 'recorded' }] }]), null, 'no rings: no "Pass rate by energy"');
   assert.deepEqual(ring.breakdown([{ label: 'X', points: [{ status: 'recorded' }] }, { label: 'Y', points: [{ status: 'pass' }] }]).kids.map((k) => k.kids[0].kids[0]), ['Y'], 'only the judged ones');
   const panels = between("      const panels = ['X', 'Y'].map(axis => {", '      }).filter(Boolean);');
