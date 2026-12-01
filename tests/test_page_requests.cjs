@@ -313,7 +313,7 @@ function pages(B, { reply = (path, x) => x } = {}) {
     assert.equal(await refusedHere, role === 'therapist' ? (await single('/api/users')).error : null);
 
     if (role === 'admin') {
-      assert.deepEqual(await P.open('#/setup'), [[batch('/api/queues', '/api/machines', '/api/assignments', '/api/tests')]]);   // and its Equipment section's tests (2026-11-30)
+      assert.deepEqual(await P.open('#/setup'), [[batch('/api/queues', '/api/machines', '/api/assignments')]]);
       assert.deepEqual(await P.open('#/machines'), [[batch('/api/machines', '/api/assignments', '/api/queues')]]);
       // Setup QA → a list → Schedule on machines: one request for every machine's schedules.
       await P.open(`#/queues/${pbs.queue_id}`);

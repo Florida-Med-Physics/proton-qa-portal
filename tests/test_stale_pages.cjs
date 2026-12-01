@@ -97,7 +97,6 @@ const context = {
   modal: (title) => { dialogs.push(title); },
   fetch: (path, init) => serve(init.method, path, init.body === undefined ? undefined : JSON.parse(init.body)).then(([status, data]) => ({ status, ok: status < 400, json: async () => data })),
   el: node, renderShell() {}, renderLogin() { signIns++; app.replaceChildren(node('form', {}, 'Sign in')); }, toast: (message) => toasts.push(message),
-  entry: 1,   // this tab's history entry (Setup QA keeps Equipment open on the entry it was opened on)
   can: (right) => ['perform', 'review', 'configure'].includes(right), activeRole: () => 'physicist', confirm: () => true,
   chip: (status, label) => node('span', {}, label || status), reviewChip: (r) => node('span', {}, r.review_status), qaTrashButton: () => node('button', {}, 'Restore'),
   machineLabel: (name) => node('span', {}, name), shortDate: (d) => d, fixedTable: (cols, rows, empty) => node('table', {}, rows.length ? rows : empty),
@@ -169,7 +168,7 @@ const settle = async () => { for (let i = 0; i < 20; i++) await new Promise((res
 const go = async (hash) => { context.location.hash = hash; context.route(); await settle(); };
 const trends = (days, part) => `GET /api/machines/7/trends?from=${context.rangeStart(String(days))}&page=${part}`;
 // Setup QA asks once: its lists, the machines and every machine's schedules, in one batch.
-const loadSetup = async () => { release('GET /api/queues'); release('GET /api/machines'); release('GET /api/assignments'); release('GET /api/tests'); await settle(); };   // (the tests: its Equipment section)
+const loadSetup = async () => { release('GET /api/queues'); release('GET /api/machines'); release('GET /api/assignments'); await settle(); };
 // Machine Trends asks one step at a time: the machines and every machine's lists (one batch), then the list's template
 // (a batch of one), and only then the period's history in parts (start, p2). loadTrendLists answers the first two steps;
 // each scenario answers the history itself.

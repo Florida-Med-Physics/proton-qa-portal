@@ -9,6 +9,7 @@ Entries marked **[Physics review]** change QA tests, tolerances, templates, or h
 
 ## [Unreleased]
 
+- Equipment is a button at the bottom of Setup QA again, beside Manage machines (Brook, 2026-11-30: "I liked the equipment button being at the bottom next to manage machiens"); the section at the top is gone.
 - Machine Trends: the chart key names its bands with their numbers when the series share them, "Within Warning ±2.5 %", "Warning to Action ±2.5 to ±3 %" (Brook, 2026-11-30: "This should have numbers?").
 - The live proton monthly list has XRV G240 and G300 (tests 766, 767) and its max over all angles comes from the XRV file (Brook's yes, 2026-11-30; backup `2026-11-30-live-before-xrv-angles`).
 - **[Physics review]** The proton monthly form reads XRV and Zebra files (Brook, 2026-11-30: "load in the XRV excel files and Zebra csvs to import in"): an XRV Isocenter Macro workbook fills each gantry angle with the largest 3D beam-to-target distance and the max over all angles with the largest beam; Zebra CSVs fill R90 per energy (GatorQA's own reading of the curve), each curve's energy guessed and checked before filling; their tables start closed with their verdict. XRV G240 and G300 added to the list ("Add G240 and G300").
