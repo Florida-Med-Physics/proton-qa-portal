@@ -9,6 +9,7 @@ Entries marked **[Physics review]** change QA tests, tolerances, templates, or h
 
 ## [Unreleased]
 
+- Notes: the monthly CBCT table's units are confirmed, HU for the inserts and mm for slice thickness and D1–D7 (Brook, 2026-11-30: "Keep HU and mm").
 - Notes: the monthly CBCT table's uniformity rows are the uniformity module's ROIs, and its rows without a unit stay blank for now (Brook, 2026-11-30: "Uniformity rows are ROIs, leave units blank for now").
 - The live proton monthly list's Imaging section is the G5 sheet's (Brook's yes, 2026-11-30): 119 tests added, the 11 old rows off the list with their results kept; backup `2026-11-30-live-before-imaging`.
 - **[Physics review]** One-sided limits (Brook, 2026-11-30: "Add ≥ / ≤ limits"): a test can pass when its result is at least, or at most, its Action value (`[rule: at-least]` / `[rule: at-most]`, chosen in Setup QA's test form); shown "≥ 2.5" under Action ±, judged PASS / ACTION with no baseline or Δ, the threshold drawn on its trend chart.

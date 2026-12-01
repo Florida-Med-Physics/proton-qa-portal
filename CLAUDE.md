@@ -260,7 +260,8 @@ These were stated directly (2026-10-22) and override older notes. Check every ch
   monthly sheet: 7.01 Low contrast (OB1 / OB2 / Nozzle: visible disks, last visible disk contrast [%] Action ≤ 2.8),
   7.02 High contrast resolution [lp/mm] Action ≥ 2.5, 7.03 CBCT (22 rows × Default, Head ND, Thorax ND, Ped ND, Pelvis ND,
   the sheet's baselines, no limits); a matrix cell's own baseline is greyed in its empty box. Units are the sheet's or
-  inferred (HU inserts; mm slice thickness and D1–D7); high / low contrast and the uniformity rows have none, and stay
+  confirmed (HU inserts; mm slice thickness and D1–D7; Brook, 2026-11-30: "Keep HU and mm"); high / low contrast and the
+  uniformity rows have none, and stay
   blank for now; the sheet's unlabelled "center", "12 oclock"… rows are the uniformity module's ROIs, named "Uniformity,
   centre" and so on (Brook, 2026-11-30: "Uniformity rows are ROIs, leave units blank for now"). The live
   list was rebuilt the same way on Brook's yes (tests 768–886; the 11 old imaging rows left the list, their tests and
