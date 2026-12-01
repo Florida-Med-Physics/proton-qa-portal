@@ -19,7 +19,7 @@ for (const role of ['physicist', 'therapist']) {
     app: { append: (...kids) => shown.push(...kids) }, el: node, can: (right) => right === 'perform' || (role === 'physicist' && right === 'review'),
     chip: (status, label) => node('span', {}, label || status), table: (heads, rows) => node('table', {}, heads, rows), fixedTable: (cols, rows) => node('table', {}, cols.map((c) => c[0]), rows),
     modalityHead: (name, count) => node('h2', {}, name, ' ', count), machineLabel: (name) => node('span', {}, name), shortDate: (d) => d, compactDate: (d) => d, personName: (a, b) => a || b,
-    scheduleStatus: (q) => q.state, dueIn: () => 'Due in 3 Days', historyRing: () => node('a', {}), MODALITIES: ['Proton', 'Photon'], modalityOf: (kind) => (/proton/i.test(kind) ? 'Proton' : 'Photon'),
+    scheduleStatus: (q) => q.state, dueIn: () => 'Due in 3 days', historyRing: () => node('a', {}), MODALITIES: ['Proton', 'Photon'], modalityOf: (kind) => (/proton/i.test(kind) ? 'Proton' : 'Photon'),
     kindRank: () => 0, FREQ_ORDER: { daily: 0, monthly: 1 }, Date,
   };
   vm.createContext(context);

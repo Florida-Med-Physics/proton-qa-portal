@@ -53,7 +53,7 @@ const cells = (row) => row.children.map((td) => td.textContent);
   // The rule above puts the third cell on its own line: on both pages that is the QA list.
   const review = between('async function renderReview(', 'async function renderRuns(');
   for (const cols of ['waitingCols', 'reviewedCols', 'trashCols']) assert.match(review, new RegExp(String.raw`const ${cols} = \[\["Date", "\d+%"\], \["Machine", "\d+%"\], \["QA list"`), cols);
-  assert.match(between('async function renderRuns(', '// A self-contained PDF'), /fixedTable\(\[\["Date", "18%"\], \["Machine", "14%"\], \["QA list", "38%"\]/);
+  assert.match(between('async function renderRuns(', '// A self-contained PDF'), /fixedTable\(\[\["Date", "12%"\], \["Machine", "14%"\], \["QA list", "40%"\]/);
 }
 
 
