@@ -9,6 +9,7 @@ Entries marked **[Physics review]** change QA tests, tolerances, templates, or h
 
 ## [Unreleased]
 
+- Polish (overnight, 2026-11-30): "Due in 1 hour" (not "1 Hours"); Review QA and Past results rows are one line ("Nov 27", "Awaiting therapy", the whole on hover); empty lists are one quiet line; an overdue row's red mark no longer moves its contents; Setup QA and the list editor in fewer words; Machine Trends does not repeat the chosen list's name; the Dashboard's frequently used lists are one line each; History chips show the number alone (the unit is in its column and on hover).
 - Notes: the monthly CBCT limits stay blank for now, values recorded and not judged (Brook, 2026-11-30: "Leave the CBCT limits blank for now"); no list change.
 - Notes: GTR1 and GTR2 use the same monthly imaging rows as GTR5 (Brook, 2026-11-30); no list change.
 - Notes: the monthly CBCT table's units are confirmed, HU for the inserts and mm for slice thickness and D1–D7 (Brook, 2026-11-30: "Keep HU and mm").

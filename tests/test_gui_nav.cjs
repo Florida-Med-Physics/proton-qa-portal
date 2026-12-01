@@ -159,7 +159,7 @@ async function decisions() {
   assert.ok(reviewPage.indexOf('"Recently reviewed"') < reviewPage.indexOf('`Trash ('), 'Trash comes last');
   assert.equal((reviewPage.match(/"Nothing is waiting for review\."/g) || []).length, 1, 'one empty text for both queues');
   assert.doesNotMatch(reviewPage, /You are caught up/);
-  assert.match(reviewPage, /const waitingCols = \[\["Date", "14%"\], \["Machine", "14%"\], \["QA list", "36%"\], \["Performed by", "22%"\], \["Result", "14%"\]\];/);
+  assert.match(reviewPage, /const waitingCols = \[\["Date", "11%"\], \["Machine", "14%"\], \["QA list", "39%"\], \["Performed by", "22%"\], \["Result", "14%"\]\];/);   // a short date (2026-11-30)
   for (const cols of reviewPage.matchAll(/const \w+Cols = (\[\[.*?\]\]);/g)) assert.equal(JSON.parse(cols[1]).reduce((sum, [, w]) => sum + parseFloat(w), 0), 100, cols[1]);
 }
 
@@ -169,7 +169,7 @@ async function decisions() {
   assert.doesNotMatch(runsPage, /qa_date\.slice\(0, 4\)/, 'shortDate already has the year');
   assert.match(runsPage, /page\("Past results", "Newest first\."\);/);
   assert.match(runsPage, /el\("form", \{ class: "row runs-filters" \}/);
-  assert.match(runsPage, /fixedTable\(\[\["Date", "18%"\], \["Machine", "14%"\], \["QA list", "38%"\], \["Result", "12%"\], \["Review", "18%"\]\]/);
+  assert.match(runsPage, /fixedTable\(\[\["Date", "12%"\], \["Machine", "14%"\], \["QA list", "40%"\], \["Result", "14%"\], \["Review", "20%"\]\]/);   // a short date, a short review chip (2026-11-30)
   assert.match(runsPage, /`Newest \$\{runs\.length\} shown\.`, limit < 1000 \?/);
   const css = fs.readFileSync('portal/static/app.css', 'utf8');
   // On a phone the three filters keep the full width (stacked, one width), as before; side by side above it.

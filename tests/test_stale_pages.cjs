@@ -99,7 +99,7 @@ const context = {
   el: node, renderShell() {}, renderLogin() { signIns++; app.replaceChildren(node('form', {}, 'Sign in')); }, toast: (message) => toasts.push(message),
   can: (right) => ['perform', 'review', 'configure'].includes(right), activeRole: () => 'physicist', confirm: () => true,
   chip: (status, label) => node('span', {}, label || status), reviewChip: (r) => node('span', {}, r.review_status), qaTrashButton: () => node('button', {}, 'Restore'),
-  machineLabel: (name) => node('span', {}, name), shortDate: (d) => d, fixedTable: (cols, rows, empty) => node('table', {}, rows.length ? rows : empty),
+  machineLabel: (name) => node('span', {}, name), shortDate: (d) => d, compactDate: (d) => d, fixedTable: (cols, rows, empty) => node('table', {}, rows.length ? rows : empty),
   table: (heads, rows) => node('table', {}, rows), filterBox: () => node('input'), select: (name, options, value) => node('select', { name, value }),
   MODALITIES: ['Proton', 'Photon'], modalityOf: () => 'Proton', machineOrder: (a, b) => a.name.localeCompare(b.name), FREQ_ORDER: { daily: 0, monthly: 2 }, scheduleOrder: () => 0, QADerived: { value: (input) => input.value },
   trendSourceNumberer: () => (p) => p, trendFileTools: () => node('div', {}, 'Import Folder', 'Export CSV'),

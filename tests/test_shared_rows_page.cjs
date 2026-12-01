@@ -201,7 +201,7 @@ let browser;
   await go(form, formReady);
   const history = await page(`[${shared}.querySelector('.history-cell .qa-shared-name')?.textContent || '', ${shared}.querySelector('.history-cell .hist-row')?.textContent || '']`);
   assert.deepEqual(errors, []);
-  assert.deepEqual([history[0], /0\.417 %/.test(history[1])], ['Source strength difference', true], `the difference's history, named for it: ${JSON.stringify(history)}`);
+  assert.deepEqual([history[0], /0\.417/.test(history[1])], ['Source strength difference', true], `the difference's history, named for it: ${JSON.stringify(history)}`);
   console.log('Same row: Setup QA box where it can join, one numbered line of the QA table in one cell over its columns, every test beside its own name with a live verdict, equation letters, notes, saved run, PDF, a clean undo, and the difference\'s History.');
 })().catch((e) => { console.error(e); process.exitCode = 1; }).finally(() => {
   try { browser?.kill(); } catch {}

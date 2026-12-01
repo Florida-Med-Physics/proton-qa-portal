@@ -32,8 +32,9 @@ function dueIn(iso, frequency, now = Date.now()) {
   if (!Number.isFinite(end.getTime())) return "Not scheduled";
   const hours = (end - now) / 3600000;
   if (hours <= 0) return "Due now";
-  if (hours < 24) return `Due in ${Math.ceil(hours)} Hours`;
-  return `Due in ${Math.ceil(hours / 24)} Days`;
+  const count = (n, unit) => `${n} ${unit}${n === 1 ? "" : "s"}`;
+  if (hours < 24) return `Due in ${count(Math.ceil(hours), "hour")}`;
+  return `Due in ${count(Math.ceil(hours / 24), "day")}`;
 }
 // `dateOf`: how a date reads; the Perform QA list passes compactDate, so a row stays one line.
 function scheduleStatus(a, dateOf = shortDate) {
@@ -85,10 +86,16 @@ function reviewStatusText(run) {
   if(run.review_status==='pending') return run.therapist_approval_required&&(!run.therapist_approved_by||run.review_ready===false)?'Awaiting Therapy Review':'Awaiting Physics Review';
   return REVIEW_LABEL[run.review_status]||capitalize(run.review_status);
 }
-function reviewChip(runOrStatus) {
+function reviewChip(runOrStatus, short = false) {
   const run=typeof runOrStatus==='object'?runOrStatus:{review_status:runOrStatus};
-  return chip(run.review_status==='imported'?'':run.review_status,reviewStatusText(run));
+  const text=reviewStatusText(run);
+  // In a table under a "Review" heading: "Awaiting therapy" (the whole on hover), so the row stays one line.
+  const node=chip(run.review_status==='imported'?'':run.review_status,short?text.replace(/^Awaiting (\w+) Review$/,(m,who)=>`Awaiting ${who.toLowerCase()}`):text);
+  if(short&&node.textContent!==text)node.title=text;
+  return node;
 }
+// A table's date: "Nov 27" (with its year when not this year), the whole date on hover.
+const tableDate = (iso) => el("span", { title: shortDate(iso) }, compactDate(iso));
 
 function readFileBase64(file) {
   return new Promise((resolve, reject) => {
@@ -490,8 +497,14 @@ async function renderHome() {
 
   const frequent=frequentQaAssignments(data,runs,state.user.id);
   if(can('perform')&&frequent.length){
-    const cards=frequent.map(q=>el('div',{class:'frequent-qa-item'},el('strong',{},machineLabel(q.machine_name)),el('span',{},q.queue_name),el('span',{class:'small muted'},q.state==='overdue'?'Overdue':q.state==='done'?'Done today':q.state==='ready'?'As needed':dueIn(q.next_due,q.frequency)),el('a',{class:'button primary',href:`#/perform/${q.id}`},'Start QA')));
-    app.append(el('section',{class:'card frequent-qa'},el('h2',{},'Frequently used QA'),el('p',{class:'muted small'},'Based on your recent QA submissions.'),el('div',{class:'frequent-qa-grid'},cards)));
+    const cards=frequent.map(q=>{
+      const status=q.state==='overdue'?'Overdue':q.state==='done'?'Done today':q.state==='ready'?'As needed':dueIn(q.next_due,q.frequency),name=`${q.machine_name} · ${q.queue_name}`;
+      return el('div',{class:'home-qa-line frequent-qa-item'},
+        el('a',{class:'start-dot home-go',href:`#/perform/${q.id}`,title:`Start QA: ${name}`,'aria-label':`Start QA: ${name}`},'▶'),
+        el('div',{class:'home-qa-info'},el('span',{class:'home-qa-label',title:name},el('strong',{},machineLabel(q.machine_name)),` · ${q.queue_name}`),
+          el('span',{class:`small ${status==='Overdue'?'home-overdue':'muted'}`},status)));
+    });
+    app.append(el('section',{class:'card frequent-qa'},el('h2',{},'Frequently used QA'),el('div',{class:'frequent-qa-grid'},cards)));
   }
 
   const grid=el('div',{class:'home-modality-grid'});
@@ -818,8 +831,8 @@ function statusWords(q) {
   if (q.state === "overdue") return "Overdue";
   if (q.state === "done") return "Done";
   if (q.state === "ready") return "As needed";
-  const t = dueIn(q.next_due, q.frequency), m = /^Due in (\d+) (Hours|Days)$/.exec(t);
-  return m ? `In ${m[1]} ${m[2] === "Hours" ? (m[1] === "1" ? "hour" : "hours") : (m[1] === "1" ? "day" : "days")}` : t;
+  const t = dueIn(q.next_due, q.frequency), m = /^Due in (\d+ (?:hours?|days?))$/.exec(t);
+  return m ? `In ${m[1]}` : t;
 }
 
 // Click a list's name to rename it in place; Enter or clicking away saves, Escape cancels.
@@ -876,7 +889,7 @@ This cannot be undone. Lists with recorded results cannot be deleted; archive th
 // Setup QA: shared QA template lists and their machine schedules.
 async function renderSetup() {
   const editable = can("configure");
-  page("Setup QA", "The QA lists and the tests in them. Open a list to edit its tests, order and limits.",
+  page("Setup QA", "Open a list to edit its tests, order and limits.",
     editable ? [el("a", { class: "button primary", href: "#/queues/new" }, "New QA Template List"),
       el("button", { onclick: () => modal("Add machine", machineForm(), async (data) => {
         const machine = await api("POST", "/api/machines", data);
@@ -900,8 +913,6 @@ async function renderSetup() {
   const schedulesOf = (q) => schedules.filter((a) => a.queue_id === q.id);
   const machineOf = (a) => machines.find((m) => m.id === a.machine_id) || {};
 
-  app.append(el("p", { class: "lead" }, `${queues.length} QA Template ${queues.length === 1 ? "List" : "Lists"}. `,
-    el("span", { class: "muted small" }, "Each list is one list, shared by every machine it is scheduled on. A value that differs on one machine is set on that machine's schedule.")));
 
   const iconBtn = (glyph, title, onclick, cls = "") => el("button", { type: "button", class: `icon-action ${cls}`, title, "aria-label": title, onclick }, glyph);
   const moreMenu = (items) => {
@@ -931,8 +942,7 @@ async function renderSetup() {
       toast("Copy created and set inactive"); route();
     }, "Duplicate");
 
-  app.append(el("h2", { class: "section-head" }, "QA Template Lists"),
-    el("p", { class: "muted small" }, "Edit shared tests here. Each machine keeps its own exceptions and values."));
+  app.append(el("h2", { class: "section-head" }, "QA Template Lists"));
   const editPencil = (q) => iconBtn("✎", editable ? "Edit tests" : "View tests", () => (location.hash = `#/queues/${q.id}`));
   const templateRow = (q) => el("tr", {},
     el("td", {}, el("div", { class: "name-with-edit" }, editPencil(q), editable ? moreMenu([
@@ -3029,7 +3039,7 @@ async function renderPerform(assignmentId) {
         const answered = it.type === "boolean" || it.type === "status";
         return el("span", { class: "hist-row" }, dates.map((d) => byDate.get(d) || null).map((h) => !h ? el("span", { class: "hist empty" }, "—")
           : answered ? el("span", { class: `hist ${h.status}`, title: `${dateLabel(h.qa_date)}: ${answerWord(it.type, it.unit, h.value, h.status)}` }, answerWord(it.type, it.unit, h.value, h.status))
-          : el("span", { class: `hist ${h.status}`, title: `${dateLabel(h.qa_date)}: ${fmt(h.value, dp)} ${unit}${h.expected !== null && h.expected !== undefined ? ` (Δ ${signed(h.value - h.expected)} ${unit})` : ""}`.trim() }, `${fmt(h.value, dp)}${unit ? ` ${unit}` : ""}`)));
+          : el("span", { class: `hist ${h.status}`, title: `${dateLabel(h.qa_date)}: ${fmt(h.value, dp)} ${unit}${h.expected !== null && h.expected !== undefined ? ` (Δ ${signed(h.value - h.expected)} ${unit})` : ""}`.trim() }, fmt(h.value, dp))));   // (the unit: in its column, and on hover)
       };
       const refCell = (it, unit) => (it.limits.expected !== null && it.limits.expected !== undefined ? `${fmt(it.limits.expected, dp)} ${unit}`.trim() : el("span", { class: "muted" }, "—"));
       const limitsLine = (it, unit) => (it.type === "numeric" ? qaLimitsLine(it.limits, unit) : null);
@@ -3962,7 +3972,7 @@ async function renderQueueEditor(id) {
   const q = queue || { name: "", description: "", active: 1, is_template: 0, items: [] };
   const editable = can("configure");
   const where = (q.schedules || []).map((s) => `${s.machine}${s.active ? "" : " (inactive)"}`).join(", ");
-  page(isNew ? "New QA Template List" : q.name, isNew ? "" : where ? `Scheduled on ${where}. This is the list each of them performs and trends; an edit here applies to all of them.`
+  page(isNew ? "New QA Template List" : q.name, isNew ? "" : where ? `Scheduled on ${where}. An edit here applies to all of them.`
     : "Not scheduled on a machine yet.",
     !isNew && editable ? [el("button", { onclick: () => scheduleDialog(q, machines, null) }, "Schedule on machines"), el("button", { onclick: () => copyDialog(q) }, "Duplicate")] : []);
   stickyHead();
@@ -4728,16 +4738,16 @@ async function renderReview() {
   // A row (or its date) opens the run; no buttons in the rows. Moving a run to trash is on the run's own page; a run in
   // Trash keeps its Restore button.
   const row = (r, { review = true, trash = false } = {}) => el("tr", { class: "clickable", onclick: () => (location.hash = `#/runs/${r.id}`) },
-    el("td", {}, el("a", { href: `#/runs/${r.id}` }, shortDate(r.qa_date))),
+    el("td", {}, el("a", { href: `#/runs/${r.id}`, title: shortDate(r.qa_date) }, compactDate(r.qa_date))),
     el("td", {}, el("strong", {}, machineLabel(r.machine_name))),
     el("td", {}, r.queue_name),
     el("td", {}, r.performer_name || r.performer || el("span", { class: "muted" }, "—")),
     el("td", {}, chip(r.overall)),
-    review ? el("td", {}, reviewChip(r)) : null,
+    review ? el("td", {}, reviewChip(r, true)) : null,
     trash ? el("td", { class: "center" }, qaTrashButton(r)) : null);
-  const waitingCols = [["Date", "14%"], ["Machine", "14%"], ["QA list", "36%"], ["Performed by", "22%"], ["Result", "14%"]];
-  const reviewedCols = [["Date", "12%"], ["Machine", "12%"], ["QA list", "32%"], ["Performed by", "18%"], ["Result", "12%"], ["Review", "14%"]];
-  const trashCols = [["Date", "12%"], ["Machine", "12%"], ["QA list", "28%"], ["Performed by", "16%"], ["Result", "11%"], ["Review", "13%"], ["", "8%"]];
+  const waitingCols = [["Date", "11%"], ["Machine", "14%"], ["QA list", "39%"], ["Performed by", "22%"], ["Result", "14%"]];
+  const reviewedCols = [["Date", "10%"], ["Machine", "12%"], ["QA list", "30%"], ["Performed by", "17%"], ["Result", "12%"], ["Review", "19%"]];
+  const trashCols = [["Date", "10%"], ["Machine", "12%"], ["QA list", "26%"], ["Performed by", "15%"], ["Result", "11%"], ["Review", "18%"], ["", "8%"]];
   const pending = runs.filter((r) => r.review_status === "pending" && r.review_ready !== false);
   const waitingTherapist=runs.filter(r=>r.review_status==='pending'&&r.therapist_approval_required&&(!r.therapist_approved_by||r.review_ready===false));
   const decided = runs.filter((r) => r.review_status === "approved" || r.review_status === "rejected").slice(0, 25);
@@ -4765,12 +4775,12 @@ async function renderRuns() {
     location.hash = `#/runs${next.toString() ? "?" + next : ""}`;
   });
   app.append(filters, el("br"));
-  app.append(fixedTable([["Date", "18%"], ["Machine", "14%"], ["QA list", "38%"], ["Result", "12%"], ["Review", "18%"]], runs.map((r) =>
+  app.append(fixedTable([["Date", "12%"], ["Machine", "14%"], ["QA list", "40%"], ["Result", "14%"], ["Review", "20%"]], runs.map((r) =>
     el("tr", { class: "clickable", onclick: () => (location.hash = `#/runs/${r.id}`) },
-      el("td", {}, shortDate(r.qa_date)),
+      el("td", {}, tableDate(r.qa_date)),
       el("td", {}, machineLabel(r.machine_name)), el("td", {}, r.queue_name),
       el("td", {}, chip(r.overall)),
-      el("td", {}, reviewChip(r)))), "No runs match."));
+      el("td", {}, reviewChip(r, true)))), "No runs match."));
   // The list stops at its limit (200 unless the link asks for more, at most 1000): say so, and offer the rest.
   const limit = Number(params.get("limit")) || 200;
   if (runs.length >= limit) {
@@ -4950,8 +4960,9 @@ async function renderReviewMeasurements(run) {
       const inline=parts.length>1?lineRun(parts):null,lead=parts[0].r,{r,unit,measured,limits,result}=inline?inline.main:parts[0];   // whose history and trend the row shows
       const prior=(history[r.test_id]||[]).filter(h=>h.run_id!==run.id&&h.qa_date<=run.qa_date);
       const recent=[...prior].reverse().slice(0,3);
-      const answered=r.type==='boolean'||r.type==='status',histText=h=>answered?answerWord(r.type,r.unit,h.value,h.status):fmt(h.value,dp)+(unit?' '+unit:'');
-      const hist=recent.length?el('span',{class:'hist-row'},recent.map(h=>el('span',{class:`hist ${h.status}`,title:`${h.qa_date}: ${histText(h)}`},el('span',{class:'small'},new Date(h.qa_date+'T00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'})),el('span',{},histText(h))))):el('span',{class:'muted small'},'—');
+      // A chip says the number alone (the Unit column says the unit; the whole is on hover), so it fits its slot.
+      const answered=r.type==='boolean'||r.type==='status',histText=h=>answered?answerWord(r.type,r.unit,h.value,h.status):fmt(h.value,dp),histTitle=h=>answered?histText(h):`${fmt(h.value,dp)}${unit?' '+unit:''}`;
+      const hist=recent.length?el('span',{class:'hist-row'},recent.map(h=>el('span',{class:`hist ${h.status}`,title:`${h.qa_date}: ${histTitle(h)}`},el('span',{class:'small'},new Date(h.qa_date+'T00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'})),el('span',{},histText(h))))):el('span',{class:'muted small'},'—');
       const chart=el('tr',{class:'quick-trend',hidden:true},el('td',{colspan:QA_COLUMNS.length}));
       // The quick trend shows the newest 60 points of this test, fetched on the first click: the page's own history
       // stops at this run's date, which would leave an early or trashed run's chart empty.
@@ -5190,7 +5201,7 @@ function histDateSlot(d) {
 function histChips(points, dates, unit, dp) {
   const byDate = new Map((points || []).map((h) => [h.qa_date, h]));
   return el("span", { class: "hist-row" }, dates.map((d) => byDate.get(d) || null).map((h) => h
-    ? el("span", { class: `hist ${h.status}`, title: `${histDateLabel(h.qa_date)}: ${fmt(h.value, dp)} ${unit}${h.expected !== null && h.expected !== undefined ? ` (Δ ${signed(h.value - h.expected)} ${unit})` : ""}`.trim() }, `${fmt(h.value, dp)}${unit ? ` ${unit}` : ""}`)
+    ? el("span", { class: `hist ${h.status}`, title: `${histDateLabel(h.qa_date)}: ${fmt(h.value, dp)} ${unit}${h.expected !== null && h.expected !== undefined ? ` (Δ ${signed(h.value - h.expected)} ${unit})` : ""}`.trim() }, fmt(h.value, dp))
     : el("span", { class: "hist empty" }, "—")));
 }
 function latestDates(pointLists, count = 3) {
@@ -5790,7 +5801,8 @@ async function renderTrendOverview(machines, machineId, range, listId = "", sour
       categories.get(category).push(chart);
     }
     if (groups.length) {
-      const section = el('section', { class: 'trend-organized-list' }, el('h2', { class: 'section-head' }, template.queue.name));
+      // (The list's name is the one chosen above: said again for a screen reader only, not on the page.)
+      const section = el('section', { class: 'trend-organized-list' }, el('h2', { class: 'section-head visually-hidden' }, template.queue.name));
       if (keyChecks.length) section.append(el('h3', { class: 'trend-key-checks' }, 'Key checks'), ...keyChecks.sort((a, b) => (a.keyCheck === 'depth' ? 0 : 1) - (b.keyCheck === 'depth' ? 0 : 1)).map(k => k.chart));
       for (const [category, charts] of categories) section.append(el('h3', {}, category), ...charts);
       sections.push(section);

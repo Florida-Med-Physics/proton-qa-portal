@@ -193,7 +193,7 @@ dialog .buttons { display: flex; justify-content: flex-end; gap: 8px; margin-top
 .login { max-width: 360px; margin: 10vh auto; }
 .login form { display: grid; gap: 12px; }
 .error { color: var(--fail); }
-.empty { padding: 32px; text-align: center; color: var(--muted); }
+.empty { padding: 14px 16px; color: var(--muted); }   /* one quiet line, not a large box */
 .summary { display: flex; gap: 24px; flex-wrap: wrap; margin-bottom: 16px; }
 .summary div span { display: block; }
 
@@ -311,7 +311,7 @@ button.small { padding: 4px 10px; font-size: 14px; }
 label.inline select { width: auto; }
 td.right { text-align: right; }
 a.button.small { padding: 4px 12px; font-size: 15px; }
-tr.row-overdue td:first-child { border-left: 3px solid var(--fail); }
+tr.row-overdue td:first-child { box-shadow: inset 3px 0 0 var(--fail); }   /* a mark that does not move the row's contents */
 .row.end { justify-content: flex-end; }
 
 /* Several axes on one chart: X, Y, Z each get their own line colour. */
@@ -2263,3 +2263,10 @@ th[data-sort] .sort-arrow { opacity:1; }
 /* Matrix boxes are narrow: no stepping arrows, which would cut a value short (as on an X / Y / Z row). */
 #app .qa-matrix-row input[type=number] { appearance:textfield; -moz-appearance:textfield; }
 #app .qa-matrix-row input[type=number]::-webkit-inner-spin-button, #app .qa-matrix-row input[type=number]::-webkit-outer-spin-button { -webkit-appearance:none; margin:0; }
+/* A chip in a list table stays on one line (the review column says "Awaiting therapy", the whole on hover). */
+.fixed-table td .chip { white-space: nowrap; }
+/* Dashboard: "Frequently used QA" is a short card of one-line lists, set apart from the machine cards under it. */
+.card.frequent-qa { padding-top:14px; padding-bottom:10px; margin-bottom:20px; }
+.card.frequent-qa > h2 { margin:0 0 6px; }
+.frequent-qa-grid { gap:4px 24px; }
+.frequent-qa-item.home-qa-line { flex-direction:row; align-items:center; padding:6px 0; background:none; border-radius:0; }
