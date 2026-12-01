@@ -9,6 +9,7 @@ Entries marked **[Physics review]** change QA tests, tolerances, templates, or h
 
 ## [Unreleased]
 
+- The live proton monthly list's Imaging section is the G5 sheet's (Brook's yes, 2026-11-30): 119 tests added, the 11 old rows off the list with their results kept; backup `2026-11-30-live-before-imaging`.
 - **[Physics review]** One-sided limits (Brook, 2026-11-30: "Add ≥ / ≤ limits"): a test can pass when its result is at least, or at most, its Action value (`[rule: at-least]` / `[rule: at-most]`, chosen in Setup QA's test form); shown "≥ 2.5" under Action ±, judged PASS / ACTION with no baseline or Δ, the threshold drawn on its trend chart.
 - **[Physics review]** The proton monthly list's Imaging section is the G5 imaging monthly sheet ("Rebuild imaging like it"): low contrast and high-contrast resolution per flat panel (OB1, OB2, Nozzle; ≤ 2.8 % and ≥ 2.5 lp/mm) and a CBCT table of 22 rows for five protocols with the sheet's baselines, no limits yet ("Leave blank for now"). Tables may be named "<table> · <row> · <column>".
 - Equipment is a button at the bottom of Setup QA again, beside Manage machines (Brook, 2026-11-30: "I liked the equipment button being at the bottom next to manage machiens"); the section at the top is gone.

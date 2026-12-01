@@ -261,7 +261,10 @@ These were stated directly (2026-10-22) and override older notes. Check every ch
   7.02 High contrast resolution [lp/mm] Action ≥ 2.5, 7.03 CBCT (22 rows × Default, Head ND, Thorax ND, Ped ND, Pelvis ND,
   the sheet's baselines, no limits); a matrix cell's own baseline is greyed in its empty box. Units are the sheet's or
   inferred and to be confirmed (HU inserts; mm slice thickness and D1–D7; high / low contrast and the uniformity rows
-  have none); the sheet's unlabelled "center", "12 oclock"… rows are named "Uniformity, centre" and so on.
+  have none); the sheet's unlabelled "center", "12 oclock"… rows are named "Uniformity, centre" and so on. The live
+  list was rebuilt the same way on Brook's yes (tests 768–886; the 11 old imaging rows left the list, their tests and
+  GTR5's 11 recorded values untouched; backup `~/Documents/gatorqa-backups/2026-11-30-live-before-imaging.ddb-items.json`),
+  after the API deploy that judges the rule.
 - **Machine Trends (Brook, 2026-11-04):** one QA list at a time (the one with the most runs in the period unless a
   link names one); numbers to 2 decimal places; distal depth and spot position first under "Key checks"; spot
   position as X and Y panels in Δ from each result's baseline. Machine Trends and its CSV export load the period in
