@@ -30,6 +30,9 @@ const {chromium}=require('playwright');
     assert.equal(await failure.locator('.chip.fail').count(),1);
     assert.equal(await success.locator('.chip.pass').count(),1);
     assert((await page.locator('.trend-summary tbody td').first().textContent())===await page.evaluate(b=>fmt2(b),sample.baseline));
+    // The key's bands carry the numbers the summary's Warning ± and Action ± cells say (Brook, 2026-11-30: "This should have numbers?").
+    const key=(await page.locator('.chart-key').first().textContent()).replace(/\s+/g,' '),lim=await page.locator('.trend-summary tbody tr').first().locator('td').allTextContents();
+    assert(/^±/.test(lim[1])&&key.includes(`Within Warning ${lim[1]}`)&&key.includes(`Warning to Action ${lim[1]} to ${lim[2]}`),`the key's bands say their numbers: ${key} | ${lim}`);
     await failure.click();await page.waitForSelector('.selected-qa-result');
     assert(page.url().includes(`/runs/${sample.failed}?test_id=${sample.test}`));
     assert.equal(await page.locator('.selected-qa-result').getAttribute('data-test-id'),String(sample.test));

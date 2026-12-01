@@ -9,6 +9,8 @@ Entries marked **[Physics review]** change QA tests, tolerances, templates, or h
 
 ## [Unreleased]
 
+- Machine Trends: the chart key names its bands with their numbers when the series share them, "Within Warning ±2.5 %", "Warning to Action ±2.5 to ±3 %" (Brook, 2026-11-30: "This should have numbers?").
+- The live proton monthly list has XRV G240 and G300 (tests 766, 767) and its max over all angles comes from the XRV file (Brook's yes, 2026-11-30; backup `2026-11-30-live-before-xrv-angles`).
 - **[Physics review]** The proton monthly form reads XRV and Zebra files (Brook, 2026-11-30: "load in the XRV excel files and Zebra csvs to import in"): an XRV Isocenter Macro workbook fills each gantry angle with the largest 3D beam-to-target distance and the max over all angles with the largest beam; Zebra CSVs fill R90 per energy (GatorQA's own reading of the curve), each curve's energy guessed and checked before filling; their tables start closed with their verdict. XRV G240 and G300 added to the list ("Add G240 and G300").
 - Setup QA's Equipment starts folded shut (Brook, 2026-11-30: "Fold it shut at top"): one line, "Equipment" with how many chambers and electrometers and a +; a click opens the cards in place (−), they stay open while the page is redrawn after a save, and are shut on the next visit.
 - Equipment is Setup QA's first section (Brook, 2026-11-30: "Equipment still isn't its own section in Setup QA, it should be its own section and pretty high up"): the chamber and electrometer cards, above the QA Template Lists; no Equipment button under More (its page stays, for links).

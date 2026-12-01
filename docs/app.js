@@ -5363,6 +5363,15 @@ function seriesChart(series, unit, { small = false, delta = null, yLabel = null,
   const box = el("div", { class: `chart-box${small ? " small" : ""}${series.length > 1 ? " multi" : ""}${trends ? " trend-box" : ""}` });
   const show = (...kids) => box.replaceChildren(...kids.filter(Boolean));     // replaceChildren would print a null as "null"
   const keyItem = (cls, text) => el("span", { class: "key-item" }, el("span", { class: `key-swatch ${cls}` }), text);
+  // The bands' names carry their numbers when every series ends on the same limits (Brook, 2026-11-30, of the key over a
+  // chart's summary table: "This should have numbers?"): "Within Warning ±2.5 %", "Warning to Action ±2.5 to ±3 %".
+  const bandWords = (items) => {
+    const last = items.map((x) => x.points.at(-1)).filter(Boolean);
+    const one = (field) => { const v = [...new Set(last.map((pt) => pt[field] ?? null))]; return v.length === 1 ? v[0] : null; };
+    const u = one("tol_mode") === "percent" ? " %" : unit ? ` ${unit}` : "", w = one("warn"), f = one("fail");
+    return { warn: w === null ? "Within Warning" : `Within Warning ±${fmt(w)}${u}`,
+      fail: f === null ? "Warning to Action" : w === null ? `Warning to Action ±${fmt(f)}${u}` : `Warning to Action ±${fmt(w)} to ±${fmt(f)}${u}` };
+  };
   const bandNote = () => el("p", { class: "muted small trend-band-note" }, "No limit bands: these series' limits differ on some dates.");
   const draw = () => {
     const buttons = hasRef && !deltaOnly ? el("div", { class: "chart-mode" }, ["absolute", "delta"].map((m) =>
@@ -5398,7 +5407,7 @@ function seriesChart(series, unit, { small = false, delta = null, yLabel = null,
       }).filter(Boolean);
       show(controls, el('div', { class: 'energy-plot-grid plots-2 skewness-axis-grid' }, ...panels),
         el('div', { class: 'chart-key' }, delta && hasRef ? keyItem('ref', 'Reference (0)') : null,
-          hasLimit(banded, 'warn') ? keyItem('band-warn', 'Within Warning') : null, hasLimit(banded, 'fail') ? keyItem('band-fail', 'Warning to Action') : null,
+          hasLimit(banded, 'warn') ? keyItem('band-warn', bandWords(banded).warn) : null, hasLimit(banded, 'fail') ? keyItem('band-fail', bandWords(banded).fail) : null,
           ...trendKey(true, true, prediction)));
       return;
     }
@@ -5411,7 +5420,7 @@ function seriesChart(series, unit, { small = false, delta = null, yLabel = null,
         trendExclusionNote([x], false),
         trends ? null : trendStatistics([x], unit, false, k)
       ))), el('div', { class: 'chart-key energy-shared-key' },
-        keyItem('ref', 'Reference'), keyItem('band-warn', 'Within Warning'), keyItem('band-fail', 'Warning to Action'), ...trendKey(true, false, prediction)),
+        keyItem('ref', 'Reference'), keyItem('band-warn', bandWords(series).warn), keyItem('band-fail', bandWords(series).fail), ...trendKey(true, false, prediction)),
         trends ? trendSummaryTable(series, unit, false, yLabel) : null);
       return;
     }
@@ -5420,8 +5429,8 @@ function seriesChart(series, unit, { small = false, delta = null, yLabel = null,
     const drawRef = hasRef && !(multi && !delta);
     const key = el("div", { class: "chart-key" },
       drawRef ? keyItem('ref', delta ? "Reference (0)" : "Reference") : null,
-      drawRef && bands && pts.some((pt) => pt.warn !== null && pt.warn !== undefined) ? keyItem('band-warn', "Within Warning") : null,
-      drawRef && bands && pts.some((pt) => pt.fail !== null && pt.fail !== undefined) ? keyItem('band-fail', "Warning to Action") : null,
+      drawRef && bands && pts.some((pt) => pt.warn !== null && pt.warn !== undefined) ? keyItem('band-warn', bandWords(series).warn) : null,
+      drawRef && bands && pts.some((pt) => pt.fail !== null && pt.fail !== undefined) ? keyItem('band-fail', bandWords(series).fail) : null,
       ...trendKey(series.some((x) => x.points.length >= 3), series.length > 1, prediction));
     show(controls, ...(multi ? [trendPassBreakdown(series)] : []), drawSeries(series, unit, { small, delta, yLabel, prediction, bands, fixed2: trends }),
       bands ? null : bandNote(), trendExclusionNote(series, delta),

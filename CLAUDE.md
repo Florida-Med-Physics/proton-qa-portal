@@ -245,7 +245,10 @@ These were stated directly (2026-10-22) and override older notes. Check every ch
   curve (90 % of a parabola peak, linear between channels), to be compared with the Zebra software's; each curve's
   energy is guessed (baseline, else last result, else Bragg–Kleeman 0.0022·E^1.77 cm, in order, each energy once) and
   checked in a window before anything is filled (Brook: "Make assumptions and then let me verify on import"). Brook's
-  sample exports (GTR2, 2026-11-12) stay out of the repo; tests use synthetic files (`tests/test_beam_files.cjs`).
+  sample exports (GTR2, 2026-11-12) stay out of the repo; tests use synthetic files (`tests/test_beam_files.cjs`). The live
+  list has G240 / G300 (tests 766, 767) and the max from the file, on Brook's yes (backup
+  `~/Documents/gatorqa-backups/2026-11-30-live-before-xrv-angles.ddb-items.json`). Chart keys name their bands with numbers
+  when the series share them ("This should have numbers?").
 - **Machine Trends (Brook, 2026-11-04):** one QA list at a time (the one with the most runs in the period unless a
   link names one); numbers to 2 decimal places; distal depth and spot position first under "Key checks"; spot
   position as X and Y panels in Δ from each result's baseline. Machine Trends and its CSV export load the period in
