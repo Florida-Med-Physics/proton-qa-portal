@@ -229,8 +229,9 @@ These were stated directly (2026-10-22) and override older notes. Check every ch
   text and the list's order only; backup `~/Documents/gatorqa-backups/2026-11-30-live-before-equipment-section.ddb-items.json`). Asked for, not built
   yet: images dropped into directions; a PDF per test (both need file storage behind the API); a CT monthly list
   (Brook is sending an Excel sheet for it; the CT 1&2 procedure and Brent's CT3 notes are in Brook's Downloads folder). Equipment is
-  Setup QA's first section (`equipmentCards`; "its own section and pretty high up"), folded shut to one line with its
-  counts and + (Brook chose "Fold it shut at top" after "Meh maybe it was better where Equipment setup was before hand"). The proton monthly's spot
+  a button at the bottom of Setup QA beside Manage machines, opening its own page (Brook, 2026-11-30, after a day as
+  Setup QA's first section, open and then folded: "I liked the equipment button being at the bottom next to manage
+  machiens"). The proton monthly's spot
   characteristics are the daily's 42 Sphinx readings ("For the sphinx, just assume its the same as the daily"; "Yes, same
   as daily"), one Sphinx file per run, replacing the worksheet's 24 G0 / G90 spot cells.
 - **XRV and Zebra files (Brook, 2026-11-30: "we need to be able to load in the XRV excel files and Zebra csvs to import
