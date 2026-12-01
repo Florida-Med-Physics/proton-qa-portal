@@ -1135,7 +1135,7 @@ function equipmentConnection(group, selection, filled) {
 }
 
 async function renderEquipment() {
-  page("Equipment", "The devices QA lists choose from. When one is chosen on a QA form, its values fill their tests; they are not typed there.",
+  page("Equipment", "Chambers and electrometers. A device chosen on a QA form fills its values.",
     [el("a", { class: "button", href: "#/setup" }, "Back")]);
   const [tests, queues] = await apiBatch(["/api/tests", "/api/queues"]);
   equipmentCards(app, tests, queues);
@@ -4605,7 +4605,7 @@ function testForm(test,prior=[]) {
 async function renderTests() {
   const tests = await api("GET", "/api/tests");
   const editable = can("configure");
-  page("Tests", "Every test, the QA list it belongs to, and its limits. To add a test, open its QA list.");
+  page("Tests", "Every test and its limits. To add one, open its QA list.");
   const listNames = [...new Set(tests.map((t) => t.owner_name || "Shared"))].sort((a, b) => a.localeCompare(b));
   const search = el("input", { type: "search", placeholder: "Filter tests…", "aria-label": "Filter tests", class: "search" });
   const listPick = select("list", [["", "All QA lists"], ...listNames.map((n) => [n, n])], "", { "aria-label": "QA list" });
@@ -6213,7 +6213,7 @@ async function renderAdmin() {
   const addUser = () => modal('Add user', userForm(), async data => {
     await api('POST','/api/users',data);toast('User added');route();
   });
-  page("Data Administration", "Users and their rights, the folders export files are read from, and the database.", [
+  page("Data Administration", "Rights, import folders and the database.", [
     el('button', { class: 'primary', disabled: !can('manage_users'), onclick: addUser }, 'Add user'),
     can('manage_users')?el('button',{onclick:importUserSpreadsheet},'Import users'):null]);
   app.append(el('p', { class: 'admin-role-notice' }, `Signed in as ${ROLE_LABEL[state.user.role]}. `,

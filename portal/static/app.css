@@ -2279,3 +2279,10 @@ th[data-sort] .sort-arrow { opacity:1; }
 #app[data-page="tests"] details.card.section { margin-bottom:6px; }
 #app[data-page="tests"] details.card.section > summary { padding:8px 14px; }
 #app[data-page="tests"] details.card.section > summary strong { text-transform:none; letter-spacing:0; font-size:15px; color:var(--text); }
+/* An import's file chooser is a button like the app's others, with the chosen file's name beside it, not a native box
+   that says "No file chosen" across the card (2026-11-30). */
+.qa-import > .row input[type=file] { flex:0 1 auto; border:0; background:none; padding:0; box-shadow:none; color:var(--muted); font:inherit; font-size:14px; min-height:0; }
+.qa-import > .row input[type=file]::file-selector-button { font:inherit; font-size:14px; font-weight:500; color:var(--text); background:var(--surface);
+  border:1px solid var(--border); border-radius:6px; padding:6px 12px; margin-right:10px; cursor:pointer; }
+.qa-import > .row input[type=file]::file-selector-button:hover { border-color:var(--accent); }
+.qa-import > .row input[type=file]:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
