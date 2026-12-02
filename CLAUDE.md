@@ -61,6 +61,8 @@ Share with `--host 0.0.0.0`.
   1 mm), Philips QA phantom (Quick IQ check; the workbook's min–max ranges as centre ± half-width, the centres those of the
   RadMachine daily list; its units too) and Safety. Only Action limits (the workbook has one tolerance per test). Never copy
   the workbook's login cell (P2 Geometry). The PET CT #40082 parts of the workbook were broken (#REF!) and are not carried.
+  Brook's answers (2026-12-02): vertical travel "±3 mm, as judged"; "Keep both" Console and MIM; Quick IQ "Average only"
+  (its direction says average); "Yes, add it live".
   MRI Sim — MRI simulator (placeholder).
 
 ## Brook's preferences — how it must look and behave

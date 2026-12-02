@@ -9,6 +9,7 @@ Entries marked **[Physics review]** change QA tests, tolerances, templates, or h
 
 ## [Unreleased]
 
+- Big Bore CT monthly list: the Quick IQ check asks for the average values (Brook, 2026-12-02: "Average only").
 - **[Physics review]** Big Bore CT monthly list (2026-12-01), redone from the department's CT Monthly QA workbook: lasers, table, Catphan, Philips QA phantom and safety in 70 tests; the workbook's level, table-travel and slice-thickness calculations are done on the form; its limits as written (the Philips phantom's ranges as centre ± half-width), scheduled monthly on Big Bore CT (7064).
 - Polish, third round (2026-11-30): an import's file chooser is a button like the app's others (Sphinx, XRV, Zebra); Equipment, Tests and Data Administration say what they are in a few words.
 - Polish, second round (2026-11-30): a chart of a day or two dates each tick once; a pass-rate ring's "100%" fits inside it (a small %); a device's value box says "from device", not "calculated"; the list editor's Name box has its width and its Import blocks card its spacing; the Machines page says a list's status in a word or two (the whole on hover) and never breaks a count across lines; the Tests page's groups are in plain words, close together.

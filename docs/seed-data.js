@@ -9680,7 +9680,7 @@ window.PORTAL_SEED = {
      "name": "Quick IQ check · Head CT number",
      "type": "numeric",
      "unit": "HU",
-     "description": "Template 4.06. [Section: Philips QA phantom] Record the max, average, and min values for CT number, CT uniformity, noise, and low contrast.",
+     "description": "Template 4.06. [Section: Philips QA phantom] Record the average values for CT number, CT uniformity, noise, and low contrast.",
      "expected": 0,
      "warn": null,
      "fail": 4,
