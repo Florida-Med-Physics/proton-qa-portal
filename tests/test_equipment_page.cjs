@@ -1,9 +1,13 @@
 // Browser regression for Setup QA's Equipment page (Brook, 2026-11-25: "Put in equipment inventory", "Chamber
 // selection", "Ndw … aren't editable"), on the browser build (docs/, the seeded lists, synthetic devices and values
 // only, a fresh isolated browser context):
-//  - the page lists the chambers and electrometers the QA lists choose from, a row per device and a column per test a
-//    device fills, read from the lists' own tests (to begin with the sample placeholders of the PBS daily, Eyeline
+//  - the page lists the chambers and electrometers the QA lists choose from, a row per device and a column per quantity
+//    a device fills, read from the lists' own tests (to begin with the sample placeholders of the PBS daily, Eyeline
 //    daily and proton monthly lists: the monthly list's N_Dw, k_Q, k_s, k_pol are connected in the seed, with no value);
+//  - a chamber's N_Dw is the daily lists' chamber calibration factor (Brook, 2026-12-03: "the Ndw is the same thing as
+//    the calibration factor"): one column, typed once in cGy/nC, written to the daily lists in Gy/C (× 10⁷); the
+//    electrometer's calibration factor of both daily lists is one column too; lists that hold different values for a
+//    device show "differs" and keep their own until one value is typed;
 //  - Connect a QA List makes a list's test that names the chamber a choice from the page and fills the ticked tests
 //    from the chamber chosen (a synthetic list made here: the seeded lists that name a chamber are connected already);
 //  - a device added, renamed or removed, and a value typed, are saved to every list of that kind; names must be unique;
@@ -26,7 +30,10 @@ const shots = process.env.EQUIPMENT_SHOTS || '';
     const card = (name) => p.locator(`section.equipment-card[aria-label="${name}"]`);
     const names = (c) => c.locator('tbody tr td:first-child input').evaluateAll((list) => list.map((i) => i.value));
     const heads = (c) => c.locator('thead tr:last-child th').allTextContents();
-    const lists = (c) => c.locator('thead tr.equipment-lists th').evaluateAll((list) => list.filter((th) => th.textContent).map((th) => [th.textContent, th.colSpan]));
+    const fills = (c, head) => c.locator('thead th', { hasText: head }).first().getAttribute('title');
+    // What each list's test holds for a device (the lookups saved in the lists themselves).
+    const held = (device) => p.evaluate(async (device) => Object.fromEntries((await api('GET', '/api/tests'))
+      .filter((t) => /Chamber Cal\. Factor|^N_Dw/.test(t.name)).map((t) => [t.name, (JSON.parse(decodeURIComponent(/\[derived: ([^\]]+)\]/.exec(t.description)[1])).values.find((v) => v.choice === device) || {}).value ?? null])), device);
     const saved = async (c) => { await c.getByRole('button', { name: 'Save', exact: true }).click(); await p.waitForSelector('.equipment-card'); await p.waitForTimeout(500); };
     // A synthetic list to connect from the page (step 2), made through the app's own API and scheduled on GTR1: a
     // chamber it still types, a typed number before it and two after it, a calculated one, and one in another category.
@@ -43,8 +50,9 @@ const shots = process.env.EQUIPMENT_SHOTS || '';
     });
 
     // 1. Setup QA links to it; it shows what the lists already hold: the sample chambers and electrometers of the three
-    // seeded lists that choose one (PBS daily, Eyeline daily, proton monthly), each list's filled tests columns of its
-    // own, together. The monthly list's four constants are there from the start, connected in the seed with no value.
+    // seeded lists that choose one (PBS daily, Eyeline daily, proton monthly), a column per quantity: the daily lists'
+    // chamber calibration factor is the monthly list's N_Dw. The monthly list's four constants are there from the
+    // start, connected in the seed with no value.
     // (A list that still types its chamber, as the synthetic one does, is not on the page.)
     // (Equipment is a button at the bottom of Setup QA, beside Manage machines: Brook, 2026-11-30, "I liked the equipment
     // button being at the bottom next to manage machiens".)
@@ -58,18 +66,22 @@ const shots = process.env.EQUIPMENT_SHOTS || '';
     const chambers = card('Chambers'), electrometers = card('Electrometers');
     assert.deepEqual(await names(chambers), ['SAMPLE chamber A — placeholder', 'SAMPLE chamber B — placeholder']);
     const before = await heads(chambers);
-    assert.deepEqual(before, ['Chamber', 'Chamber Cal. Factor(Proton), Gy/C', 'Chamber Cal. Factor [Gy/C]', 'N_Dw [cGy/nC]', 'k_Q', 'k_s', 'k_pol', ''], 'a list\'s columns together, lists in their own order');
-    assert.deepEqual(await lists(chambers), [['PBS DailyQA Template - Sphinx', 1], ['Eyeline Daily QA template', 1], ['Monthly QA template – Proton gantry (TG-224)', 4]], 'each list is named once, over its tests');
+    assert.deepEqual(before, ['Chamber', 'N_Dw [cGy/nC]', 'k_Q', 'k_s', 'k_pol', ''], 'one column per quantity: N_Dw is the daily lists\' calibration factor too');
+    assert.equal(await fills(chambers, 'N_Dw'), 'PBS DailyQA Template - Sphinx: Chamber Cal. Factor(Proton), Gy/C (× 10⁷)\nEyeline Daily QA template: Chamber Cal. Factor [Gy/C] (× 10⁷)\nMonthly QA template – Proton gantry (TG-224): N_Dw [cGy/nC]', 'the lists it fills, on hover');
     assert.match(await chambers.textContent(), /Sample devices and placeholder values\. Replace them with your own\./);
     assert.match(await chambers.textContent(), /Chosen on: .*PBS DailyQA Template - Sphinx: Chamber/);
     assert.match(await chambers.textContent(), /Chosen on: .*Eyeline Daily QA template: Chamber/);
     assert.match(await chambers.textContent(), /Chosen on: .*Monthly QA template – Proton gantry \(TG-224\): Chamber \(model \/ serial\)/);
     const cell = (c, device, test) => c.getByLabel(`${device}: ${test}`, { exact: true });
-    for (const device of ['SAMPLE chamber A — placeholder', 'SAMPLE chamber B — placeholder']) for (const test of ['N_Dw [cGy/nC]', 'k_Q', 'k_s', 'k_pol'])
+    for (const device of ['SAMPLE chamber A — placeholder', 'SAMPLE chamber B — placeholder']) for (const test of ['k_Q', 'k_s', 'k_pol'])
       assert.equal(await cell(chambers, device, test).inputValue(), '', `no value is made up in the seed (${device}: ${test})`);
-    assert.equal(await cell(chambers, 'SAMPLE chamber A — placeholder', 'Chamber Cal. Factor(Proton), Gy/C').inputValue(), '100000000');
+    // The daily lists' sample factors (10⁸ and 2 × 10⁸ Gy/C) in cGy/nC; the monthly list holds none yet, so Save is ready
+    // to bring it level, as it is for lists that do not offer the same devices.
+    assert.deepEqual([await cell(chambers, 'SAMPLE chamber A — placeholder', 'N_Dw [cGy/nC]').inputValue(), await cell(chambers, 'SAMPLE chamber B — placeholder', 'N_Dw [cGy/nC]').inputValue()], ['10', '20']);
+    assert.equal(await chambers.getByRole('button', { name: 'Save', exact: true }).isDisabled(), false, 'the monthly list\'s N_Dw is not level yet');
     assert.deepEqual(await names(electrometers), ['SAMPLE electrometer A — placeholder', 'SAMPLE electrometer B — placeholder']);
-    assert.equal(await chambers.getByRole('button', { name: 'Save', exact: true }).isDisabled(), true, 'nothing to save yet');
+    assert.deepEqual(await heads(electrometers), ['Electrometer', 'Electrometer Calibration Factor', ''], 'the calibration factor of both daily lists is one column');
+    assert.equal(await electrometers.getByRole('button', { name: 'Save', exact: true }).isDisabled(), true, 'both daily lists hold the same: nothing to save');
 
     // 2. Connect a QA list: its test that names the chamber becomes the choice, the ticked tests are filled from it.
     // (The seeded lists that name a chamber are connected in the seed, the proton monthly list too: the synthetic one.)
@@ -83,10 +95,10 @@ const shots = process.env.EQUIPMENT_SHOTS || '';
     await dialog.getByRole('button', { name: 'Connect', exact: true }).click();
     await dialog.waitFor({ state: 'detached' }); await p.waitForSelector('.equipment-card'); await p.waitForTimeout(500);
     assert.deepEqual(await heads(chambers), [...before.slice(0, -1), 'Synthetic coefficient [cGy/nC]', 'Synthetic factor', '']);
-    assert.deepEqual((await lists(chambers)).at(-1), [synthetic.name, 2]);
+    assert.equal(await fills(chambers, 'Synthetic coefficient'), 'Synthetic equipment list: Synthetic coefficient [cGy/nC]', 'a test of another name keeps a column of its own');
     assert.match(await chambers.textContent(), /Chosen on: .*Synthetic equipment list: Synthetic chamber used/);
     assert.equal(await cell(chambers, 'SAMPLE chamber A — placeholder', 'Synthetic coefficient [cGy/nC]').inputValue(), '', 'no value is made up for a connected test');
-    assert.equal(await cell(chambers, 'SAMPLE chamber A — placeholder', 'Chamber Cal. Factor(Proton), Gy/C').inputValue(), '100000000');
+    assert.equal(await cell(chambers, 'SAMPLE chamber A — placeholder', 'N_Dw [cGy/nC]').inputValue(), '10');
 
     // 3. A chamber is added once, for every list; its values are typed here. Names must be given and unique.
     await chambers.getByRole('button', { name: '＋ Chamber' }).click();
@@ -103,7 +115,10 @@ const shots = process.env.EQUIPMENT_SHOTS || '';
     await saved(chambers);
     assert.deepEqual(await names(chambers), ['SAMPLE chamber A — placeholder', 'SAMPLE chamber B — placeholder', 'SYNTHETIC chamber C']);
     assert.equal(await cell(chambers, 'SYNTHETIC chamber C', 'k_Q').inputValue(), '1.02');
-    assert.equal(await cell(chambers, 'SYNTHETIC chamber C', 'Chamber Cal. Factor(Proton), Gy/C').inputValue(), '', 'a value not given stays blank');
+    assert.equal(await cell(chambers, 'SAMPLE chamber A — placeholder', 'k_Q').inputValue(), '', 'a value not given stays blank');
+    // N_Dw typed once is every list's: in Gy/C on the daily lists. The monthly list now holds the samples' value too.
+    assert.deepEqual(await held('SYNTHETIC chamber C'), { 'Chamber Cal. Factor(Proton), Gy/C': 50000000, 'Chamber Cal. Factor [Gy/C]': 50000000, 'N_Dw [cGy/nC]': 5 });
+    assert.deepEqual(await held('SAMPLE chamber A — placeholder'), { 'Chamber Cal. Factor(Proton), Gy/C': 100000000, 'Chamber Cal. Factor [Gy/C]': 100000000, 'N_Dw [cGy/nC]': 10 });
     const offered = () => p.evaluate(async () => (await api('GET', '/api/tests')).filter((t) => /\[device: chamber\]/.test(t.description)).map((t) => [t.name, JSON.parse(decodeURIComponent(/\[choices: ([^\]]+)\]/.exec(t.description)[1]))]));
     const choices = await offered();
     assert.deepEqual(choices.map(([name]) => name).sort(), ['Chamber', 'Chamber', 'Chamber (model / serial)', 'Synthetic chamber used'], 'four lists choose a chamber now');
@@ -129,7 +144,8 @@ const shots = process.env.EQUIPMENT_SHOTS || '';
     const dose = Number(await field('Output G0 – 70 MeV – dose [cGy]').evaluate((n) => n.dataset.derivedValue));
     assert.ok(Math.abs(dose - 30 * 5 * 1.02 * 1.003 * 0.999) < 1e-9, `dose ${dose}`);
     await chamber.selectOption('SAMPLE chamber A — placeholder'); await p.waitForTimeout(300);
-    assert.equal(await field('N_Dw [cGy/nC]').inputValue(), '', 'a chamber with no value leaves its tests blank');
+    assert.equal(await field('N_Dw [cGy/nC]').inputValue(), '10', 'its N_Dw: the daily lists\' sample factor, now the monthly list\'s too');
+    assert.equal(await field('k_Q').inputValue(), '', 'a chamber with no value leaves its tests blank');
     assert.equal(await field('Output G0 – 70 MeV – dose [cGy]').inputValue(), '', 'and the dose with them');
     if (shots) { await chamber.selectOption('SYNTHETIC chamber C'); await p.waitForTimeout(300); await p.locator('details.section').first().screenshot({ path: `${shots}/monthly-chamber-1600.png` }); }
     // The list connected from the page chooses its chamber the same way: the ticked tests are filled, never typed, and
@@ -165,7 +181,28 @@ const shots = process.env.EQUIPMENT_SHOTS || '';
     assert.deepEqual(await field('Chamber').locator('option').allTextContents(), ['Choose…', 'SAMPLE chamber A — placeholder', 'SYNTHETIC chamber C2']);
     await field('Chamber').selectOption('SAMPLE chamber A — placeholder'); await p.waitForTimeout(300);
     assert.equal(Number(await field('Chamber Cal. Factor(Proton), Gy/C').evaluate((n) => n.dataset.derivedValue)), 100000000);
+    await field('Chamber').selectOption('SYNTHETIC chamber C2'); await p.waitForTimeout(300);
+    assert.equal(Number(await field('Chamber Cal. Factor(Proton), Gy/C').evaluate((n) => n.dataset.derivedValue)), 50000000, 'the N_Dw typed on the Equipment page, in Gy/C');
     assert.equal(await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 0);
+    // 7. Lists that hold different values for a device (the Eyeline list's factor changed by itself): its N_Dw box is
+    // empty, says "differs" and names each list's value on hover; saving something else leaves each list's own; a value
+    // typed there is every list's.
+    await p.evaluate(async () => {
+      const t = (await api('GET', '/api/tests')).find((x) => x.name === 'Chamber Cal. Factor [Gy/C]'), rule = JSON.parse(decodeURIComponent(/\[derived: ([^\]]+)\]/.exec(t.description)[1]));
+      await api('PUT', `/api/tests/${t.id}`, { ...testAsSaved(t), type: 'derived', derived: { kind: 'lookup', inputs: rule.inputs, values: rule.values.map((v) => (v.choice === 'SAMPLE chamber A — placeholder' ? { ...v, value: 300000000 } : v)) } });
+    });
+    await open('#/equipment', '.equipment-card');
+    const ndwA = cell(chambers, 'SAMPLE chamber A — placeholder', 'N_Dw [cGy/nC]');
+    assert.deepEqual([await ndwA.inputValue(), await ndwA.getAttribute('placeholder')], ['', 'differs']);
+    assert.match(await ndwA.getAttribute('title'), /PBS DailyQA Template - Sphinx: 100000000 Gy\/C · Eyeline Daily QA template: 300000000 Gy\/C · Monthly QA template – Proton gantry \(TG-224\): 10 cGy\/nC/);
+    await cell(chambers, 'SAMPLE chamber A — placeholder', 'k_Q').fill('1.01');
+    await saved(chambers);
+    assert.deepEqual(await held('SAMPLE chamber A — placeholder'), { 'Chamber Cal. Factor(Proton), Gy/C': 100000000, 'Chamber Cal. Factor [Gy/C]': 300000000, 'N_Dw [cGy/nC]': 10 }, 'each list keeps its own');
+    await cell(chambers, 'SAMPLE chamber A — placeholder', 'N_Dw [cGy/nC]').fill('12');
+    await saved(chambers);
+    assert.deepEqual(await held('SAMPLE chamber A — placeholder'), { 'Chamber Cal. Factor(Proton), Gy/C': 120000000, 'Chamber Cal. Factor [Gy/C]': 120000000, 'N_Dw [cGy/nC]': 12 });
+    assert.equal(await cell(chambers, 'SAMPLE chamber A — placeholder', 'N_Dw [cGy/nC]').inputValue(), '12');
+
     // The Equipment page fits a computer's and a tablet's window; a phone scrolls its table inside its own frame.
     await open('#/equipment', '.equipment-card');
     for (const width of [1600, 1280, 1000, 390]) {
@@ -177,9 +214,9 @@ const shots = process.env.EQUIPMENT_SHOTS || '';
     await p.setViewportSize({ width: 1440, height: 900 }); await p.waitForTimeout(300);
     const clipped = await chambers.locator('tbody input').evaluateAll((list) => list.filter((i) => i.value && i.scrollWidth > i.clientWidth + 1).map((i) => `${i.getAttribute('aria-label')} = ${i.value}`));
     assert.deepEqual(clipped, [], 'no value is cut off');
-    assert.equal(await chambers.getByLabel('SAMPLE chamber A — placeholder: Chamber Cal. Factor(Proton), Gy/C', { exact: true }).inputValue(), '100000000');
+    assert.equal(await chambers.getByLabel('SAMPLE chamber A — placeholder: N_Dw [cGy/nC]', { exact: true }).inputValue(), '12');
     await p.setViewportSize({ width: 1600, height: 900 });
     assert.deepEqual(errors, []);
-    console.log('Equipment: one list of chambers and electrometers read from the QA lists; a list is connected from the page; a device is added, renamed and removed for every list; the monthly form chooses its chamber and is filled from it, never typed.');
+    console.log('Equipment: one list of chambers and electrometers read from the QA lists, a column per quantity (N_Dw typed once fills the daily lists\' calibration factor in Gy/C); lists that differ keep their own until a value is typed; a list is connected from the page; a device is added, renamed and removed for every list; the forms choose their chamber and are filled from it, never typed.');
   } finally { await browser.close(); }
 })().catch((e) => { console.error(e); process.exit(1); });

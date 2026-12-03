@@ -1070,7 +1070,8 @@ async function renderSetup() {
 // inventory", "Chamber selection", "Ndw … aren't editable"). Nothing new is stored: a list chooses a device with a
 // multiple-choice test tagged [device: chamber] or [device: electrometer], and a test filled from that choice carries a
 // lookup (QADerived, kind "lookup") with a value per device. This page is those tests of every list, one table per
-// kind: a row per device, a column per filled test. Saving writes each test back through /api/tests, so the lists'
+// kind: a row per device, a column per quantity (the tests of several lists that are the same quantity share one:
+// DEVICE_QUANTITIES). Saving writes each test back through /api/tests, so the lists'
 // own audit applies, and a recorded result keeps the value it was recorded with. Values are typed here by a Physicist
 // or Admin; none is ever made up.
 // A calculated field shows three significant figures (QADerived.setInput); a value a device fills shows as it was typed
@@ -1085,6 +1086,23 @@ function setDerived(input, value) {
 const DEVICE_KINDS = [["chamber", "Chamber", "Chambers"], ["electrometer", "Electrometer", "Electrometers"]];
 const deviceKindOf = (test) => (/\[device: (chamber|electrometer)\]/.exec(test.description || "") || [])[1] || null;
 function lookupRuleOf(test) { try { const rule = QADerived.read(test.description); return rule && rule.kind === "lookup" ? rule : null; } catch { return null; } }
+// A device's value is one value, whatever list it fills (Brook, 2026-12-03: "for equipment inventory, the Ndw is the same
+// thing as the calibration factor"): the tests of different lists that are the same quantity share one column, typed
+// once and written to each list's test in that test's own unit. A chamber's N_Dw is the proton monthly list's "N_Dw
+// [cGy/nC]" and the PBS daily and Eyeline daily lists' "Chamber Cal. Factor … Gy/C" (1 cGy/nC = 10⁷ Gy/C). Other tests
+// share a column when their names, less their units, are the same (an electrometer's calibration factor on both daily
+// lists). A test whose unit cannot be converted to its column's keeps a column of its own.
+const DEVICE_QUANTITIES = { chamber: [{ key: "ndw", label: "N_Dw [cGy/nC]", unit: "cGy/nC", match: /\bN_?D,?w\b|\bcal(?:ibration)?\.?\s*factor\b/i }] };
+const SI_PREFIX = { "": 1, k: 1e3, c: 1e-2, m: 1e-3, "µ": 1e-6, "μ": 1e-6, u: 1e-6, n: 1e-9, p: 1e-12 };
+// How many Gy/C one `unit` is ("cGy/nC": 10⁷), or null for a unit that is not a dose per charge.
+function gyPerC(unit) { const m = /^\s*([kcmµμunp]?)Gy\s*\/\s*([kcmµμunp]?)C\s*$/.exec(unit || ""); return m ? SI_PREFIX[m[1]] / SI_PREFIX[m[2]] : null; }
+// What a value in `from` is multiplied by to be in `to`: 1 for the same unit, null when one cannot be converted to the other.
+function unitScale(from, to) { if ((from || "") === (to || "")) return 1; const a = gyPerC(from), b = gyPerC(to); return a && b ? a / b : null; }
+const unitOfTest = (t) => t.unit || (/\[([^\]]+)\]\s*$/.exec(t.name || "") || [])[1] || "";
+const plainTestName = (name) => String(name || "").replace(/\s*\[[^\]]*\]\s*$/, "").replace(/,\s*[^,]*\/[^,]*$/, "").replace(/\s+/g, " ").trim().toLowerCase();
+const tidyNumber = (v) => Number(Number(v).toPrecision(12));   // 5.393 × 10⁷, not 53930000.00000001
+const sameNumber = (a, b) => Math.abs(a - b) <= 1e-9 * Math.max(Math.abs(a), Math.abs(b));
+const powerOfTen = (s) => { const n = Math.round(Math.log10(s)); return Math.abs(10 ** n - s) <= 1e-9 * s ? `10${String(n).replace(/./g, (c) => "⁻⁰¹²³⁴⁵⁶⁷⁸⁹"["-0123456789".indexOf(c)])}` : String(tidyNumber(s)); };
 function equipmentModel(tests) {
   const owner = (t) => t.owner_queue_id ?? null;
   return DEVICE_KINDS.map(([kind, one, many]) => {
@@ -1095,18 +1113,44 @@ function equipmentModel(tests) {
       const selection = rule && selections.find((s) => owner(s) === owner(t) && s.name === rule.inputs[0].name && (s.category || "") === rule.inputs[0].category);
       if (selection) factors.push({ test: t, rule, selection });
     }
-    factors.sort((x, y) => (owner(x.test) ?? 0) - (owner(y.test) ?? 0) || x.test.id - y.test.id);   // a list's columns together
-    // Every device any of the kind's lists offers, in the order first met; its value for a filled test, or none.
-    const devices = [...new Set(selections.flatMap((s) => choiceOptions(s.description)))].map((name) => ({ name,
-      values: Object.fromEntries(factors.map((f) => [f.test.id, f.rule.values.find((row) => row.choice === name)?.value ?? null])) }));
-    return { kind, one, many, selections, factors, devices, sample: factors.some((f) => f.rule.sample) };
+    factors.sort((x, y) => (owner(x.test) ?? 0) - (owner(y.test) ?? 0) || x.test.id - y.test.id);   // in the lists' order
+    // The kind's columns, a quantity's tests together; `scale`: what a value of the column is multiplied by for a test.
+    const columns = [];
+    for (const f of factors) {
+      const unit = unitOfTest(f.test);
+      const q = (DEVICE_QUANTITIES[kind] || []).find((x) => x.match.test(f.test.name) && unitScale(x.unit, unit) !== null);
+      const key = q ? q.key : `name:${plainTestName(f.test.name)}`;
+      let col = columns.find((c) => c.key.split("|")[0] === key && unitScale(c.unit, unit) !== null);
+      if (!col) columns.push(col = { key: columns.some((c) => c.key.split("|")[0] === key) ? `${key}|${unit}` : key, label: q ? q.label : f.test.name, unit: q ? q.unit : unit, tests: [] });
+      col.tests.push({ ...f, scale: unitScale(col.unit, unit) });
+    }
+    // Every device any of the kind's lists offers, in the order first met: its value in each column (in the column's
+    // unit), or none; what each test holds for it (`own`); and the columns whose lists hold different values for it
+    // (`differs`), which show no value until one is typed for them all.
+    const devices = [...new Set(selections.flatMap((s) => choiceOptions(s.description)))].map((name) => {
+      const values = {}, own = {}, differs = {};
+      for (const col of columns) {
+        const held = [];
+        for (const f of col.tests) {
+          const v = f.rule.values.find((row) => row.choice === name)?.value ?? null;
+          own[f.test.id] = v;
+          if (v !== null && Number.isFinite(Number(v))) held.push(Number(v) / f.scale);
+        }
+        values[col.key] = held.length ? tidyNumber(held[0]) : null;
+        if (held.some((v) => !sameNumber(v, held[0]))) { differs[col.key] = true; values[col.key] = null; }
+      }
+      return { name, values, own, differs };
+    });
+    return { kind, one, many, selections, factors, columns, devices, sample: factors.some((f) => f.rule.sample) };
   });
 }
 // What a test is saved with when only its choices or its lookup change: everything else as it is.
 const testAsSaved = (t) => ({ name: t.name, category: t.category, unit: t.unit, description: t.description, expected: t.expected, warn: t.warn,
   fail: t.fail, tol_mode: t.tol_mode, active: t.active, owner_queue_id: t.owner_queue_id });
 // What Save writes for a kind: every selection test takes the devices as its choices, every filled test a value per
-// device (blank where none is given). Only tests that change are written. `devices`: [{ name, values: { testId: n } }].
+// device (blank where none is given), the column's value in the test's own unit. Only tests that change are written.
+// `devices`: [{ name, values: { columnKey: n }, own: { testId: n }, differs: { columnKey: true } }] (equipmentModel); a
+// column whose lists hold different values for a device leaves each list's own until a value is typed for it.
 function equipmentSaves(group, devices) {
   const names = devices.map((d) => String(d.name || "").trim());
   if (names.some((n) => !n)) throw new Error("Give every device a name.");
@@ -1116,11 +1160,14 @@ function equipmentSaves(group, devices) {
   const saves = [];
   for (const s of group.selections)
     if (JSON.stringify(choiceOptions(s.description)) !== JSON.stringify(names)) saves.push({ id: s.id, body: { ...testAsSaved(s), type: "choice", choices: names } });
-  for (const f of group.factors) {
-    const rows = devices.map((d, i) => { const v = d.values[f.test.id]; return { choice: names[i], value: v === null || v === undefined || v === "" ? null : Number(v) }; });
-    if (rows.some((row) => row.value !== null && !Number.isFinite(row.value))) throw new Error(`${f.test.name}: give a number, or leave it blank.`);
-    const pairs = (list) => JSON.stringify(list.map((row) => [row.choice, row.value ?? null]));
-    if (pairs(f.rule.values) !== pairs(rows)) saves.push({ id: f.test.id, body: { ...testAsSaved(f.test), type: "derived", derived: { kind: "lookup", inputs: f.rule.inputs, values: rows } } });
+  const blank = (v) => v === null || v === undefined || v === "";
+  for (const col of group.columns) {
+    if (devices.some((d) => !d.differs?.[col.key] && !blank(d.values[col.key]) && !Number.isFinite(Number(d.values[col.key])))) throw new Error(`${col.label}: give a number, or leave it blank.`);
+    for (const f of col.tests) {
+      const rows = devices.map((d, i) => ({ choice: names[i], value: d.differs?.[col.key] ? d.own?.[f.test.id] ?? null : blank(d.values[col.key]) ? null : tidyNumber(Number(d.values[col.key]) * f.scale) }));
+      const pairs = (list) => JSON.stringify(list.map((row) => [row.choice, row.value ?? null]));
+      if (pairs(f.rule.values) !== pairs(rows)) saves.push({ id: f.test.id, body: { ...testAsSaved(f.test), type: "derived", derived: { kind: "lookup", inputs: f.rule.inputs, values: rows } } });
+    }
   }
   return saves;
 }
@@ -1153,7 +1200,10 @@ function equipmentCards(into, tests, queues) {
   };
   const groups = equipmentModel(listed);
   for (const group of groups) {
-    const devices = group.devices.map((d) => ({ name: d.name, values: { ...d.values } }));
+    const devices = group.devices.map((d) => ({ name: d.name, values: { ...d.values }, own: { ...d.own }, differs: { ...d.differs } }));
+    // What each list holds where they differ, and which lists a column fills (in their units), for the title on hover.
+    const heldText = (col, d) => `The lists hold different values: ${col.tests.map((f) => `${listName(f.test)}: ${d.own[f.test.id] ?? "none"}${unitOfTest(f.test) ? ` ${unitOfTest(f.test)}` : ""}`).join(" · ")}. A value typed here fills them all.`;
+    const fillsText = (col) => col.tests.map((f) => `${listName(f.test)}: ${f.test.name}${f.scale !== 1 ? ` (× ${powerOfTen(f.scale)})` : ""}`).join("\n");
     const status = el("span", { class: "muted small", role: "status" });
     const save = el("button", { type: "button", class: "primary", disabled: true, onclick: async () => {
       status.textContent = "";
@@ -1168,9 +1218,11 @@ function equipmentCards(into, tests, queues) {
     const draw = () => body.replaceChildren(...devices.map((d, i) => el("tr", {},
       el("td", {}, fit(el("input", { type: "text", value: d.name, disabled: !editable, "aria-label": `${group.one} ${i + 1}: name`, placeholder: "Model / serial",
         oninput: (e) => { d.name = e.target.value; fit(e.target, 12); changed(); } }), 12)),
-      group.factors.map((f) => el("td", {}, fit(el("input", { type: "text", inputmode: "decimal", value: d.values[f.test.id] ?? "", disabled: !editable, placeholder: "—",
-        "aria-label": `${d.name || `${group.one} ${i + 1}`}: ${f.test.name}`,
-        oninput: (e) => { const typed = e.target.value.trim(); d.values[f.test.id] = typed === "" ? null : Number(typed); fit(e.target, 5); changed(); } }), 5))),
+      group.columns.map((col) => el("td", {}, fit(el("input", { type: "text", inputmode: "decimal", value: d.values[col.key] ?? "", disabled: !editable,
+        placeholder: d.differs?.[col.key] ? "differs" : "—", title: d.differs?.[col.key] ? heldText(col, d) : null,
+        "aria-label": `${d.name || `${group.one} ${i + 1}`}: ${col.label}`,
+        oninput: (e) => { const typed = e.target.value.trim(); d.values[col.key] = typed === "" ? null : Number(typed); (d.differs ||= {})[col.key] = false;
+          e.target.placeholder = "—"; e.target.removeAttribute("title"); fit(e.target, 5); changed(); } }), 5))),
       el("td", { class: "right" }, editable ? el("button", { type: "button", class: "icon-btn", title: `Remove ${d.name || "this device"}`, "aria-label": `Remove ${d.name || "this device"}`,
         onclick: () => { devices.splice(i, 1); draw(); changed(); } }, "✕") : null))));
     draw();
@@ -1178,16 +1230,13 @@ function equipmentCards(into, tests, queues) {
     const used = group.selections.map((s) => `${listName(s)}: ${s.name}`);
     const card = el("section", { class: "card equipment-card", "aria-label": group.many },
       el("div", { class: "row" }, el("h2", {}, group.many), el("span", { class: "spacer" }),
-        editable && group.selections.length ? el("button", { type: "button", class: "small", onclick: () => { devices.push({ name: "", values: {} }); draw(); changed(); body.lastChild.querySelector("input").focus(); } }, `＋ ${group.one}`) : null,
+        editable && group.selections.length ? el("button", { type: "button", class: "small", onclick: () => { devices.push({ name: "", values: {}, own: {}, differs: {} }); draw(); changed(); body.lastChild.querySelector("input").focus(); } }, `＋ ${group.one}`) : null,
         editable ? el("button", { type: "button", class: "small", onclick: () => connectEquipmentDialog(group, listed, queues.filter((q) => q.active), write) }, "Connect a QA List…") : null),
       group.sample ? el("p", { class: "muted" }, "Sample devices and placeholder values. Replace them with your own.") : null,
       !group.selections.length ? el("p", { class: "muted" }, `No QA list chooses ${group.kind === "electrometer" ? "an" : "a"} ${group.one.toLowerCase()} yet.`)
         : el("div", { class: "table-wrap" }, el("table", { class: "equipment-table" },
-            // Each list is named once, over the tests of its that a device fills.
-            el("thead", {}, el("tr", { class: "equipment-lists" }, el("th", {}),
-              group.factors.reduce((spans, f) => { const last = spans.at(-1); if (last && last.id === f.test.owner_queue_id) last.n++; else spans.push({ id: f.test.owner_queue_id, name: listName(f.test), n: 1 }); return spans; }, [])
-                .map((s) => el("th", { colspan: s.n, scope: "colgroup" }, s.name)), el("th", {})),
-              el("tr", {}, el("th", { scope: "col" }, group.one), group.factors.map((f) => el("th", { scope: "col", title: `${f.test.name} · ${listName(f.test)}` }, f.test.name)), el("th", {}))),
+            // A column per quantity; the lists it fills are named on hover.
+            el("thead", {}, el("tr", {}, el("th", { scope: "col" }, group.one), group.columns.map((col) => el("th", { scope: "col", title: fillsText(col) }, col.label)), el("th", {}))),
             body)),
       group.selections.length && !devices.length ? el("p", { class: "muted" }, `No ${group.many.toLowerCase()} yet.`) : null,
       used.length ? el("p", { class: "muted small" }, `Chosen on: ${used.join(" · ")}`) : null,

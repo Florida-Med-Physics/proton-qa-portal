@@ -151,6 +151,12 @@ These were stated directly (2026-10-22) and override older notes. Check every ch
   its chamber is a choice of the sample devices and its four constants are blank look-ups; a list already edited is
   connected from the page. Open: the 22 °C / 1013.25 hPa baselines ("Take default off": Brook had no preference which
   default); serial, calibration date and other equipment (Zebra, XRV-124) are not held.
+  A column per quantity, not per test (Brook, 2026-12-03: "for equipment inventory, the Ndw is the same thing as the
+  calibration factor"; `DEVICE_QUANTITIES`, `unitScale`): a chamber's N_Dw is typed once in cGy/nC and written to the
+  monthly's "N_Dw [cGy/nC]" and to the PBS daily and Eyeline lists' "Chamber Cal. Factor … Gy/C" in Gy/C (× 10⁷); tests of
+  several lists with the same name (less the unit) share a column (the electrometer's calibration factor); a device whose
+  lists hold different values shows "differs" (each list's value on hover) and keeps them until one value is typed. The
+  lists' tests keep their names; the daily lists' dose has no k_Q, the monthly's has (the formulas are as they were).
 - **QA form, round 5 (Brook, 2026-11-26; overrides the notes above where they differ):** "Make this look a lot more
   tabular", "make each row have much less height", "reduce row height all throughout the application", "really we are
   just looking for a much more simplified look", and of the GTR5 monthly worksheet "take inspiration on how tabular

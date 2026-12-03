@@ -9,6 +9,7 @@ Entries marked **[Physics review]** change QA tests, tolerances, templates, or h
 
 ## [Unreleased]
 
+- **[Physics review]** Equipment: a chamber's N_Dw is the daily lists' chamber calibration factor (Brook, 2026-12-03: "the Ndw is the same thing as the calibration factor"): one column, typed once in cGy/nC and written to the PBS daily and Eyeline lists in Gy/C (× 10⁷); the electrometer's calibration factor of both daily lists is one column too. Lists that hold different values for a device show "differs" and keep their own until one value is typed.
 - Big Bore CT monthly list: the Quick IQ check asks for the average values (Brook, 2026-12-02: "Average only").
 - **[Physics review]** Big Bore CT monthly list (2026-12-01), redone from the department's CT Monthly QA workbook: lasers, table, Catphan, Philips QA phantom and safety in 70 tests; the workbook's level, table-travel and slice-thickness calculations are done on the form; its limits as written (the Philips phantom's ranges as centre ± half-width), scheduled monthly on Big Bore CT (7064).
 - Polish, third round (2026-11-30): an import's file chooser is a button like the app's others (Sphinx, XRV, Zebra); Equipment, Tests and Data Administration say what they are in a few words.
