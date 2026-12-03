@@ -1908,7 +1908,6 @@ td, .measure-table td { font-size: 21px; }
 .equipment-card h2 { margin:0; }
 .equipment-table { width:100%; }
 .equipment-table th { text-align:left; vertical-align:bottom; text-transform:none; letter-spacing:0; overflow-wrap:anywhere; }
-.equipment-table tr.equipment-lists th { color:var(--muted); font-weight:400; border-bottom:0; padding-bottom:0; }
 .equipment-table th:last-child, .equipment-table td:last-child { width:48px; }
 .equipment-table td { padding:4px 8px 4px 0; }
 /* A box is at least as wide as what it holds (its least width follows its text in app.js), and fills its column. */
